@@ -1,0 +1,757 @@
+/* Wall Street Mogul — simulation engine (no DOM). */
+(function (root) {
+'use strict';
+
+const DIFF = {
+  br: { label: 'Brain Rot',   cash: 40000, demand: 1.25, salesTax: 0,     payrollTax: 0,      incomeTax: 0,    simpleTax: 0,    events: 0.20, loanRate: 0.06,  wage: 16 },
+  n:  { label: 'Normal',      cash: 25000, demand: 0.92,  salesTax: 0,     payrollTax: 0,      incomeTax: 0,    simpleTax: 0.10, events: 0.25, loanRate: 0.08,  wage: 18 },
+  fb: { label: 'Finance Bro', cash: 15000, demand: 0.82, salesTax: 0.095, payrollTax: 0.0765, incomeTax: 0.21, simpleTax: 0,    events: 0.30, loanRate: 0.095, wage: 20 }
+};
+const QUAL = [
+  { name: 'Basic',   cogs: 4.5, f: 0.85 },
+  { name: 'Classic', cogs: 6.0, f: 1.0 },
+  { name: 'Premium', cogs: 8.5, f: 1.22 }
+];
+const REF_PRICE = 16;
+const OPEN = 11, CLOSE = 23;                    // open 11:00 to 23:00
+const HOUR_W = { 11: .7, 12: 1.5, 13: 1.3, 14: .7, 15: .5, 16: .6, 17: 1.0, 18: 1.6, 19: 1.6, 20: 1.2, 21: .9, 22: .7 };
+const EQUIP_COST = 12000, DEP_MONTHS = 60, UTIL = 450;
+const TYPES = {
+  pizza: { label: 'Pizza shop', unit: 'pizza', units: 'pizzas', icon: '\u{1F355}', art: 'pizza', ref: 16, price: 18, open: 11, close: 23,
+    w: { 11: .7, 12: 1.5, 13: 1.3, 14: .7, 15: .5, 16: .6, 17: 1.0, 18: 1.6, 19: 1.6, 20: 1.2, 21: .9, 22: .7 }, conv: .0075, perStaff: 5, equip: 12000,
+    qual: [{ name: 'Basic', cogs: 4.5, f: .85 }, { name: 'Classic', cogs: 6, f: 1 }, { name: 'Premium', cogs: 8.5, f: 1.22 }],
+    worker: 'cook', workers: 'cooks', gear: 'Oven', gearNote: 'more pizzas per hour', blurb: 'Lunch and dinner crowds. Solid margins, lots of volume.',
+    rush: [[11, 14, 'Lunch rush'], [17, 21, 'Dinner rush']], crime: 1 },
+  bar: { label: 'Bar', unit: 'drink', units: 'drinks', icon: '\u{1F378}', art: 'bar', ref: 9, price: 10, open: 16, close: 26,
+    w: { 16: .4, 17: 1.0, 18: 1.3, 19: 1.1, 20: 1.0, 21: 1.2, 22: 1.5, 23: 1.6, 24: 1.3, 25: .8 }, conv: .0105, perStaff: 16, equip: 18000,
+    qual: [{ name: 'Well', cogs: 1.8, f: .85 }, { name: 'Call', cogs: 2.6, f: 1 }, { name: 'Top shelf', cogs: 3.8, f: 1.22 }],
+    worker: 'bartender', workers: 'bartenders', gear: 'Bar setup', gearNote: 'more drinks per hour', blurb: 'Open 4 PM to 2 AM. Big margins, pricier buildout, rowdier nights.',
+    rush: [[17, 19, 'Happy hour'], [22, 25, 'Late-night rush']], crime: 1.6 },
+  boutique: { label: 'Boutique', unit: 'sale', units: 'sales', icon: '\u{1F457}', art: 'boutique', ref: 45, price: 48, open: 10, close: 20,
+    w: { 10: .5, 11: .8, 12: 1.1, 13: 1.2, 14: 1.1, 15: 1.0, 16: 1.0, 17: 1.4, 18: 1.5, 19: 1.0 }, conv: .0042, perStaff: 2.2, equip: 15000,
+    qual: [{ name: 'Fast fashion', cogs: 16, f: .85 }, { name: 'Curated', cogs: 22, f: 1 }, { name: 'Designer', cogs: 31, f: 1.22 }],
+    worker: 'stylist', workers: 'stylists', gear: 'Fixtures', gearNote: 'more shoppers helped per hour', blurb: 'Fewer customers, bigger tickets. Daytime hours, calm nights.',
+    rush: [[12, 15, 'Lunch shoppers'], [17, 19, 'After-work rush']], crime: 0.8 }
+};
+function T_(s) { return TYPES[(s && s.type) || 'pizza']; }
+function hh(T, h) { return h < T.open ? h + 24 : h; }
+function isOpen(s, h) { const T = T_(s), x = hh(T, h); return x >= T.open && x < T.close; }
+function anyOpen(S, h) { return S.shops.length ? S.shops.some(s => isOpen(s, h)) : (h >= OPEN && h < CLOSE); }
+function rushWin(s, h) { const T = T_(s), x = hh(T, h); const i = T.rush.findIndex(r => x >= r[0] && x < r[1]); return i < 0 ? null : { k: i, label: T.rush[i][2] }; }
+function qualOf(s) { return T_(s).qual[s.q]; }
+const W = 10, H = 10;
+// people who live or work on each block, by building style (what the info card shows)
+const POP = { highrise: 900, row: 320, town: 260, condo: 640, garden: 420, pastel: 180, house: 60, tower: 1400, stone: 1100, glass: 950, hq: 1600, gov: 800, biz: 40 };
+const RESK = { apt: 1, house: 1 }, WORKK = { office: 1, gov: 1, biz: 1 };
+const RES = {}, WORK = {}; // kept for older callers
+const DENS = 0.13;        // turns block populations into shop-level demand (tuned so balance matches the tested economy)
+const MKT = {
+  flyers:     { label: 'Flyers and door hangers', perDay: 40,  cap: 40, gain: 2.0 },
+  social:     { label: 'Instagram ads',           perDay: 120, cap: 65, gain: 3.2, rep: 0.08 },
+  influencer: { label: 'Local influencer',        perDay: 350, cap: 85, gain: 4.5, rep: 0.15 }
+};
+const SPONSOR_COST = 1500;
+
+/* ---------- rng ---------- */
+function rng(S) { // mulberry32 on S.seed
+  let t = (S.seed = (S.seed + 0x6D2B79F5) >>> 0);
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const r2 = v => Math.round(v * 100) / 100;
+
+/* ---------- city ---------- */
+// A Northern Virginia / DC style grid: glass and stone towers downtown around the Metro,
+// rowhouses, condos and townhouses in the ring, single-family homes on the edge. Every block has streets on all sides.
+const APT_V = ['condo', 'row', 'garden', 'town', 'pastel', 'highrise'], OFF_V = ['tower', 'stone', 'glass', 'hq'];
+function pick(S, a) { return a[Math.floor(rng(S) * a.length)]; }
+function zone(x, y) { const d = Math.max(Math.abs(x - 4.5), Math.abs(y - 4.5)); return d < 2 ? 'core' : d < 4 ? 'mid' : 'edge'; }
+function migrate(S) {
+  for (const s of S.shops) {
+    if (!s.type) s.type = 'pizza';
+    if (!s.emps) { s.founder = s.id === S.shops[0].id; s.emps = []; const n = Math.max(0, s.staff - (s.founder ? 1 : 0)); for (let i = 0; i < n; i++) s.emps.push(newEmp(S, 'worker', 3)); syncStaff(S, s); }
+  }
+  S.L.inv = S.L.inv || 0; S.L.ap = S.L.ap || 0; S.inv = S.inv || { met: ['gail'], cool: {} }; if (!S.board) refreshBoard(S);
+  return S;
+}
+function makeCity(S) {
+  const tiles = [];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const z = zone(x, y); let t = { x, y, k: 'apt', v: pick(S, APT_V) };
+    if (z === 'core') t = { x, y, k: 'office', v: pick(S, OFF_V) };
+    if (z === 'edge') t = rng(S) < 0.62 ? { x, y, k: 'house', v: 'house' } : { x, y, k: 'apt', v: pick(S, ['town', 'pastel', 'row']) };
+    tiles.push(t);
+  }
+  const T = (x, y) => tiles[y * W + x];
+  const set = (t, k, v, extra) => { t.k = k; t.v = v || k; Object.assign(t, extra || {}); };
+  const pool = pred => tiles.filter(t => !t.fixed && pred(t));
+  const take = (pred, k, v, extra) => { const c = pool(pred); if (!c.length) return null; const t = c[Math.floor(rng(S) * c.length)]; set(t, k, v, extra); t.fixed = 1; return t; };
+  const core = t => zone(t.x, t.y) === 'core', mid = t => zone(t.x, t.y) === 'mid', edge = t => zone(t.x, t.y) === 'edge';
+  set(T(4, 4), 'transit', 'metro'); T(4, 4).fixed = 1;            // the Metro stop downtown
+  take(t => mid(t) && t.x <= 2 && t.y >= 3 && t.y <= 6, 'transit', 'metro');
+  take(t => mid(t) && t.x >= 6 && t.y >= 7, 'transit', 'metro');
+  take(t => mid(t) && t.y <= 2 && t.x >= 5, 'transit', 'metro');
+  take(core, 'gov', 'gov');                                       // a county building with a dome
+  take(core, 'garage', 'garage');
+  take(t => mid(t) && (t.x === 1 || t.x === 8 || t.y === 1 || t.y === 8), 'park', 'park');
+  take(mid, 'park', 'park');
+  take(edge, 'church', 'church');
+  for (let i = 0; i < 4; i++) take(mid, 'biz', pick(S, ['bar', 'boutique', 'cafe', 'market']));
+  // shops for lease: mostly in the ring, one or two downtown
+  for (let i = 0; i < 6; i++) take(mid, 'lease', 'lease', { rent: 2800 + Math.round(rng(S) * 9) * 100 });
+  for (let i = 0; i < 2; i++) take(core, 'lease', 'lease', { rent: 3800 + Math.round(rng(S) * 5) * 100 });
+  // vacant lots the city can build on as it grows
+  for (let i = 0; i < 4; i++) take(mid, 'lot', 'lot');
+  for (let i = 0; i < 4; i++) take(edge, 'lot', 'lot');
+  tiles.forEach(t => delete t.fixed);
+  S.city = { tiles, W, H };
+}
+function tile(S, x, y) { return (x < 0 || y < 0 || x >= W || y >= H) ? null : S.city.tiles[y * W + x]; }
+function blockPop(t) { return (RESK[t.k] || WORKK[t.k]) ? (POP[t.v] || 0) : 0; }
+function cityPop(S) { let r = 0, w = 0; for (const t of S.city.tiles) { if (RESK[t.k]) r += POP[t.v] || 0; if (WORKK[t.k]) w += POP[t.v] || 0; } return { res: r, work: w, total: Math.round(r + 0.6 * w) }; }
+function localPop(S, x, y) {
+  let p = 0;
+  for (const t of S.city.tiles) { const d = Math.abs(t.x - x) + Math.abs(t.y - y); if (d <= 2) p += RESK[t.k] ? (POP[t.v] || 0) : WORKK[t.k] ? 0.6 * (POP[t.v] || 0) : 0; }
+  return DENS * (p + 0.02 * cityPop(S).total);
+}
+function nearKind(S, x, y, k, r) { return S.city.tiles.some(t => t.k === k && Math.abs(t.x - x) + Math.abs(t.y - y) <= r); }
+function growCity(S) {
+  const parks = S.city.tiles.filter(t => t.k === 'park').length;
+  const transit = S.city.tiles.filter(t => t.k === 'transit').length;
+  const chance = 0.10 + 0.02 * parks + 0.04 * transit + (S.flags.boom || 0);
+  if (rng(S) < chance) {
+    const lots = S.city.tiles.filter(t => t.k === 'lot');
+    if (lots.length) {
+      // prefer lots near transit and parks
+      lots.sort((a, b) => score(b) - score(a));
+      const t = lots[Math.floor(rng(S) * Math.min(4, lots.length))];
+      const r = rng(S), z = zone(t.x, t.y);
+      if (z === 'edge') { if (r < 0.5) { t.k = 'house'; t.v = 'house'; } else { t.k = 'apt'; t.v = pick(S, ['town', 'pastel']); } }
+      else if (r < 0.65 || z === 'mid') { t.k = 'apt'; t.v = pick(S, ['condo', 'garden', 'row', 'highrise']); }
+      else { t.k = 'office'; t.v = pick(S, OFF_V); }
+      t.fresh = S.t;
+      return t;
+    }
+  }
+  function score(t) { return (nearKind(S, t.x, t.y, 'transit', 2) ? 2 : 0) + (nearKind(S, t.x, t.y, 'park', 2) ? 1 : 0) + rng(S); }
+  return null;
+}
+function placeNear(S, x, y, k) {
+  const c = S.city.tiles.filter(t => t.k === 'lot').sort((a, b) => (Math.abs(a.x - x) + Math.abs(a.y - y)) - (Math.abs(b.x - x) + Math.abs(b.y - y)));
+  if (!c.length) return null;
+  c[0].k = k; c[0].v = k === 'transit' ? 'metro' : k; c[0].fresh = S.t; return c[0];
+}
+
+/* ---------- state ---------- */
+function newGame(o) {
+  const D = DIFF[o.diff] || DIFF.n;
+  const S = {
+    v: 1, seed: (o.seed >>> 0) || ((Date.now() ^ 0x5bd1e995) >>> 0),
+    name: o.name || 'Slice of Me', founder: o.founder || 'You', diff: o.diff || 'n', style: o.style || 'sandbox',
+    path: 'bootstrap', industry: 'pizza',
+    popups: true, autoMgr: o.diff === 'br', speed: 1, t: 0, lastReal: Date.now(),
+    cash: D.cash,
+    L: { equip: 0, ad: 0, dep: 0, stp: 0, itp: 0, ap: 0, cap: D.cash, re: 0 }, evLast: {},
+    loans: [], shops: [], rival: null, flags: {}, mods: { cogsMul: 1, cogsDays: 0, wageAdj: 0 },
+    m: blankMonth(), months: [], today: blankDay(), days: [],
+    stats: { pizzas: 0, lost: 0, rev: 0 },
+    queue: [], log: [], nextId: 1,
+    story: { ch: 1, step: 0, done: false, seen: {} }
+  };
+  makeCity(S);
+  migrate(S);
+  log(S, `Day 1. You quit your job with ${money(D.cash)} in savings and a dream that smells like oregano.`);
+  return S;
+}
+function blankMonth() { return { rev: 0, cogs: 0, wages: 0, ptax: 0, rent: 0, util: 0, mkt: 0, other: 0, dep: 0, int: 0, tax: 0, pizzas: 0, lost: 0, cf: { op: 0, inv: 0, fin: 0 }, begin: null }; }
+function blankDay() { return { rev: 0, pizzas: 0, lost: 0, cash0: null }; }
+function money(v) { const s = Math.abs(Math.round(v)).toLocaleString('en-US'); return (v < 0 ? '-$' : '$') + s; }
+function log(S, text, kind) { S.log.unshift({ t: S.t, text, kind: kind || 'info' }); if (S.log.length > 120) S.log.length = 120; }
+const D_ = S => DIFF[S.diff] || DIFF.n;
+const clock = S => { const day = Math.floor(S.t / 24); return { day: day + 1, hour: S.t % 24, month: Math.floor(day / 30) + 1, dom: day % 30 + 1 }; };
+
+/* ---------- money posting ---------- */
+function expense(S, cat, amt, cf) { S.cash -= amt; S.m[cat] += amt; S.m.cf[cf || 'op'] -= amt; }
+function sell(S, shop, n) {
+  if (n <= 0) return 0;
+  const D = D_(S), q = qualOf(shop);
+  const rev = n * shop.price, cogs = n * q.cogs * S.mods.cogsMul * snackMul(shop), st = rev * D.salesTax;
+  S.cash += rev + st - cogs;
+  S.L.stp += st;
+  S.m.rev += rev; S.m.cogs += cogs; S.m.cf.op += rev + st - cogs; S.m.pizzas += n;
+  S.today.rev += rev; S.today.pizzas += n;
+  S.stats.pizzas += n; S.stats.rev += rev;
+  shop.life.pizzas += n; shop.life.rev += rev; shop.todayUnits = (shop.todayUnits || 0) + n;
+  return rev;
+}
+
+/* ---------- shops ---------- */
+function openCost(t, type) { return TYPES[type || 'pizza'].equip + 3 * t.rent; }
+function openShop(S, x, y, name, type) {
+  type = TYPES[type] ? type : 'pizza'; const T = TYPES[type];
+  const t = tile(S, x, y);
+  if (!t || t.k !== 'lease') return { ok: false, msg: 'That spot isn\u2019t for lease.' };
+  if (S.flags.jail > S.t) return { ok: false, msg: 'Banks and landlords won\u2019t touch you right now.' };
+  const cost = openCost(t, type);
+  if (S.cash < cost) return { ok: false, msg: `You need ${money(cost)} to open here: ${money(T.equip)} for buildout, ${money(2 * t.rent)} deposit and ${money(t.rent)} first month\u2019s rent.` };
+  const shop = { id: S.nextId++, x, y, name: name || (S.shops.length ? `${S.name} #${S.shops.length + 1}` : S.name),
+    type, price: T.price, q: 1, staff: 0, emps: [], founder: !S.shops.length, oven: 0, rep: 48, aw: 30, eq: T.equip, ad: 0, deposit: 2 * t.rent, rent: t.rent, base0: t.base || t.rent, pop0: t.pop0 || localPop(S, t.x, t.y), leaseMo: 0,
+    paidMonth: clock(S).month, broken: 0, life: { pizzas: 0, rev: 0 }, hour: { demand: 0, served: 0, lost: 0 } };
+  S.cash -= T.equip; S.L.equip += T.equip; S.m.cf.inv -= T.equip;
+  S.cash -= shop.deposit; S.L.dep += shop.deposit; S.m.cf.inv -= shop.deposit;
+  expense(S, 'rent', t.rent);
+  t.k = 'shop'; t.v = T.art; t.shop = shop.id; delete t.rent;
+  S.shops.push(shop);
+  if (!S.board) refreshBoard(S);
+  for (let i = 0; i < (shop.founder ? 1 : 2); i++) shop.emps.push(newEmp(S, 'worker', 3));
+  syncStaff(S, shop);
+  log(S, `${shop.name} is open for business! Paid ${money(cost)} to get the doors open.`, 'good');
+  return { ok: true, shop };
+}
+function closeShop(S, id, reason) {
+  const i = S.shops.findIndex(s => s.id === id); if (i < 0) return;
+  const s = S.shops[i], t = tile(S, s.x, s.y);
+  const net = s.eq - s.ad, salvage = Math.round(net * 0.4);
+  S.cash += salvage; S.m.cf.inv += salvage;
+  S.m.other += net - salvage;                       // loss on disposal (non-cash part)
+  S.L.equip -= s.eq; S.L.ad -= s.ad;
+  S.cash += s.deposit; S.L.dep -= s.deposit; S.m.cf.inv += s.deposit;
+  t.k = 'lease'; t.v = 'lease'; t.rent = s.rent; t.vac = 0; delete t.shop;
+  S.shops.splice(i, 1);
+  log(S, `${s.name} closed${reason ? ' (' + reason + ')' : ''}. You sold the ovens for ${money(salvage)} and got your ${money(s.deposit)} deposit back.`, 'bad');
+}
+function empSpeed(e) { return (0.7 + 0.15 * e.skill) * (e.q === 'fast' ? 1.15 : e.q === 'late' ? 0.92 : 1) * (e.mood < 30 ? 0.85 : 1); }
+function capacity(S, s) {
+  let crew = (s.emps || []).reduce((a, e) => a + empSpeed(e), 0) + (s.founder ? 1.15 : 0);
+  if ((s.emps || []).some(e => e.role === 'manager')) crew *= 1.15;
+  return crew * T_(s).perStaff * (1 + 0.35 * s.oven) * (s.broken > 0 ? 0.7 : 1);
+}
+function upgradeOven(S, s) {
+  const cost = 6000 * (s.oven + 1);
+  if (s.oven >= 2) return { ok: false, msg: 'Already maxed out.' };
+  if (S.cash < cost) return { ok: false, msg: `That upgrade costs ${money(cost)}.` };
+  S.cash -= cost; S.L.equip += cost; s.eq += cost; S.m.cf.inv -= cost; s.oven++;
+  log(S, `${T_(s).gear} upgrade at ${s.name}: ${T_(s).gearNote}.`, 'good'); return { ok: true };
+}
+function market(S, s, key) {
+  if (!MKT[key]) return { ok: false, msg: 'Unknown campaign.' };
+  if (S.flags.adBan > S.t) return { ok: false, msg: 'The ad agency won\u2019t work with you until you settle up.' };
+  s.camp = s.camp === key ? null : key;
+  return { ok: true, on: !!s.camp };
+}
+function sponsor(S) {
+  if (S.flags.community) return { ok: false, msg: 'You already sponsor the team.' };
+  if (S.cash < SPONSOR_COST) return { ok: false, msg: `You need ${money(SPONSOR_COST)}.` };
+  expense(S, 'mkt', SPONSOR_COST); S.flags.community = 1;
+  S.shops.forEach(x => { x.aw = clamp(x.aw + 6, 0, 100); x.rep = clamp(x.rep + 3, 0, 100); });
+  log(S, 'You sponsored the Wakefield High football team. Your logo is on the jerseys, and the kids think you\u2019re cool now.', 'good');
+  return { ok: true };
+}
+
+/* ---------- loans ---------- */
+function creditLimit(S) {
+  const recent = S.months.slice(-3); const avgRev = recent.length ? recent.reduce((a, m) => a + m.pl.rev, 0) / recent.length : 0;
+  const owed = S.loans.reduce((a, l) => a + l.bal, 0);
+  const base = S.diff === 'br' ? 60000 : S.diff === 'n' ? 40000 : 25000;
+  return Math.max(0, Math.round((base + 1.5 * avgRev - owed) / 1000) * 1000);
+}
+function takeLoan(S, amt, months) {
+  amt = Math.round(amt); months = months || 36;
+  if (amt <= 0 || amt > creditLimit(S)) return { ok: false, msg: `The bank will lend you up to ${money(creditLimit(S))} right now.` };
+  const rate = D_(S).loanRate, i = rate / 12, pmt = amt * i / (1 - Math.pow(1 + i, -months));
+  S.loans.push({ id: S.nextId++, orig: amt, bal: amt, rate, months, left: months, pmt: r2(pmt) });
+  S.cash += amt; S.m.cf.fin += amt;
+  log(S, `Took a ${money(amt)} loan at ${(rate * 100).toFixed(1)}% for ${months} months (${money(pmt)}/month).`);
+  return { ok: true };
+}
+
+/* ---------- hourly sim ---------- */
+function simHour(S) {
+  const h = S.t % 24, D = D_(S);
+  const rival = S.rival;
+  for (const s of S.shops) {
+    if (!isOpen(s, h)) continue;
+    const T = T_(s), q = qualOf(s);
+    const reach = localPop(S, s.x, s.y) * T.conv * (s.aw / 100 + 0.35);
+    const priceF = clamp(Math.pow(T.ref / s.price, 1.6), 0.15, 1.9);
+    const repF = 0.5 + s.rep / 100;
+    const compF = rival && (s.type || 'pizza') === 'pizza' && Math.abs(rival.x - s.x) + Math.abs(rival.y - s.y) <= 3 ? 1 - 0.22 * rival.strength : 1;
+    const transitF = nearKind(S, s.x, s.y, 'transit', 1) ? 1.15 : 1;
+    const demand = reach * T.w[hh(T, h)] * priceF * q.f * repF * compF * transitF * D.demand * (0.8 + 0.4 * rng(S));
+    const cap = capacity(S, s);
+    const served = Math.floor(Math.min(demand, cap) + rng(S));
+    const lost = Math.max(0, Math.round(demand - served));
+    sell(S, s, served);
+    const wages = (s.emps || []).reduce((a, e) => a + e.wage, 0), pt = wages * D.payrollTax;
+    expense(S, 'wages', wages); if (pt) expense(S, 'ptax', pt);
+    // reputation and awareness
+    const target = clamp(55 + (q.f - 1) * 110 + (T.ref / s.price - 1) * 45, 5, 98);
+    s.rep = clamp(s.rep + (target - s.rep) * 0.003 * served - 0.12 * lost, 0, 100);
+    s.aw = clamp(s.aw + served * 0.015, 0, 100);
+    s.hour = { demand: r2(demand), served, lost };
+    S.today.lost += lost; S.m.lost += lost; S.stats.lost += lost;
+  }
+}
+function rushServe(S, id, pizzas, orders, missed) {
+  const s = S.shops.find(x => x.id === id); if (!s) return 0;
+  const rev = sell(S, s, pizzas);
+  s.rep = clamp(s.rep + 0.6 * orders - 0.8 * missed, 0, 100);
+  s.aw = clamp(s.aw + 0.15 * orders, 0, 100);
+  log(S, `Rush at ${s.name}: you served ${orders} orders (${pizzas} pizzas)${missed ? `, ${missed} walked out` : ''}. ${money(rev)} in sales.`, missed > orders / 3 ? 'bad' : 'good');
+  return rev;
+}
+
+/* ---------- daily ---------- */
+function endDay(S) {
+  const c = clock(S), D = D_(S);
+  // daily recap
+  S.days.push({ day: c.day - 1, rev: r2(S.today.rev), pizzas: S.today.pizzas, lost: S.today.lost, cash: r2(S.cash) });
+  if (S.days.length > 60) S.days.shift();
+  for (const s of S.shops) { s.dayLog = s.dayLog || []; s.dayLog.push(s.todayUnits || 0); if (s.dayLog.length > 14) s.dayLog.shift(); s.todayUnits = 0; }
+  S.today = blankDay();
+  for (const s of S.shops) {
+    const cmp = s.camp && MKT[s.camp];
+    if (cmp) { S.L.ap = (S.L.ap || 0) + cmp.perDay; S.m.mkt += cmp.perDay; if (s.aw < cmp.cap) s.aw = Math.min(cmp.cap, s.aw + cmp.gain * (1 - s.aw / cmp.cap) * 1.6); if (cmp.rep) s.rep = clamp(s.rep + cmp.rep, 0, 100); }
+    s.aw = clamp(s.aw * 0.985, 0, 100); if (s.broken > 0) s.broken--;
+  }
+  nightCrime(S);
+  teamDay(S);
+  if (S.mods.cogsDays > 0 && --S.mods.cogsDays === 0) { S.mods.cogsMul = 1; log(S, 'Cheese prices are back to normal.'); }
+  const grown = growCity(S);
+  if (grown) log(S, `New ${grown.k === 'apt' ? 'apartment building' : grown.k} in town. Population ${cityPop(S).total.toLocaleString()}.`);
+  if (S.autoMgr) autoManage(S);
+  // scripted rival
+  if (!S.rival && S.shops.length && c.day >= 14) rollEvent(S, 'rival');
+  else if (rng(S) < D.events) rollEvent(S);
+  // month boundary
+  if ((c.day - 1) % 30 === 0 && c.day > 1) closeMonth(S);
+  // cash crunch
+  if (S.cash < 0) crunch(S);
+  checkStory(S);
+}
+function autoManage(S) {
+  for (const s of S.shops) {
+    const d = S.days[S.days.length - 1]; if (!d) continue;
+    const lostShare = d.lost / Math.max(1, d.pizzas + d.lost);
+    if (lostShare > 0.15 && s.emps.length < 7 && S.cash > 4000) { const e = newEmp(S, 'worker', 2 + Math.floor(rng(S) * 3)); s.emps.push(e); syncStaff(S, s); log(S, `Auto-manager hired ${e.name} at ${s.name}.`); }
+    else if (d.pizzas < capacity(S, s) * 12 * 0.35 && s.emps.length > 1) { const e = s.emps.slice().sort((a, b) => a.skill - b.skill)[0]; s.emps = s.emps.filter(x => x !== e); syncStaff(S, s); log(S, `Auto-manager cut ${e.name}\u2019s shifts at ${s.name}. Slow week.`); }
+    if (s.aw < 35 && S.cash > 3000 && !s.camp) s.camp = 'flyers';
+    if (s.aw > 60 && s.camp === 'flyers') s.camp = null;
+  }
+}
+function crunch(S) {
+  if (S.cash >= 0) return;
+  const need = Math.ceil(-S.cash / 1000) * 1000 + 2000;
+  if (creditLimit(S) >= need) { takeLoan(S, need, 24); log(S, `Your account went negative, so the bank fronted you ${money(need)} on a 24-month loan.`, 'bad'); return; }
+  if (S.shops.length) {
+    const worst = S.shops.slice().sort((a, b) => a.life.rev - b.life.rev)[0];
+    closeShop(S, worst.id, 'ran out of cash');
+  }
+  if (S.cash < 0) { // still underwater: lender writes it into a long loan, life goes on
+    const amt = Math.ceil(-S.cash / 1000) * 1000 + 1000;
+    const rate = D_(S).loanRate + 0.05, i = rate / 12, n = 60, pmt = amt * i / (1 - Math.pow(1 + i, -n));
+    S.loans.push({ id: S.nextId++, orig: amt, bal: amt, rate, months: n, left: n, pmt: r2(pmt), hardship: true });
+    S.cash += amt; S.m.cf.fin += amt;
+    log(S, `Rock bottom. A hardship loan of ${money(amt)} keeps the lights on at home. Regroup and try again.`, 'bad');
+  }
+}
+
+/* ---------- month close ---------- */
+function closeMonth(S) {
+  const D = D_(S), m = S.m, c = clock(S), monthNo = c.month - 1;
+  // depreciation (non-cash)
+  for (const s of S.shops) { const d = Math.min(s.eq / DEP_MONTHS, s.eq - s.ad); s.ad += d; S.L.ad += d; m.dep += d; }
+  // utilities
+  for (const s of S.shops) expense(S, 'util', UTIL);
+  // loans
+  for (const l of S.loans) {
+    const interest = l.bal * l.rate / 12, principal = Math.min(l.bal, l.pmt - interest);
+    S.cash -= interest + principal; m.int += interest; m.cf.op -= interest; m.cf.fin -= principal;
+    l.bal = l.bal - principal; l.left--;
+  }
+  S.loans = S.loans.filter(l => l.bal > 0.5);
+  // ad agency bill
+  if (S.L.ap > 0) {
+    const pay = Math.min(S.L.ap, Math.max(0, S.cash)); S.cash -= pay; m.cf.op -= pay; S.L.ap -= pay;
+    if (S.L.ap > 0.5) {
+      S.flags.apLate = (S.flags.apLate || 0) + 1;
+      if (S.flags.apLate >= 2) { expense(S, 'other', 2500); S.flags.adBan = S.t + 24 * 30; S.shops.forEach(x => { x.camp = null; }); S.flags.apLate = 0;
+        log(S, `The ad agency sued you over the unpaid ${money(S.L.ap)}. $2,500 in legal fees, and they won\u2019t run your ads for a month.`, 'bad'); }
+      else log(S, `You couldn\u2019t pay the ad agency. ${money(S.L.ap)} is still owed. Pay it next month or they\u2019ll sue.`, 'bad');
+    } else S.flags.apLate = 0;
+  }
+  // sales tax remittance
+  if (S.L.stp > 0) { S.cash -= S.L.stp; m.cf.op -= S.L.stp; S.L.stp = 0; }
+  // income tax
+  const ebt = m.rev - m.cogs - m.wages - m.ptax - m.rent - m.util - m.mkt - m.other - m.dep - m.int;
+  let tax = 0;
+  if (D.incomeTax) { tax = Math.max(0, ebt) * D.incomeTax; S.L.itp += tax; }
+  else if (D.simpleTax) { tax = Math.max(0, ebt) * D.simpleTax; S.cash -= tax; m.cf.op -= tax; }
+  m.tax = tax;
+  if (D.incomeTax && monthNo % 3 === 0 && S.L.itp > 0) { S.cash -= S.L.itp; m.cf.op -= S.L.itp; S.L.itp = 0; }
+  const ni = ebt - tax;
+  S.L.re += ni;
+  const loansBal = S.loans.reduce((a, l) => a + l.bal, 0);
+  const assets = S.cash + (S.L.equip - S.L.ad) + S.L.dep;
+  const liab = loansBal + S.L.stp + S.L.itp + (S.L.ap || 0);
+  const eq = S.L.cap + S.L.re + (S.L.inv || 0);
+  const st = {
+    month: monthNo,
+    pl: { rev: r2(m.rev), cogs: r2(m.cogs), gross: r2(m.rev - m.cogs), wages: r2(m.wages), ptax: r2(m.ptax), rent: r2(m.rent), util: r2(m.util), mkt: r2(m.mkt), other: r2(m.other), dep: r2(m.dep), int: r2(m.int), ebt: r2(ebt), tax: r2(tax), ni: r2(ni), pizzas: m.pizzas, lost: m.lost },
+    bs: { cash: r2(S.cash), equipNet: r2(S.L.equip - S.L.ad), deposits: r2(S.L.dep), assets: r2(assets), loans: r2(loansBal), stp: r2(S.L.stp), itp: r2(S.L.itp), ap: r2(S.L.ap || 0), liab: r2(liab), cap: r2(S.L.cap), inv: r2(S.L.inv || 0), re: r2(S.L.re), equity: r2(eq), check: r2(assets - liab - eq) },
+    cf: { op: r2(m.cf.op), inv: r2(m.cf.inv), fin: r2(m.cf.fin), net: r2(m.cf.op + m.cf.inv + m.cf.fin), begin: r2(m.begin == null ? S.L.cap : m.begin), end: r2(S.cash) }
+  };
+  if (S.budget && S.budget.month === monthNo) { st.budget = S.budget; S.accuracy = st.pl.rev ? clamp(1 - Math.abs(st.pl.rev - S.budget.rev) / Math.max(1, S.budget.rev), 0, 1) : 0; S.budget = null; }
+  S.months.push(st);
+  log(S, `Month ${monthNo} closed: ${money(m.rev)} revenue, ${ni >= 0 ? 'profit' : 'loss'} of ${money(Math.abs(ni))}.`, ni >= 0 ? 'good' : 'bad');
+  S.m = blankMonth(); S.m.begin = S.cash;
+  // rent for the new month
+  const newMonth = c.month;
+  updateRents(S);
+  for (const s of S.shops) {
+    s.leaseMo = (s.leaseMo || 0) + 1;
+    if (s.leaseMo % 12 === 0) { const t = tile(S, s.x, s.y), old = s.rent; s.rent = Math.round(clamp(marketRent(S, t, s.base0 || s.rent, s.pop0), old * 0.95, old * 1.08) / 50) * 50;
+      log(S, `${s.name}\u2019s yearly lease renewed at ${money(s.rent)}/month (was ${money(old)}).`, s.rent > old ? 'bad' : 'good'); }
+    if (s.paidMonth < newMonth) { expense(S, 'rent', s.rent); s.paidMonth = newMonth; }
+  }
+  S.lastClose = st;
+}
+function marketRent(S, t, base, pop0) { const p = localPop(S, t.x, t.y); return base * Math.pow(Math.max(0.3, p / Math.max(1, pop0 || p)), 0.6); }
+function updateRents(S) {
+  for (const t of S.city.tiles) if (t.k === 'lease') {
+    if (t.base == null) { t.base = t.rent; t.pop0 = localPop(S, t.x, t.y); }
+    t.vac = (t.vac || 0) + 1;
+    const target = marketRent(S, t, t.base, t.pop0) * (1 - 0.03 * Math.min(t.vac, 8));
+    t.rent = Math.max(1500, Math.round((0.7 * t.rent + 0.3 * target) / 50) * 50);
+  }
+}
+function nightCrime(S) {
+  for (const s of S.shops) {
+    const z = zone(s.x, s.y), base = z === 'edge' ? 0.03 : z === 'mid' ? 0.018 : 0.01;
+    const p = base * T_(s).crime * (S.flags.community ? 0.35 : 1) * (s.rep > 70 ? 0.8 : 1);
+    if (rng(S) >= p) continue;
+    if (rng(S) < 0.55) { const c = 300 + Math.round(rng(S) * 6) * 100; expense(S, 'other', c); s.rep = clamp(s.rep - 1, 0, 100);
+      log(S, `Overnight, someone tagged ${s.name} and cracked the front window. ${money(c)} to clean up.${S.flags.community ? '' : ' Locals say it\u2019s the high school kids. Sponsoring their team might help.'}`, 'bad'); }
+    else { const c = 200 + Math.round(rng(S) * 5) * 100; expense(S, 'other', c);
+      log(S, `Someone broke into ${s.name} after close and took ${money(c)} from the register and a case of pepperoni.`, 'bad'); }
+  }
+}
+
+/* ---------- team ---------- */
+const FIRST = ['Marisol', 'Deshawn', 'Kayleigh', 'Tom\u00e1s', 'Bree', 'Jamal', 'Priyanka', 'Colt', 'Ximena', 'Trevor', 'Aaliyah', 'Hunter', 'Gio', 'Mackenzie', 'Darnell', 'Sofia', 'Brayden', 'Imani', 'Luis', 'Taylor', 'Nguyen', 'Shay', 'Ruthie', 'Dante'];
+const QUIRKS = {
+  late: 'Always 10 minutes late, but the regulars love them', snack: 'Eats the inventory. Costs up 3%', networker: 'Former Hill intern who knows everyone. Brings in customers',
+  moody: 'Cries in the walk-in weekly. Mood swings', fast: 'Fastest hands in Arlington', charm: 'Sings while working. Customers leave happier', podcast: 'Has a podcast nobody listens to', genz: 'Speaks fluent Gen Z. No cap'
+};
+function newEmp(S, role, skill) {
+  const D = D_(S), sk = skill || 1 + Math.floor(rng(S) * 5), qs = Object.keys(QUIRKS);
+  const base = D.wage + S.mods.wageAdj + (sk - 3) * 2 + (role === 'manager' ? 8 : 0);
+  return { id: S.nextId++, name: FIRST[Math.floor(rng(S) * FIRST.length)], role: role || 'worker', skill: sk, wage: Math.max(12, Math.round(base + rng(S) * 3 - 1)), mood: 65 + Math.round(rng(S) * 15), q: qs[Math.floor(rng(S) * qs.length)], days: 0 };
+}
+function syncStaff(S, s) { s.staff = s.emps.length + (s.founder ? 1 : 0); }
+function refreshBoard(S) { S.board = []; for (let i = 0; i < 4; i++) S.board.push(newEmp(S, rng(S) < 0.22 ? 'manager' : 'worker')); S.boardDay = Math.floor(S.t / 24); }
+function postJob(S) { const c = 150; if (S.cash < c) return { ok: false, msg: `A job ad costs ${money(c)}.` }; expense(S, 'other', c); refreshBoard(S); return { ok: true }; }
+function hire(S, shopId, candId) {
+  const s = S.shops.find(x => x.id === shopId), i = (S.board || []).findIndex(c => c.id === candId);
+  if (!s || i < 0) return { ok: false, msg: 'That candidate took another job.' };
+  if (S.flags.jail > S.t) return { ok: false, msg: 'Nobody wants to work for you right now.' };
+  const e = S.board[i];
+  if (e.role === 'manager' && s.emps.some(x => x.role === 'manager')) return { ok: false, msg: `${s.name} already has a manager.` };
+  S.board.splice(i, 1);
+  s.emps.push(e); syncStaff(S, s); log(S, `You hired ${e.name} as ${e.role === 'manager' ? 'manager' : 'a ' + T_(s).worker} at ${s.name} for ${money(e.wage)}/hr.`, 'good'); return { ok: true, e };
+}
+function fire(S, shopId, empId) {
+  const s = S.shops.find(x => x.id === shopId), e = s && s.emps.find(x => x.id === empId);
+  if (!e) return { ok: false };
+  const sev = e.wage * 8 * 3; expense(S, 'wages', sev);
+  s.emps = s.emps.filter(x => x !== e); s.emps.forEach(x => { x.mood = clamp(x.mood - 6, 0, 100); }); syncStaff(S, s);
+  log(S, `You let ${e.name} go from ${s.name} and paid ${money(sev)} in severance. The team is a little shaken.`, 'bad'); return { ok: true };
+}
+function giveRaise(S, shopId, empId) {
+  const s = S.shops.find(x => x.id === shopId), e = s && s.emps.find(x => x.id === empId);
+  if (!e) return { ok: false }; e.wage += 1; e.mood = clamp(e.mood + Math.max(4, 14 - 3 * (e.raises || 0)), 0, 100); e.raises = (e.raises || 0) + 1;
+  log(S, `${e.name} got a $1 raise. Now ${money(e.wage)}/hr.`, 'good'); return { ok: true };
+}
+function teamDay(S) {
+  if (!S.board || Math.floor(S.t / 24) - (S.boardDay || 0) >= 7) refreshBoard(S);
+  const D = D_(S), mkt = D.wage + S.mods.wageAdj;
+  for (const s of S.shops) {
+    const d = S.days[S.days.length - 1], busy = d && d.lost / Math.max(1, d.pizzas + d.lost) > 0.2;
+    const mgr = s.emps.some(e => e.role === 'manager');
+    for (const e of s.emps.slice()) {
+      e.days++;
+      const target = 62 + (e.wage - mkt - (e.skill - 3) * 2 - (e.role === 'manager' ? 8 : 0)) * 5 + (mgr && e.role !== 'manager' ? 8 : 0) - (busy ? 12 : 0);
+      e.mood = clamp(e.mood + (target - e.mood) * 0.12 + (e.q === 'moody' ? (rng(S) - 0.5) * 20 : 0), 0, 100);
+      if (e.q === 'networker') s.aw = clamp(s.aw + 0.3, 0, 100);
+      if (e.q === 'charm') s.rep = clamp(s.rep + 0.06, 0, 100);
+      if (e.mood < 25 && rng(S) < 0.25) { s.emps = s.emps.filter(x => x !== e); syncStaff(S, s); log(S, `${e.name} quit ${s.name} by 2 AM text: "this job is giving burnout."`, 'bad'); }
+    }
+  }
+}
+function snackMul(s) { return (s.emps || []).some(e => e.q === 'snack') ? 1.03 : 1; }
+
+/* ---------- planning ---------- */
+function openHours(s) { const T = T_(s); return T.close - T.open; }
+function estUnits(S, s) {
+  const T = T_(s), q = qualOf(s), D = D_(S), cap = capacity(S, s); let u = 0;
+  for (const k in T.w) u += Math.min(cap, localPop(S, s.x, s.y) * T.conv * (s.aw / 100 + 0.35) * T.w[k] * clamp(Math.pow(T.ref / s.price, 1.6), 0.15, 1.9) * q.f * (0.5 + s.rep / 100) * D.demand);
+  return Math.round(u);
+}
+function avgUnits(S, s) { const n = (s.dayLog || []).slice(-7); return n.length ? Math.round(n.reduce((a, b) => a + b, 0) / n.length) : estUnits(S, s); }
+function forecast(S, plan) {
+  const D = D_(S), out = { rev: 0, cogs: 0, wages: 0, ptax: 0, rent: 0, util: 0, mkt: 0, dep: 0, int: 0, shops: [] };
+  for (const s of S.shops) {
+    const p = (plan && plan[s.id]) || {}, units = p.units != null ? p.units : avgUnits(S, s), price = p.price || s.price, q = qualOf(s);
+    const hires = p.hires || 0, wph = s.emps.reduce((a, e) => a + e.wage, 0) + hires * (D.wage + S.mods.wageAdj);
+    const r = { id: s.id, units, price, rev: units * 30 * price, cogs: units * 30 * q.cogs * S.mods.cogsMul * snackMul(s), wages: wph * openHours(s) * 30 };
+    r.ptax = r.wages * D.payrollTax; out.shops.push(r);
+    out.rev += r.rev; out.cogs += r.cogs; out.wages += r.wages; out.ptax += r.ptax; out.rent += s.rent; out.util += UTIL;
+    out.mkt += (s.camp && MKT[s.camp] ? MKT[s.camp].perDay * 30 : 0); out.dep += Math.min(s.eq / DEP_MONTHS, Math.max(0, s.eq - s.ad));
+  }
+  out.int = S.loans.reduce((a, l) => a + l.bal * l.rate / 12, 0);
+  out.ebt = out.rev - out.cogs - out.wages - out.ptax - out.rent - out.util - out.mkt - out.dep - out.int;
+  out.tax = Math.max(0, out.ebt) * (D.incomeTax || D.simpleTax || 0);
+  out.ni = out.ebt - out.tax;
+  return out;
+}
+function lockBudget(S, f) {
+  const c = clock(S), month = c.dom <= 7 ? c.month : c.month + 1;
+  S.budget = { month, rev: r2(f.rev), cogs: r2(f.cogs), wages: r2(f.wages + f.ptax), rent: r2(f.rent), other: r2(f.util + f.mkt + f.dep + f.int), tax: r2(f.tax), ni: r2(f.ni) };
+  log(S, `Budget locked for Month ${month}: ${money(f.rev)} revenue, ${f.ni >= 0 ? 'profit' : 'loss'} of ${money(Math.abs(f.ni))}.`);
+  return S.budget;
+}
+
+/* ---------- investors ---------- */
+const INVESTORS = {
+  gail:    { name: 'Auntie Gail', role: 'Friends and family', color: '#d1739b', min: 5000, max: 15000, mult: 1.0, want: 0.10, tough: 0.2, bio: 'Sold her dental practice. Mostly wants to know if you\u2019re eating.' },
+  chad:    { name: 'Chad Whitmore', role: 'Angel investor, ex-Goldman', color: '#3f6fb5', min: 15000, max: 50000, mult: 1.4, want: 0.15, tough: 0.55, bio: 'Patagonia vest. Asks about growth before he asks your name.' },
+  linda:   { name: 'Linda Park', role: 'Owns 9 restaurants in NoVA', color: '#2f8f6b', min: 25000, max: 80000, mult: 1.15, want: 0.2, tough: 0.7, bio: 'Lives in unit economics. Will want a board seat.' },
+  kessler: { name: 'Kessler Capital', role: 'Brett\u2019s dad\u2019s fund', color: '#e0782f', min: 50000, max: 150000, mult: 1.8, want: 0.3, tough: 0.4, bio: 'Big checks, big egos. Takes a lot of equity.' }
+};
+function network(S) {
+  const c = 250; if (S.cash < c) return { ok: false, msg: `Networking dinners cost ${money(c)}.` };
+  S.inv = S.inv || { met: ['gail'], cool: {} };
+  const left = Object.keys(INVESTORS).filter(k => !S.inv.met.includes(k));
+  expense(S, 'other', c);
+  if (!left.length) return { ok: true, msg: 'Nice dinner. Everyone there already knows you.' };
+  const k = left[Math.floor(rng(S) * left.length)]; S.inv.met.push(k);
+  log(S, `You met ${INVESTORS[k].name} (${INVESTORS[k].role}) at a networking dinner in Clarendon.`, 'good');
+  return { ok: true, k, msg: `You met ${INVESTORS[k].name}. They\u2019ll take a pitch.` };
+}
+function pitchStats(S) {
+  const ms = S.months, last = ms[ms.length - 1], prev = ms[ms.length - 2];
+  const growth = last && prev && prev.pl.rev ? last.pl.rev / prev.pl.rev - 1 : 0;
+  const margin = last && last.pl.rev ? last.pl.ni / last.pl.rev : 0;
+  const gm = last && last.pl.rev ? last.pl.gross / last.pl.rev : 0;
+  return { last, growth, margin, gm, acc: S.accuracy != null ? S.accuracy : null, annual: last ? last.pl.rev * 12 : 0, rep: S.shops.length ? Math.max(...S.shops.map(stars)) : 0 };
+}
+function pitchQuestions(S, k) {
+  const p = pitchStats(S), pct = v => Math.round(v * 100) + '%';
+  const Q = [
+    { q: `Walk me through your gross margin. It's ${pct(p.gm)}.`, o: [['Supplier costs are locked in and we price above the market.', p.gm > 0.6 ? 2 : 0], ['It\u2019s a timing thing. It\u2019ll fix itself.', -1], [`It\u2019s ${p.gm > 0.6 ? 'strong, and here\u2019s how I keep it there' : 'thin. My plan is a 10% price increase'}.`, 1]] },
+    { q: `Revenue ${p.growth >= 0 ? 'grew' : 'fell'} ${pct(Math.abs(p.growth))} last month. Why?`, o: [[p.growth >= 0 ? 'Marketing and word of mouth are compounding.' : 'One bad month. Here\u2019s exactly what changed.', p.growth >= 0 ? 2 : 1], ['The whole market is up.', p.growth > 0.1 ? 0 : -1], ['Vibes.', -2]] },
+    { q: p.acc != null ? `You budgeted last month and landed ${pct(p.acc)} on revenue. Can I trust your forecast?` : 'Did you budget last month?', o: [[p.acc != null ? 'Yes. I lock a budget every month and track variance.' : 'Not yet, but I will.', p.acc != null && p.acc > 0.85 ? 2 : p.acc != null ? 0 : -1], ['Forecasts are just guesses anyway.', -2], ['I show you a base case and an upside case.', p.acc != null ? 1 : 0]] },
+    { q: 'What do you do with my money?', o: [['Open a second location in a proven neighborhood.', p.margin > 0 ? 2 : 0], ['Pay myself back. I\u2019ve been grinding.', -2], ['Marketing, then a manager so I can scale.', 1]] },
+    { q: 'Big Slice is VC-funded and coming for your block. Why do you win?', o: [[`Our ratings are better. We\u2019re at ${p.rep}\u2605.`, p.rep >= 4 ? 2 : 0], ['We\u2019ll outspend them.', -1], ['The neighborhood knows us. We sponsor the high school team.', S.flags.community ? 2 : 0]] }
+  ];
+  let z = (S.seed + S.t + k.length) >>> 0; const r = () => { z = (z * 1664525 + 1013904223) >>> 0; return z / 4294967296; }; return Q.sort(() => r() - 0.5).slice(0, 3);
+}
+function makeOffer(S, k, score) {
+  const I = INVESTORS[k], p = pitchStats(S);
+  if (!p.last) return { ok: false, msg: 'Investors want at least one closed month of numbers first.' };
+  const cred = clamp(0.75 + 0.12 * score + (p.margin > 0 ? 0.15 : -0.15) + clamp(p.growth, -0.3, 0.3) + (p.acc != null ? (p.acc - 0.7) * 0.6 : -0.1), 0.35, 1.6);
+  const pre = Math.max(20000, Math.round(p.annual * I.mult * cred / 1000) * 1000);
+  const interest = clamp(0.35 + 0.15 * score + (cred - 1) - I.tough * 0.2, 0.05, 0.95);
+  S.inv = S.inv || { met: ['gail'], cool: {} }; S.inv.cool[k] = S.t + 24 * 30;
+  if (interest < 0.25) return { ok: true, pass: true, msg: `${I.name} passes. "Come back when the numbers tell a story."` };
+  const amt = clamp(Math.round(pre * I.want / (1 - I.want) / 1000) * 1000, I.min, I.max);
+  return { ok: true, offer: { k, amt, pre, interest, counters: 0 } };
+}
+function counter(S, o, kind) {
+  const I = INVESTORS[o.k]; o.counters++;
+  const p = clamp(o.interest - 0.2 * (o.counters - 1) - I.tough * 0.25, 0.05, 0.9);
+  if (rng(S) < p) { if (kind === 'val') o.pre = Math.round(o.pre * 1.2 / 1000) * 1000; else o.amt = Math.min(I.max, Math.round(o.amt * 1.3 / 1000) * 1000); return { yes: true, msg: kind === 'val' ? `"Fine. ${money(o.pre)} pre-money. Don\u2019t make me regret it."` : `"I can stretch to ${money(o.amt)}."` }; }
+  o.interest -= 0.2;
+  if (o.interest < 0.2 || rng(S) < 0.3) { o.dead = true; return { yes: false, msg: `${I.name} walks. "We\u2019re not aligned."` }; }
+  return { yes: false, msg: '"No. That\u2019s my offer."' };
+}
+function acceptOffer(S, o) {
+  const I = INVESTORS[o.k], post = o.pre + o.amt, pct = o.amt / post;
+  S.cap = S.cap || [{ who: S.founder || 'You', pct: 1 }];
+  S.cap.forEach(c => { c.pct *= 1 - pct; });
+  const ex = S.cap.find(c => c.who === I.name); if (ex) ex.pct += pct; else S.cap.push({ who: I.name, pct });
+  S.cash += o.amt; S.L.inv = (S.L.inv || 0) + o.amt; S.m.cf.fin += o.amt;
+  S.inv.cool[o.k] = S.t + 24 * 60;
+  log(S, `${I.name} invested ${money(o.amt)} for ${(pct * 100).toFixed(1)}% at a ${money(o.pre)} pre-money valuation.`, 'good');
+  return { pct, post };
+}
+
+/* ---------- events ---------- */
+const CAST = {
+  dottie: { name: 'Dottie Pruitt', role: 'City councilwoman', color: '#c2577a' },
+  sal:    { name: 'Sal Benedetto', role: 'Your landlord', color: '#6b7d4a' },
+  brett:  { name: 'Brett Kessler', role: 'Founder, Big Slice', color: '#e0782f' },
+  marisol:{ name: 'Marisol', role: 'Your best cook', color: '#3d8f8a' },
+  earl:   { name: 'Earl', role: 'Your oldest regular (he\u2019s 34)', color: '#8a6bbd' },
+  gloria: { name: 'Inspector Gloria', role: 'Health department', color: '#4a6fa8' },
+  priya:  { name: 'Priya Shah', role: 'Reporter, the Weekly Slice', color: '#b85c38' },
+  tiktok: { name: 'Some kid with 400K followers', role: 'TikToker', color: '#1f9bd1' }
+};
+function shopOf(S) { return S.shops.length ? S.shops[Math.floor(rng(S) * S.shops.length)] : null; }
+const EVENTS = {
+  inspector: { who: 'gloria', need: S => S.shops.length, title: 'Surprise inspection', text: S => `Inspector Gloria walks into ${S._s.name} unannounced, clipboard first.`,
+    opts: [
+      { t: 'Let her inspect', fx: S => { const s = S._s; if (s.rep > 55 || rng(S) < 0.5) { s.rep = clamp(s.rep + 5, 0, 100); return 'You passed! The A grade goes in the window.'; } expense(S, 'other', 750); s.rep = clamp(s.rep - 6, 0, 100); return 'Fruit flies near the sauce. $750 fine.'; } },
+      { t: 'Slip her $300 "for coffee"', shady: true, fx: S => { const s = S._s; expense(S, 'other', 300); S.flags.bribes = (S.flags.bribes || 0) + 1; if (rng(S) < 0.7) return 'She pockets it and suddenly loves your sauce.'; expense(S, 'other', 2000); s.rep = clamp(s.rep - 10, 0, 100); return 'She reports the bribe. $2,000 fine, and the whole block heard about it.'; } }
+    ] },
+  viral: { who: 'tiktok', need: S => S.shops.length, title: 'You went viral', text: S => `A drunk TikToker filmed himself eating your 2 AM slice outside ${S._s.name}. 1.2M views.`,
+    opts: [
+      { t: 'Lean in and repost it', fx: S => { S.flags.viralBy = S.t; S._s.aw = clamp(S._s.aw + 30, 0, 100); S._s.rep = clamp(S._s.rep + 3, 0, 100); return 'The line is around the block.'; } },
+      { t: 'Ask him to take it down', fx: S => { S._s.aw = clamp(S._s.aw + 10, 0, 100); return 'He does. People still saw it.'; } }
+    ] },
+  oven: { who: 'marisol', need: S => S.shops.length, title: 'The oven died', text: S => `Marisol: "The oven just made a noise like your ex. It's done."`,
+    opts: [
+      { t: 'Repair it ($1,800)', fx: S => { expense(S, 'other', 1800); return 'Fixed by dinner.'; } },
+      { t: 'Duct tape and prayers', fx: S => { S._s.broken = 5; return 'It works... at 70% for five days.'; } }
+    ] },
+  raise: { who: 'marisol', need: S => S.shops.length, title: 'Marisol wants a raise', text: S => `Marisol: "I'm the reason your crust doesn't taste like cardboard. I want $2 more an hour."`,
+    opts: [
+      { t: 'Give her the raise', fx: S => { S.mods.wageAdj += 0.5; S.shops.forEach(s => s.rep = clamp(s.rep + 3, 0, 100)); return 'Happy staff, happier pizza.'; } },
+      { t: 'Say no', fx: S => { if (rng(S) < 0.5) { const s = S._s; if (s.emps.length) { s.emps.pop(); syncStaff(S, s); } s.rep = clamp(s.rep - 4, 0, 100); return 'She quit. Dramatically. On a Friday.'; } return 'She stays, but she\u2019s salty about it.'; } }
+    ] },
+  donation: { safe: 2, who: 'dottie', need: S => S.shops.length && !S.flags.busStop, title: 'A "community donation"', text: S => `Councilwoman Dottie Pruitt: "A $2,500 donation to my community fund could get a new Metro entrance put right outside your door. Just saying."`,
+    opts: [
+      { t: 'Donate $2,500', shady: true, fx: S => { expense(S, 'other', 2500); S.flags.dottie = 1; S.flags.busStop = 1; placeNear(S, S._s.x, S._s.y, 'transit'); return 'Two weeks later, a shiny new Metro entrance opens down the street. What a coincidence.'; } },
+      { t: 'Fund a petition instead ($600)', fx: S => { expense(S, 'other', 600); if (rng(S) < 0.5) { S.flags.busStop = 1; placeNear(S, S._s.x, S._s.y, 'transit'); return 'The petition worked. New Metro entrance approved, the legal way.'; } return 'The petition stalled in committee.'; } },
+      { t: 'Pass', fx: () => 'Dottie looks disappointed. She remembers things.' }
+    ] },
+  park: { safe: 1, who: 'dottie', need: S => S.shops.length, title: 'Sponsor a park?', text: S => `The city wants a sponsor for a pocket park near ${S._s.name}. Your name on a bench, forever.`,
+    opts: [
+      { t: 'Sponsor it ($4,000)', fx: S => { expense(S, 'other', 4000); placeNear(S, S._s.x, S._s.y, 'park'); S.shops.forEach(s => s.rep = clamp(s.rep + 4, 0, 100)); return 'A cute park opens. Families move in nearby.'; } },
+      { t: 'Pass', fx: () => 'Someone else\u2019s name goes on the bench.' }
+    ] },
+  rival: { safe: 2, who: 'brett', need: S => S.shops.length && !S.rival, title: 'Big Slice moved in', text: S => `A VC-funded pizza chain just opened down the street. Founder Brett Kessler: "We're not a pizza place. We're a pizza platform."`,
+    opts: [
+      { t: 'Price war: cut prices 15%', fx: S => { S.shops.forEach(s => s.price = r2(s.price * 0.85)); return 'Your prices dropped. So did your margins.'; } },
+      { t: 'Double down on quality', fx: S => { S.shops.forEach(s => { if (s.q < 2) s.q++; }); return 'Better cheese, better crust. Costs more per pie.'; } },
+      { t: 'Ignore him', fx: () => 'Brett posts a LinkedIn essay about "disrupting your block."' }
+    ], after: S => { const s = S.shops[0]; const t = S.city.tiles.filter(x => x.k === 'lease').sort((a, b) => (Math.abs(a.x - s.x) + Math.abs(a.y - s.y)) - (Math.abs(b.x - s.x) + Math.abs(b.y - s.y)))[0] || placeNear(S, s.x, s.y, 'lot'); if (t) { t.k = 'rival'; t.v = 'rival'; S.rival = { x: t.x, y: t.y, strength: 1 }; } } },
+  cancelled: { who: 'tiktok', need: S => S.shops.length && S.flags.viralBy != null && S.t - S.flags.viralBy > 24 * 10 && !S.flags.cancelDone, title: 'Your TikTok guy got cancelled', text: () => `The TikToker who made you famous just got cancelled for a 2019 tweet. People are making stitches about "his favorite pizza place."`,
+    opts: [
+      { t: 'Post a statement distancing yourself', fx: S => { S.flags.cancelDone = 1; S.shops.forEach(s => { s.aw = clamp(s.aw - 8, 0, 100); s.rep = clamp(s.rep - 2, 0, 100); }); return 'Most people move on in a week. Business dips a little.'; } },
+      { t: 'Stay quiet and hope it blows over', fx: S => { S.flags.cancelDone = 1; S.shops.forEach(s => { s.aw = clamp(s.aw - 15, 0, 100); s.rep = clamp(s.rep - 6, 0, 100); }); return 'Silence reads as support. A boycott thread hits 40K likes and sales drop.'; } }
+    ] },
+  sponsor: { who: 'dottie', need: S => S.shops.length && !S.flags.community, title: 'The high school needs a sponsor', text: () => `Dottie: "Wakefield High's football team needs new jerseys. ${money(SPONSOR_COST)} gets your logo on the back. Those kids are less likely to tag a business that feeds them after games, hon."`,
+    opts: [
+      { t: `Sponsor the team (${money(SPONSOR_COST)})`, fx: S => { const r = sponsor(S); return r.ok ? 'Go Warriors! Vandalism risk at your shops drops a lot.' : r.msg; } },
+      { t: 'Not right now', fx: () => 'Dottie sighs. "Your funeral, sweetie."' }
+    ], safe: 1 },
+  cheese: { who: 'marisol', need: S => S.shops.length, title: 'Cheese prices spiked', text: () => `Your supplier says mozzarella costs 25% more for the next week. "Supply chain, babe."`,
+    opts: [
+      { t: 'Eat the cost', fx: S => { S.mods.cogsMul = 1.25; S.mods.cogsDays = 7; return 'Margins take a hit this week.'; } },
+      { t: 'Raise prices $2', fx: S => { S.mods.cogsMul = 1.25; S.mods.cogsDays = 7; S.shops.forEach(s => { s.price += 2; s.rep = clamp(s.rep - 2, 0, 100); }); return 'Customers grumble on Yelp.'; } }
+    ] },
+  scandal: { safe: 1, who: 'priya', need: S => (S.flags.dottie || S.flags.bribes) && !S.flags.scandal, title: 'A reporter is asking questions', text: S => `Priya from the Weekly Slice: "Funny thing. A Metro entrance showed up right after your 'donation' to Councilwoman Pruitt. Care to comment?"`,
+    opts: [
+      { t: 'Deny everything', shady: true, fx: S => { S.flags.scandal = 1; if (rng(S) < 0.5) { expense(S, 'other', 5000); S.shops.forEach(s => s.rep = clamp(s.rep - 15, 0, 100)); return 'She had receipts. $5,000 fine and a brutal headline.'; } return 'She can\u2019t prove it. For now.'; } },
+      { t: 'Come clean', fx: S => { S.flags.scandal = 1; expense(S, 'other', 2500); S.shops.forEach(s => { s.rep = clamp(s.rep - 5, 0, 100); s.aw = clamp(s.aw + 10, 0, 100); }); return '$2,500 fine, but people respect the honesty.'; } }
+    ] },
+  earl: { who: 'earl', need: S => S.shops.length, title: 'The Earl', text: () => `Earl: "I've eaten here every day. Every. Day. I think I deserve a slice named after me."`,
+    opts: [
+      { t: 'Name it "The Earl"', fx: S => { S._s.rep = clamp(S._s.rep + 4, 0, 100); return 'The Earl (pepperoni, ranch, regret) is a cult hit.'; } },
+      { t: 'Absolutely not', fx: () => 'Earl eats his slice in silence. He\u2019ll be back tomorrow.' }
+    ] },
+  bigorder: { who: 'marisol', need: S => S.shops.length, title: 'A huge order', text: S => `A film crew wants 80 pizzas from ${S._s.name} tonight. Cash.`,
+    opts: [
+      { t: 'Take it', fx: S => { const s = S._s; if (s.staff >= 3) { sell(S, s, 80); return `80 pizzas out the door. ${money(80 * s.price)} in sales.`; } s.rep = clamp(s.rep - 8, 0, 100); sell(S, s, 40); return 'You only had enough hands for half. The director left a review.'; } },
+      { t: 'Pass', fx: () => 'They order from Big Slice. Ugh.' }
+    ] }
+};
+function rollEvent(S, forced) {
+  let id = forced;
+  if (!id) {
+    S.evLast = S.evLast || {};
+    const pool = Object.keys(EVENTS).filter(k => k !== 'rival' && EVENTS[k].need(S) && !(S.evLast[k] != null && S.t - S.evLast[k] < 24 * (k === 'viral' ? 120 : 40)));
+    if (!pool.length) return;
+    id = pool[Math.floor(rng(S) * pool.length)];
+  }
+  const ev = EVENTS[id]; if (!ev || !ev.need(S)) return;
+  const shop = shopOf(S);
+  const item = { id, shop: shop && shop.id, t: S.t };
+  S.evLast = S.evLast || {}; S.evLast[id] = S.t;
+  S.queue.push(item);
+  if (!S.popups) resolveEvent(S, ev.safe || 0);
+}
+function eventView(S, item) {
+  const ev = EVENTS[item.id]; S._s = S.shops.find(s => s.id === item.shop) || S.shops[0];
+  const v = { id: item.id, who: CAST[ev.who], title: ev.title, text: ev.text(S), opts: ev.opts.map(o => ({ t: o.t, shady: !!o.shady })) };
+  delete S._s; return v;
+}
+function resolveEvent(S, optIndex) {
+  const item = S.queue.shift(); if (!item) return null;
+  const ev = EVENTS[item.id]; S._s = S.shops.find(s => s.id === item.shop) || S.shops[0];
+  if (!S._s && ev.need && !ev.need(S)) { delete S._s; return null; }
+  const o = ev.opts[optIndex] || ev.opts[0];
+  const res = o.fx(S);
+  if (ev.after) ev.after(S);
+  log(S, `${ev.title}: ${o.t}. ${res}`, o.shady ? 'shady' : 'info');
+  delete S._s;
+  return res;
+}
+
+/* ---------- story: chapter 1 ---------- */
+const STORY = [
+  { goal: 'Sign a lease and open your first business', done: S => S.shops.length > 0 },
+  { goal: 'Make 300 sales', done: S => S.stats.pizzas >= 300 },
+  { goal: 'Get a shop to 4 stars', done: S => S.shops.some(s => stars(s) >= 4) },
+  { goal: 'Finish a month with a profit', done: S => !!(S.lastClose && S.lastClose.pl.ni > 0) }
+];
+function stars(s) { return Math.round((1 + s.rep / 25) * 2) / 2; }
+function checkStory(S) {
+  if (S.style !== 'story' || S.story.done) return null;
+  const st = STORY[S.story.step];
+  if (st && st.done(S)) {
+    S.story.step++;
+    if (S.story.step >= STORY.length) { S.story.done = true; S.cash += 2000; S.L.cap += 2000; S.m.cf.fin += 2000; log(S, 'Chapter 1 complete! Your mom Venmo\u2019d you $2,000 "for the business."', 'good'); }
+    else log(S, `Goal done: ${st.goal}.`, 'good');
+    S.story.justDone = S.story.step;
+    return S.story.step;
+  }
+  return null;
+}
+
+/* ---------- time ---------- */
+function tick(S) { simHour(S); S.t++; if (S.t % 24 === 0) endDay(S); }
+function simulate(S, hours, opts) {
+  opts = opts || {};
+  const start = { cash: S.cash, pizzas: S.stats.pizzas, t: S.t, logLen: S.log.length };
+  const popups = S.popups; if (opts.autoEvents) S.popups = false;
+  for (let i = 0; i < hours; i++) { tick(S); if (opts.autoEvents) while (S.queue.length) resolveEvent(S, (EVENTS[S.queue[0].id] || {}).safe || 0); }
+  S.popups = popups;
+  return { hours, cash: S.cash - start.cash, pizzas: S.stats.pizzas - start.pizzas, days: Math.floor((S.t - start.t) / 24) };
+}
+// offline catch-up (Brain Rot: earnings only, capped)
+function offline(S, realSec, secPerHour) {
+  if (S.speed === 0 || realSec < 60) return null;
+  let hours = Math.floor(realSec / secPerHour * S.speed);
+  if (S.diff === 'br') {
+    hours = Math.min(hours, 48);
+    const before = S.cash;
+    const events = S.flags.noEvents; S.flags.noEvents = 1;
+    const D = DIFF.br, ev = D.events; D.events = 0;
+    const r = simulate(S, hours, { autoEvents: true });
+    D.events = ev; S.flags.noEvents = events;
+    return Object.assign(r, { capped: true, cashFrom: before });
+  }
+  hours = Math.min(hours, 7 * 24);
+  const t0 = S.t;
+  const r = simulate(S, hours, { autoEvents: true });
+  return Object.assign(r, { news: S.log.filter(l => l.t >= t0).slice(0, 8) });
+}
+
+root.WSM = { POP, DIFF, QUAL, MKT, CAST, STORY, REF_PRICE, OPEN, CLOSE, W, H, EQUIP_COST,
+  newGame, tick, simulate, offline, openShop, closeShop, openCost, upgradeOven, market, takeLoan, creditLimit,
+  rushServe, resolveEvent, eventView, TYPES, T_, isOpen, anyOpen, rushWin, qualOf, QUIRKS, INVESTORS, hire, fire, giveRaise, postJob, refreshBoard, forecast, lockBudget, avgUnits, network, pitchQuestions, makeOffer, counter, acceptOffer, pitchStats, migrate, empSpeed, capacity, sponsor, SPONSOR_COST, marketRent, blockPop, zone, openCostAt: (t, ty) => openCost(t, ty), HOUR_W, cityPop, localPop, tile, capacity, stars, clock, money, checkStory, closeMonth };
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#13a3c4">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-512.png">
+<meta name="apple-mobile-web-app-title" content="Mogul">
+<title>Wall Street Mogul</title>
+<meta name="claude:search" content="Wall Street Mogul: a cozy isometric business tycoon game. Open a pizza shop in a DC and Northern Virginia style city, set prices, hire staff, run lunch rushes, read real financial statements, and grow your empire. Like Pocket City and Coffee Inc.">
+<style>
+:root{color-scheme:dark;--glass:rgba(28,32,38,.78);--solid:#1c2026;--raise:#2a2f37;--line:rgba(255,255,255,.12);--txt:#fff;--dim:rgba(255,255,255,.66);--brand:#ff4f8b;--money:#7ee28f;--bad:#ff8a7a;--gold:#ffd166}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#13a3c4;font:16px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;color:var(--txt);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:18px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.top{position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));display:flex;gap:8px;align-items:stretch;z-index:5}
+.co{display:flex;align-items:center;gap:10px;padding:8px 12px 8px 8px;flex:1;border:1px solid var(--line);text-align:left}
+.logo{width:42px;height:42px;border-radius:12px;background:var(--brand);display:grid;place-items:center;font-size:24px;flex:none}
+.co b{display:block;font-weight:500;font-size:14px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.co .cash{display:block;font-weight:700;font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cash.neg{color:var(--bad)}
+.side{display:grid;gap:6px;flex:none}
+.date{padding:7px 12px;font-weight:600;font-size:15px;white-space:nowrap;text-align:center;display:grid;align-content:center}
+.date small{display:block;color:var(--dim);font-weight:500;font-size:12px}
+.spd{display:flex;gap:3px;padding:4px}
+.spd button{font-weight:700;font-size:13px;border:0;border-radius:12px;min-width:34px;height:32px;background:transparent;color:var(--dim)}
+.spd button.on{background:#fff;color:#1c2026}
+.goal{position:fixed;left:10px;top:calc(122px + env(safe-area-inset-top));max-width:calc(100% - 20px);padding:7px 12px;font-size:13px;display:none;gap:8px;align-items:center;z-index:4;border:1px solid var(--line)}
+.goal.on{display:flex}
+.goal i{font-style:normal;color:var(--gold);font-weight:700}
+.toasts{position:fixed;left:50%;transform:translateX(-50%);top:calc(162px + env(safe-area-inset-top));display:grid;gap:6px;width:min(92vw,420px);z-index:6;pointer-events:none}
+.toast{padding:9px 12px;font-size:14px;animation:tin .3s ease-out}
+.date.flash{animation:flash 1.2s}@keyframes flash{0%{background:#ffd166;color:#1c2026}100%{}}
+.toast.day{border-color:rgba(255,209,102,.6)}.toast.err{border-color:rgba(255,138,122,.8);background:rgba(90,30,30,.9)}.toast.good{border-color:rgba(126,226,143,.5)}.toast.bad{border-color:rgba(255,138,122,.6)}.toast.shady{border-color:rgba(255,209,102,.6)}
+@keyframes tin{from{opacity:0;transform:translateY(-8px)}}
+.card{position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));padding:12px 14px;display:none;gap:12px;align-items:center;z-index:4}
+.card.on{display:flex}
+.card img{width:66px;height:auto;flex:none}
+.card h3{margin:0;font-size:17px}.card p{margin:2px 0 0;color:var(--dim);font-size:13px}
+.card .tag{display:inline-block;margin:4px 4px 0 0;font-size:11px;font-weight:700;padding:2px 7px;border-radius:8px;background:rgba(255,255,255,.12)}
+.card .tag.warn{background:rgba(255,138,122,.25)}
+.card .go{margin-left:auto;border:0;border-radius:14px;background:var(--brand);color:#fff;font-weight:700;font-size:15px;padding:11px 14px;white-space:nowrap}
+.card .go.alt{background:#fff;color:#1c2026}
+.tabs{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:5px;z-index:5}
+.tabs button{font-weight:600;font-size:12px;border:0;background:none;color:var(--dim);border-radius:14px;min-height:52px;display:grid;justify-items:center;align-content:center;gap:3px;position:relative}
+.tabs button.on{background:rgba(255,255,255,.14);color:#fff}
+.tabs svg{width:22px;height:22px}
+.tabs .dot{position:absolute;top:6px;right:calc(50% - 18px);width:9px;height:9px;border-radius:50%;background:var(--brand);display:none}
+.tabs .dot.on{display:block}
+.panel{position:fixed;left:10px;right:10px;top:calc(120px + env(safe-area-inset-top));bottom:calc(84px + env(safe-area-inset-bottom));display:none;flex-direction:column;z-index:4;overflow:hidden}
+.panel.on{display:flex}
+.ph{display:flex;align-items:center;gap:8px;padding:12px 14px 8px}
+.ph h2{margin:0;font-size:20px;flex:1}
+.icon{border:0;background:rgba(255,255,255,.1);border-radius:12px;width:38px;height:38px;display:grid;place-items:center;font-size:17px;flex:none}
+.pb{overflow-y:auto;padding:4px 14px 16px;-webkit-overflow-scrolling:touch;user-select:text;-webkit-user-select:text}
+.sec{background:rgba(255,255,255,.06);border-radius:16px;padding:12px;margin-top:10px}
+.sec h4{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
+.row{display:flex;align-items:center;gap:10px;min-height:40px}
+.row .lab{flex:1}
+.row .lab small{display:block;color:var(--dim);font-size:12px}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:40px;height:40px;border-radius:12px;border:0;background:var(--raise);font-size:20px;font-weight:700}
+.step b{min-width:52px;text-align:center;font-variant-numeric:tabular-nums}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:rgba(0,0,0,.25);padding:4px;border-radius:14px}
+.seg button{border:0;border-radius:11px;background:none;padding:8px 4px;font-weight:600;font-size:13px;color:var(--dim)}
+.seg button.on{background:#fff;color:#1c2026}
+.seg button small{display:block;font-weight:500;font-size:11px;opacity:.8}
+.btn{border:0;border-radius:14px;background:var(--raise);padding:11px 14px;font-weight:700;font-size:15px}
+.btn.pri{background:var(--brand);color:#fff}.btn.wide{width:100%}.btn.danger{background:rgba(255,138,122,.18);color:var(--bad)}
+.btns{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.bar{height:8px;border-radius:5px;background:rgba(255,255,255,.12);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--money);border-radius:5px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.chips{scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chips button{border:1px solid var(--line);background:none;border-radius:20px;padding:6px 12px;font-size:13px;white-space:nowrap;color:var(--dim)}
+.chips button.on{background:#fff;color:#1c2026;border-color:#fff}
+.big{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.kpi{background:rgba(255,255,255,.06);border-radius:14px;padding:10px 12px}
+.kpi small{color:var(--dim);font-size:12px;display:block}
+.kpi b{font-size:19px;font-variant-numeric:tabular-nums}
+.pos{color:var(--money)}.neg{color:var(--bad)}
+table.fs{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.fs td{padding:5px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.fs td+td{text-align:right;padding-left:8px;white-space:nowrap}
+.fs tr.t td{font-weight:700;border-top:1px solid rgba(255,255,255,.3)}
+.fs tr.h td{color:var(--dim);font-size:12px;text-transform:uppercase;letter-spacing:.05em;padding-top:12px}
+.fs tr.ind td:first-child{padding-left:12px}
+.note{color:var(--dim);font-size:12px;margin:8px 0 0}
+.news{list-style:none;margin:0;padding:0}
+.news li{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:14px}
+.news li i{flex:none;width:8px;height:8px;border-radius:50%;margin-top:6px;background:#8aa}
+.news li.good i{background:var(--money)}.news li.bad i{background:var(--bad)}.news li.shady i{background:var(--gold)}
+.news small{display:block;color:var(--dim);font-size:11px}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.steps li{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.06);border-radius:14px;padding:10px 12px}
+.steps li .ck{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:14px;flex:none}
+.steps li.done .ck{background:var(--money);border-color:var(--money);color:#123}
+.steps li.now{outline:2px solid var(--brand)}
+.steps li small{display:block;color:var(--dim);font-size:12px}
+/* modals */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.modal.on{display:flex}
+.sheet{width:min(100%,520px);margin:10px;margin-bottom:calc(10px + env(safe-area-inset-bottom));padding:18px;border-radius:24px;background:var(--solid);border:1px solid var(--line);display:grid;gap:12px;max-height:calc(100% - 40px);overflow-y:auto;animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+.sheet h2{margin:0;font-size:21px}.sheet p{margin:0;color:var(--dim);font-size:15px}
+.who{display:flex;gap:10px;align-items:center}
+.av{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:17px;flex:none;color:#fff}
+.who b{display:block}.who small{color:var(--dim);font-size:13px}
+.quote{background:rgba(255,255,255,.06);border-radius:14px;padding:12px;color:#fff!important;font-size:16px!important}
+.opt{text-align:left;border:1px solid var(--line);background:var(--raise);border-radius:14px;padding:13px 14px;font-weight:600}
+.opt .sh{font-size:11px;font-weight:700;color:var(--gold);margin-left:6px}
+.sheet input[type=text]{font:inherit;font-size:18px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--raise);color:#fff;width:100%;user-select:text;-webkit-user-select:text}
+.lines{display:grid;gap:4px;font-size:15px;font-variant-numeric:tabular-nums}
+.lines div{display:flex;justify-content:space-between;gap:10px}
+.lines .t{font-weight:700;border-top:1px solid var(--line);padding-top:6px;margin-top:2px}
+.toggle{display:flex;align-items:center;gap:10px;min-height:48px}
+.toggle .lab{flex:1}.toggle .lab small{display:block;color:var(--dim);font-size:12px}
+.sw{width:52px;height:32px;border-radius:16px;background:var(--raise);border:0;position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .15s}
+.sw.on{background:var(--money)}.sw.on::after{left:23px}
+/* setup */
+#setup{position:fixed;inset:0;z-index:30;background:linear-gradient(180deg,#1fb0d0,#0d6f8c);overflow-y:auto;display:none}
+#setup.on{display:block}
+.su{max-width:520px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top)) 16px calc(30px + env(safe-area-inset-bottom));display:grid;gap:14px}
+.su h1{margin:0;font-size:34px;line-height:1.05;letter-spacing:-.02em}
+.su .tag{color:rgba(255,255,255,.85);margin:0}
+.su label.f{display:grid;gap:6px;font-weight:600;font-size:14px}
+.su input{font:inherit;font-size:18px;padding:12px 14px;border-radius:14px;border:0;background:rgba(0,0,0,.28);color:#fff;width:100%;user-select:text;-webkit-user-select:text}
+.pick{display:grid;gap:8px}
+.pick button{text-align:left;border:2px solid transparent;background:rgba(0,0,0,.25);border-radius:16px;padding:12px 14px;display:flex;gap:12px;align-items:center}
+.pick button.on{border-color:#fff;background:rgba(0,0,0,.4)}
+.pick button .e{font-size:28px;flex:none}
+.pick button b{display:block}.pick button small{color:rgba(255,255,255,.75);font-size:13px}
+.pick button.soon{opacity:.45}
+.su .grp{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:rgba(255,255,255,.8);margin-top:6px}
+/* rush */
+#rush{position:fixed;inset:0;z-index:25;background:radial-gradient(circle at 50% 0%,#5a2b1d,#24120c 70%);display:none;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom))}
+#rush.on{display:flex}
+.rh{display:flex;align-items:center;gap:10px}
+.rh h2{margin:0;font-size:19px;flex:1}
+.rt{height:10px;border-radius:6px;background:rgba(255,255,255,.15);overflow:hidden;margin-top:10px}
+.rt i{display:block;height:100%;background:var(--gold)}
+.tickets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-content:start;margin-top:12px;min-height:150px}
+.board{flex:1;display:grid;place-items:center;min-height:0}
+.pie{width:min(58vw,240px);aspect-ratio:1;border-radius:50%;position:relative;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.glassb{width:min(36vw,150px);height:min(48vw,200px);border:5px solid rgba(255,255,255,.85);border-top:none;border-radius:0 0 30px 30px;background:linear-gradient(transparent 15%,rgba(170,220,255,.22));position:relative}
+.rack{width:min(78vw,300px);height:160px;border-radius:22px;background:#f7ecd9;position:relative;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.glassb span,.rack span{position:absolute;font-size:30px;transform:translate(-50%,-50%);animation:drop .2s}
+#rush.rz-bar{background:radial-gradient(circle at 50% 0%,#4b2a6b,#160b24 70%)}#rush.rz-boutique{background:radial-gradient(circle at 50% 0%,#7a3654,#2a0f1c 70%)}
+.tk b.nm{font-size:13px}
+.tops{grid-template-columns:repeat(3,minmax(0,1fr))}
+.emp{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.emp .lab{flex:1}.emp .lab small{display:block;color:var(--dim);font-size:12px;margin-top:2px}
+.emp .ebtn{display:flex;gap:6px;flex:none}
+.btn.sm{padding:8px 10px;font-size:13px;border-radius:11px}
+.tag2{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:8px;background:rgba(255,209,102,.2);color:var(--gold);margin-left:4px}
+.inv{display:flex;gap:10px;align-items:flex-start}
+.pickt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pickt button{border:2px solid var(--line);background:var(--raise);border-radius:14px;padding:10px 4px;display:grid;justify-items:center;gap:2px;font-weight:700;font-size:13px}
+.pickt button span{font-size:26px}.pickt button small{font-weight:500;color:var(--dim);font-size:11px}
+.pickt button.on{border-color:#fff;background:#3a404a}
+.pie span{position:absolute;font-size:28px;transform:translate(-50%,-50%);animation:drop .2s}
+@keyframes drop{from{transform:translate(-50%,-90%) scale(1.4);opacity:0}}
+.tops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.tops button{border:0;border-radius:14px;background:#fff8e7;color:#3b2a1d;font-weight:700;font-size:13px;padding:8px 4px;display:grid;justify-items:center;gap:2px}
+.tops button span{font-size:28px;line-height:1}
+.tops button.on{background:#ffd166;outline:3px solid #fff}
+.oven{grid-template-columns:1fr 2fr!important}.oven .toss{background:#6b4a3a;color:#fff;box-shadow:0 5px 0 #3e2a20}
+.tk{background:#fff8e7;color:#3b2a1d;border-radius:14px;padding:10px;display:grid;gap:6px;justify-items:center;position:relative;animation:tin .2s}
+.tk .p svg{margin:0 1px}.tk .p{font-size:24px;line-height:1.1;letter-spacing:2px}.tk small{font-size:11px;color:#7a6550}
+.tk b{font-size:15px}
+.tk .pat{width:100%;height:6px;border-radius:4px;background:#eadfca;overflow:hidden}
+.tk .pat i{display:block;height:100%;background:#2fa65a}
+.tk.done{animation:out .35s forwards}.tk.gone{animation:gone .35s forwards}
+@keyframes out{to{transform:scale(.7) translateY(-20px);opacity:0}}
+@keyframes gone{to{transform:translateX(30px);opacity:0}}
+.oven{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.oven button{border:0;border-radius:18px;background:#ffb347;color:#3b2a1d;font-weight:800;font-size:14px;padding:14px 4px;display:grid;gap:4px;justify-items:center;box-shadow:0 5px 0 #c97a1f}
+.oven button span{font-size:38px;line-height:1}
+.oven button:active{transform:translateY(3px);box-shadow:0 2px 0 #c97a1f}
+.rmsg{text-align:center;font-weight:700;height:24px;margin:8px 0;color:var(--gold)}
+#load{position:fixed;inset:0;display:grid;place-items:center;font-size:18px;color:#fff;z-index:40;background:#13a3c4}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="load">Building the city…</div>
+<canvas id="c"></canvas>
+
+<div class="top">
+  <button class="glass co" id="coBtn" aria-label="Rename your business"><span class="logo">🍕</span><span><b id="coName"></b><span class="cash" id="cash"></span></span></button>
+  <div class="side">
+    <div class="glass date"><span id="date"></span><small id="clk"></small></div>
+    <div class="glass spd" id="spd"><button data-spd="0" aria-label="Pause">II</button><button data-spd="1">1x</button><button data-spd="2">2x</button><button data-spd="3">3x</button></div>
+  </div>
+</div>
+<button class="glass goal" id="goal"></button>
+<div class="toasts" id="toasts"></div>
+<div class="glass card" id="card"></div>
+<section class="glass panel" id="panel"><div class="ph"><h2 id="pT"></h2><span id="pX"></span><button class="icon" data-act="closePanel" aria-label="Close">✕</button></div><div class="pb" id="pB"></div></section>
+<nav class="glass tabs" id="tabs">
+  <button data-tab="city" class="on"><svg viewBox="0 0 24 24"><path d="M3 21V9l5-4 5 4v12M13 21V4h8v17M6 13h4M6 17h4M16 8h2M16 12h2M16 16h2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>City</button>
+  <button data-tab="shop"><svg viewBox="0 0 24 24"><path d="M12 3 3 20h18z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="11" cy="13" r="1.5" fill="currentColor"/><circle cx="14" cy="16" r="1.5" fill="currentColor"/></svg>Shop<i class="dot" id="dotShop"></i></button>
+  <button data-tab="office"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>Office<i class="dot" id="dotOffice"></i></button>
+  <button data-tab="goals"><svg viewBox="0 0 24 24"><path d="M5 21V4h12l-2 4 2 4H5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Goals</button>
+  <button data-tab="news"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 9h8M8 13h8M8 17h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>News<i class="dot" id="dotNews"></i></button>
+</nav>
+
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+
+<div id="rush">
+  <div class="rh"><h2 id="rT">Lunch rush</h2><b id="rS">$0</b></div>
+  <div class="rt"><i id="rBar"></i></div>
+  <div class="tickets" id="rTk"></div>
+  <div class="rmsg" id="rMsg"></div>
+  <div class="board"><div class="pie" id="rPie"></div></div>
+  <div class="tops" id="rTops"></div>
+  <div class="oven"><button id="rToss" class="toss">🗑️ Toss</button><button id="rBake">🔥 Bake &amp; serve</button></div>
+</div>
+
+<div id="setup"><div class="su" id="su"></div></div>
+
+<script src="engine.js"></script>
+<script>
+(function(){
+'use strict';
+const W=window.WSM, $=id=>document.getElementById(id);
+const SAVE='wsm-save-v1', BASE=8.0; // real seconds per game hour at 1x (closed hours fly by 6x faster)
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $m=v=>W.money(v), num=v=>Math.round(v).toLocaleString('en-US');
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+let S=null;
+
+/* ---------------- save / load ---------------- */
+function save(){if(!S)return;S.lastReal=Date.now();try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}}
+function loadSave(){try{const r=localStorage.getItem(SAVE);return r?JSON.parse(r):null}catch(e){return null}}
+function wipe(){try{localStorage.removeItem(SAVE)}catch(e){}}
+
+/* ---------------- art ---------------- */
+const ART=['row','town','condo','garden','pastel','highrise','house','tower','stone','glass','hq','gov','metro','park','garage','church','lot','lease','pizza','rival','bar','boutique','cafe','market'];
+const A={row:99.9,town:98.2,condo:119.7,garden:109.5,tower:201.5,stone:198.2,glass:173.1,hq:219.2,gov:144.8,metro:125.6,park:121.8,garage:150.3,lease:183.1,pizza:161.6,rival:134.6,bar:175,pastel:126.9,house:107.7,church:173.3,boutique:147.3,lot:114.5,cafe:129.7,market:112.3,highrise:190.5};
+const IMG={},HIT={};
+const CAR=['red','taxi','blue','van'],BACK={red:'ur',taxi:'ul',blue:'ul',van:'ul'},CIMG={};
+function loadArt(done){
+ const all=[...ART.map(n=>['b',n]),...CAR.flatMap(n=>[['c',n+'f','car_'+n+'_f'],['c',n+'b','car_'+n+'_b']])];let left=all.length;
+ const fin=()=>{if(--left===0)done()};
+ for(const [k,n,f] of all){const i=new Image();i.onload=()=>{if(k==='b'){try{const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d');x.drawImage(i,0,0);HIT[n]=x.getImageData(0,0,i.width,i.height).data}catch(e){}}fin()};i.onerror=fin;i.src='art/'+(f||n)+'.png';(k==='b'?IMG:CIMG)[n]=i}
+}
+
+/* ---------------- renderer ---------------- */
+const cv=$('c'),ctx=cv.getContext('2d');
+const TW=128,TH=TW*0.575,F=0.8;
+let GW=10,GH=10,cam={x:0,y:0,z:1},dpr=1,sel=null,floats=[],cars=[],ground=null;
+const iso=(x,y)=>({X:(x-y)*TW/2,Y:(x+y)*TH/2});
+const art=t=>t.k==='shop'?((shopAt(t)&&W.T_(shopAt(t)).art)||'pizza'):t.k==='rival'?'rival':(t.v&&IMG[t.v]?t.v:'lot');
+function poly(c,pts){c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p.X,p.Y):c.moveTo(p.X,p.Y));c.closePath()}
+function makeCars(){cars=[];for(let i=0;i<44;i++){const axis=i%2,line=Math.floor(Math.random()*((axis?GH:GW)+1)),dir=Math.random()<.5?1:-1;cars.push({axis,line,dir,p:Math.random()*(axis?GW:GH),v:.22+Math.random()*.18,n:CAR[i%4]})}}
+function drawCar(c){
+ const lane=c.dir*0.042;let gx,gy,head;
+ if(c.axis===0){gx=c.line-lane;gy=c.p;head=c.dir>0?'dl':'ur'}else{gx=c.p;gy=c.line+lane;head=c.dir>0?'dr':'ul'}
+ const p=iso(gx,gy);let im,flip=false;
+ if(head==='dr')im=CIMG[c.n+'f'];else if(head==='dl'){im=CIMG[c.n+'f'];flip=true}else{im=CIMG[c.n+'b'];flip=BACK[c.n]!==head}
+ if(!im||!im.width)return;const w=20,hh=im.height*w/im.width;
+ ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(p.X,p.Y+1,w*.42,w*.2,0,0,7);ctx.fill();
+ ctx.save();ctx.translate(p.X,p.Y);if(flip)ctx.scale(-1,1);ctx.drawImage(im,-w/2,-hh*.72,w,hh);ctx.restore();
+}
+function buildGround(){
+ const pad=.55,a=iso(-pad-.6,-pad-.6),b=iso(GW+pad+.6,-pad-.6),c=iso(GW+pad+.6,GH+pad+.6),d=iso(-pad-.6,GH+pad+.6);
+ const minX=d.X-40,maxX=b.X+40,minY=a.Y-40,maxY=c.Y+40,sc=2;
+ const g=document.createElement('canvas');g.width=(maxX-minX)*sc;g.height=(maxY-minY)*sc;const x=g.getContext('2d');
+ x.setTransform(sc,0,0,sc,-minX*sc,-minY*sc);
+ const P=(pts,fill)=>{poly(x,pts);x.fillStyle=fill;x.fill()};
+ const D=o=>[iso(-o,-o),iso(GW+o,-o),iso(GW+o,GH+o),iso(-o,GH+o)];
+ P(D(pad+.6),'#e9dfb8');P(D(pad+.45),'#8fd462');
+ for(let i=0;i<=GW*3;i++)for(const [gx,gy] of [[i/3-.15,-pad-.15],[i/3-.15,GH+pad+.15],[-pad-.15,i/3-.15],[GW+pad+.15,i/3-.15]]){const p=iso(gx,gy);x.fillStyle='#3f7d32';x.beginPath();x.ellipse(p.X,p.Y-3,7.5,6,0,0,7);x.fill();x.fillStyle='#5fae43';x.beginPath();x.ellipse(p.X,p.Y-5,6.5,5,0,0,7);x.fill();x.fillStyle='#86cc5c';x.beginPath();x.ellipse(p.X-1.8,p.Y-7,3.5,2.6,0,0,7);x.fill()}
+ P(D(pad),'#d8dde2');P(D(pad-.05),'#717b88');
+ const GP=(pts,fill)=>P(pts.map(([u,v])=>iso(u,v)),fill);
+ const dash=(i,j,o)=>{for(let t=.22;t<.8;t+=.14){const u=t,v=t+.07;if(o===0)GP([[i-.007,j+u],[i+.007,j+u],[i+.007,j+v],[i-.007,j+v]],'#fff6d6');else GP([[i+u,j-.007],[i+v,j-.007],[i+v,j+.007],[i+u,j+.007]],'#fff6d6')}};
+ for(let i=0;i<=GW;i++)for(let j=0;j<GH;j++)dash(i,j,0);
+ for(let j=0;j<=GH;j++)for(let i=0;i<GW;i++)dash(i,j,1);
+ for(let i=0;i<=GW;i++)for(let j=0;j<=GH;j++)for(const s of [-1,1])for(let k=-3;k<=3;k++){const t=k*.026;
+  GP([[i+t-.008,j+s*.1],[i+t+.008,j+s*.1],[i+t+.008,j+s*.16],[i+t-.008,j+s*.16]],'rgba(255,255,255,.9)');
+  GP([[i+s*.1,j+t-.008],[i+s*.1,j+t+.008],[i+s*.16,j+t+.008],[i+s*.16,j+t-.008]],'rgba(255,255,255,.9)')}
+ ground={g,minX,minY,sc};
+}
+function pin(X,Y,o,z,now){
+ const s=1/Math.max(.75,Math.min(1.4,z))*(o.pulse?1+.06*Math.sin(now/220):1);const w=(o.label?62:40)*s,h=40*s,r=10*s;
+ const x=X-w/2,y=Y-h-13*s;
+ ctx.save();ctx.shadowColor='rgba(0,0,0,.3)';ctx.shadowBlur=6*s;ctx.shadowOffsetY=2*s;
+ ctx.fillStyle='rgba(30,34,40,.85)';ctx.beginPath();ctx.roundRect(x-3*s,y-3*s,w+6*s,h+6*s,r+3*s);ctx.moveTo(X-7*s,y+h+2*s);ctx.lineTo(X,Y);ctx.lineTo(X+7*s,y+h+2*s);ctx.fill();ctx.restore();
+ ctx.fillStyle=o.bg;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();
+ ctx.beginPath();ctx.moveTo(X-5*s,y+h);ctx.lineTo(X,Y-3*s);ctx.lineTo(X+5*s,y+h);ctx.fill();
+ ctx.textAlign='center';ctx.textBaseline='middle';
+ if(o.label){ctx.fillStyle='#fff';ctx.font=`800 ${11*s}px -apple-system,system-ui,sans-serif`;const L=o.label.split('\n');L.forEach((t,i)=>ctx.fillText(t,X,y+h/2+(i-(L.length-1)/2)*12*s))}
+ else{ctx.font=o.txt?`800 ${19*s}px -apple-system,system-ui,sans-serif`:`${22*s}px system-ui`;ctx.fillStyle='#fff';ctx.fillText(o.icon,X,y+h/2+1*s)}
+ if(o.badge){ctx.fillStyle='#ffd166';ctx.beginPath();ctx.arc(x+w,y,11*s,0,7);ctx.fill();ctx.font=`${13*s}px system-ui`;ctx.fillText(o.badge,x+w,y+1*s)}
+ return y; // top of the pin
+}
+function pinFor(t,now){
+ if(t.k==='shop'){const T=W.T_(shopAt(t));return{bg:{pizza:'#ff4f8b',bar:'#8b5cf6',boutique:'#14b8a6'}[shopAt(t).type]||'#ff4f8b',icon:T.icon,badge:rushOpen(shopAt(t))?'🔥':null,pulse:rushOpen(shopAt(t))}}
+ if(t.k==='rival')return{bg:'#ff7a1a',icon:'BS',txt:1};
+ if(t.k==='lease')return{bg:'#d9483b',label:'FOR\nLEASE',pulse:S.shops.length===0};
+ if(t.k==='transit')return{bg:'#5b4636',icon:'M',txt:1};
+ if(t.k==='gov')return{bg:'#4a5568',icon:'🏛'};
+ return null;
+}
+function resize(){dpr=Math.min(2,window.devicePixelRatio||1);cv.width=innerWidth*dpr;cv.height=innerHeight*dpr}
+function blockRect(t){const n=art(t),im=IMG[n],s=TW*F/300,c=iso(t.x+.5,t.y+.5);return{n,im,s,X:c.X-150*s,Y:c.Y-(A[n]||100)*s,w:300*s,h:((im&&im.height)||200)*s,cx:c.X,cy:c.Y}}
+const pinY=r=>r.Y+(r.cy-r.Y)*.42;
+function nightAlpha(){const h=S.t%24+((acc/Math.max(.001,hourLen()))||0);if(h>=7&&h<18.5)return 0;if(h>=18.5&&h<20.5)return(h-18.5)/2*.32;if(h>=20.5||h<5.5)return .32;return(7-h)/1.5*.32}
+let lastFrame=performance.now();
+function draw(now){
+ const dt=Math.min(.1,(now-lastFrame)/1000);lastFrame=now;
+ step(dt);
+ if(!S||!ground){requestAnimationFrame(draw);return}
+ const ww=cv.width,hh=cv.height;
+ ctx.setTransform(1,0,0,1,0,0);
+ const g=ctx.createLinearGradient(0,0,0,hh);g.addColorStop(0,'#1fb0d0');g.addColorStop(1,'#0f93b8');ctx.fillStyle=g;ctx.fillRect(0,0,ww,hh);
+ ctx.setTransform(dpr*cam.z,0,0,dpr*cam.z,ww/2+cam.x*dpr,hh/2+cam.y*dpr);
+ ctx.strokeStyle='rgba(255,255,255,.18)';ctx.lineWidth=1.5;
+ for(let i=0;i<40;i++){const p=iso((i*7.3)%(GW+8)-4,(i*4.1)%(GH+8)-4+((now/9000+i*.1)%1)*.3);ctx.beginPath();ctx.moveTo(p.X-8,p.Y);ctx.lineTo(p.X+8,p.Y);ctx.stroke()}
+ ctx.drawImage(ground.g,ground.minX,ground.minY,ground.g.width/ground.sc,ground.g.height/ground.sc);
+ const moving=running();
+ for(const c of cars){if(moving)c.p+=c.dir*c.v*dt*Math.min(2,S.speed);const lim=c.axis?GW:GH;if(c.p>lim+.5)c.p=-.5;if(c.p<-.5)c.p=lim+.5}
+ const items=[];
+ for(const t of S.city.tiles)items.push({d:t.x+t.y+1,t});
+ for(const c of cars){const gx=c.axis?c.p:c.line,gy=c.axis?c.line:c.p;items.push({d:gx+gy+.02,car:c})}
+ items.sort((a,b)=>a.d-b.d);
+ for(const it of items){
+  if(it.car){drawCar(it.car);continue}
+  const t=it.t,r=blockRect(t);if(!r.im||!r.im.width)continue;
+  const isSel=sel&&sel.x===t.x&&sel.y===t.y,lift=isSel?5+2.5*Math.sin(now/180):0;
+  if(isSel){ctx.strokeStyle='#fff';ctx.lineWidth=3;poly(ctx,[iso(t.x+.08,t.y+.08),iso(t.x+.92,t.y+.08),iso(t.x+.92,t.y+.92),iso(t.x+.08,t.y+.92)]);ctx.stroke()}
+  ctx.drawImage(r.im,r.X,r.Y-lift,r.w,r.h);
+ }
+ // night
+ const na=nightAlpha();
+ if(na>0){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=`rgba(18,24,70,${na})`;ctx.fillRect(0,0,ww,hh);ctx.restore();
+  // shop windows glow at night
+  for(const t of S.city.tiles)if(t.k==='shop'||t.k==='biz'||t.k==='rival'){const r=blockRect(t);const gr=ctx.createRadialGradient(r.cx,r.cy-10,2,r.cx,r.cy-10,46);gr.addColorStop(0,`rgba(255,200,110,${na*1.3})`);gr.addColorStop(1,'rgba(255,200,110,0)');ctx.fillStyle=gr;ctx.fillRect(r.cx-50,r.cy-60,100,100)}}
+ // new-building sparkle
+ ctx.textAlign='center';ctx.textBaseline='middle';
+ for(const t of S.city.tiles)if(t.fresh!=null&&S.t-t.fresh<72){const r=blockRect(t);ctx.font='700 12px -apple-system,system-ui,sans-serif';ctx.fillStyle='rgba(30,34,40,.85)';ctx.beginPath();ctx.roundRect(r.cx-24,r.Y-18,48,20,10);ctx.fill();ctx.fillStyle='#ffd166';ctx.fillText('✨ New',r.cx,r.Y-8+Math.sin(now/300))}
+ // pins
+ for(const t of S.city.tiles){const o=pinFor(t,now);if(!o)continue;const r=blockRect(t);const top=pin(r.cx,pinY(r),o,cam.z,now);if(t.k==='shop')t._pinTop=top}
+ // floating money
+ for(const f of floats){const a=(now-f.t)/1600;if(a<0||a>1)continue;ctx.globalAlpha=1-a*a;ctx.font=`800 ${f.small?12:15}px -apple-system,system-ui,sans-serif`;ctx.lineWidth=4;ctx.strokeStyle=f.bad?'rgba(70,20,20,.85)':'rgba(20,60,30,.85)';ctx.fillStyle=f.bad?'#ff8a7a':'#7ee28f';const y=f.Y-36*a;ctx.strokeText(f.s,f.X,y);ctx.fillText(f.s,f.X,y);ctx.globalAlpha=1}
+ floats=floats.filter(f=>now-f.t<1600);
+ requestAnimationFrame(draw);
+}
+function centerOn(x,y,z){const p=iso(x+.5,y+.5);if(z)cam.z=z;cam.x=-p.X*cam.z;cam.y=-(p.Y-30)*cam.z+20}
+
+/* ---------------- input ---------------- */
+const pts=new Map();let moved=0,pinch0=null;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;if(pts.size===2){const [a,b]=[...pts.values()];pinch0={d:Math.hypot(a.x-b.x,a.y-b.y),z:cam.z}}});
+cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const p=pts.get(e.pointerId),dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+ if(pts.size===1){cam.x+=dx;cam.y+=dy;moved+=Math.abs(dx)+Math.abs(dy)}
+ else if(pts.size===2&&pinch0){const [a,b]=[...pts.values()];cam.z=Math.min(2.4,Math.max(.4,pinch0.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch0.d));moved=99}});
+cv.addEventListener('pointerup',e=>{if(pts.size===1&&moved<8)tap(e.clientX,e.clientY);pts.delete(e.pointerId);if(pts.size<2)pinch0=null});
+cv.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);pinch0=null});
+cv.addEventListener('wheel',e=>{e.preventDefault();cam.z=Math.min(2.4,Math.max(.4,cam.z*(e.deltaY<0?1.1:0.9)))},{passive:false});
+addEventListener('resize',resize);
+function hitTest(cx,cy){
+ const wx=(cx-innerWidth/2-cam.x)/cam.z,wy=(cy-innerHeight/2-cam.y)/cam.z;
+ // pins first (they float above everything)
+ for(const t of S.city.tiles){if(!pinFor(t,0))continue;const r=blockRect(t),py=pinY(r),s=1/Math.max(.75,Math.min(1.4,cam.z));if(Math.abs(wx-r.cx)<34*s&&wy<py&&wy>py-58*s)return t}
+ const order=S.city.tiles.slice().sort((a,b)=>(b.x+b.y)-(a.x+a.y));
+ for(const t of order){const r=blockRect(t);if(wx<r.X||wx>r.X+r.w||wy<r.Y||wy>r.Y+r.h)continue;const d=HIT[r.n];if(!d)return t;
+  const px=Math.floor((wx-r.X)/r.s),py=Math.floor((wy-r.Y)/r.s);if(d[(py*r.im.width+px)*4+3]>40)return t}
+ return null;
+}
+function tap(cx,cy){const t=hitTest(cx,cy);if(!t){sel=null;$('card').classList.remove('on');return}sel=t;closePanel();renderCard()}
+
+/* ---------------- time ---------------- */
+let acc=0,modalOpen=false,rushOn=false,lastSave=0,lastPanel=0,touchT=0;
+const running=()=>S&&S.speed>0&&!modalOpen&&!rushOn&&!$('setup').classList.contains('on');
+function hourLen(){return BASE/Math.max(1,S.speed)/(W.anyOpen(S,S.t%24)?1:6)}
+function step(dt){
+ if(!S)return;
+ if(running()){acc+=dt;let n=0;while(acc>=hourLen()&&n<8){acc-=hourLen();oneHour();n++;if(!running())break}}
+ const now=performance.now();
+ if(now-lastSave>5000){lastSave=now;save()}
+ if(panelTab&&now-lastPanel>1500&&now-touchT>900){lastPanel=now;renderPanel(true)}
+}
+function oneHour(){
+ const top=S.log[0],months=S.months.length,story=S.story.step,storyDone=S.story.done,day=Math.floor(S.t/24);
+ const h=S.t%24;
+ W.tick(S);
+ // per-shop counters and floating sales
+ for(const s of S.shops){
+  if(h>=W.OPEN&&h<W.CLOSE){s._d=(s._d||0)+s.hour.served;s._l=(s._l||0)+s.hour.lost;
+   const t=W.tile(S,s.x,s.y),r=blockRect(t),y=(t._pinTop||pinY(blockRect(t))-55)-6,nowp=performance.now();
+   if(s.hour.served>0)floats.push({X:r.cx,Y:y,s:'+'+$m(s.hour.served*s.price),t:nowp});
+   if(s.hour.lost>=2)floats.push({X:r.cx+30,Y:y+16,s:`😤 ${s.hour.lost} left`,bad:1,small:1,t:nowp+350});}
+ }
+ if(Math.floor(S.t/24)!==day){for(const s of S.shops){s._yd=s._d||0;s._yl=s._l||0;s._d=0;s._l=0}morning()}
+ // new news
+ const fresh=[];for(const l of S.log){if(l===top)break;fresh.push(l)}
+ if(fresh.length&&panelTab!=='news')$('dotNews').classList.add('on');
+ if(S.months.length>months)queueModal(()=>monthModal(S.months[S.months.length-1]));
+ if(S.style==='story'&&(S.story.step!==story||S.story.done!==storyDone))queueModal(()=>storyModal(story));
+ if(S.queue.length)queueModal(eventModal);
+ hud();
+}
+
+/* ---------------- HUD ---------------- */
+function dateStr(){const c=W.clock(S),mi=2+c.month-1;return `${MON[mi%12]} ${c.dom}, ${2027+Math.floor(mi/12)}`}
+function hourStr(h){return h===0?'12 AM':h<12?h+' AM':h===12?'12 PM':(h-12)+' PM'}
+function hud(){
+ $('coName').textContent=S.name;document.querySelector('.logo').textContent=S.shops.length?W.T_(S.shops[0]).icon:'💼';const c=$('cash');c.textContent=$m(S.cash);c.classList.toggle('neg',S.cash<0);
+ $('date').textContent=dateStr();const h=S.t%24;$('clk').textContent=hourStr(h)+(h>=W.OPEN&&h<W.CLOSE?' · open':' · closed');
+ document.querySelectorAll('#spd button').forEach(b=>b.classList.toggle('on',+b.dataset.spd===S.speed));
+ const g=$('goal');
+ if(S.style==='story'&&!S.story.done&&!panelTab){const st=W.STORY[S.story.step];g.innerHTML=`<i>Goal</i> ${esc(st.goal)}${goalProgress()}`;g.classList.add('on')}else g.classList.remove('on');
+ $('dotShop').classList.toggle('on',S.shops.some(rushOpen));
+}
+function goalProgress(){const i=S.story.step;if(i===1)return ` · ${num(Math.min(300,S.stats.pizzas))}/300`;if(i===2){const b=Math.max(0,...S.shops.map(W.stars));return ` · best ${b}★`}if(i===3)return ` · month to date ${S.m.rev-S.m.cogs-S.m.wages-S.m.ptax-S.m.rent-S.m.util-S.m.mkt-S.m.other>=0?'in the green':'in the red'}`;return ''}
+function morning(){
+ const y=S.days[S.days.length-1],wd=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][(Math.floor(S.t/24)+1)%7];
+ const heads=S.log.filter(l=>l.t>=S.t-24&&l.kind!=='info').length;
+ const el=$('date').parentElement;el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');
+ if(!y)return;toast(`☀️ ${wd}, ${dateStr()}. Yesterday: ${num(y.pizzas)} pizzas, ${$m(y.rev)} in sales${y.lost?`, ${num(y.lost)} walked out`:''}.${heads?` ${heads} new headline${heads>1?'s':''} in News.`:''}`,'day');
+}
+let toastN=0;
+function toast(text,kind){if(panelTab&&kind!=='err')return;const el=document.createElement('div');el.className='glass toast '+(kind||'');el.textContent=text;const box=$('toasts');box.appendChild(el);while(box.children.length>2)box.firstChild.remove();setTimeout(()=>el.remove(),kind==='day'?6500:4200)}
+
+/* ---------------- shops helpers ---------------- */
+const shopAt=t=>S.shops.find(s=>s.x===t.x&&s.y===t.y);
+function rushWin(s){return s?W.rushWin(s,S.t%24):null}
+function rushDay(s){const T=W.T_(s);return Math.floor((S.t-(S.t%24<T.open?24:0))/24)}
+function rushOpen(s){if(!s)return false;const w=rushWin(s);return !!w&&s.rushKey!==rushDay(s)*2+w.k}
+function nearby(t){let p=0;for(const b of S.city.tiles)if(Math.abs(b.x-t.x)+Math.abs(b.y-t.y)<=2)p+=W.blockPop(b);return p}
+const NAME={row:'Rowhouses',town:'Colonial townhouses',condo:'Condo building',garden:'Garden apartments',pastel:'Painted rowhouses',house:'Single-family homes',highrise:'Condo tower',
+ tower:'Twin office towers',stone:'Office building',glass:'Glass office',hq:'Corporate HQ',gov:'County building',metro:'Metro station',park:'Public square',
+ garage:'Parking garage',church:'Church',lot:'Vacant lot',bar:'Neighborhood bar',boutique:'Boutique and café',cafe:'Corner café',market:'Fruit market'};
+const ZONE={core:'Downtown',mid:'In the neighborhood',edge:'Out by the suburbs'};
+function renderCard(){
+ const t=sel,el=$('card');if(!t){el.classList.remove('on');return}
+ const n=art(t);let h='',b='';
+ if(t.k==='shop'){const s=shopAt(t);h=`<h3>${esc(s.name)}</h3><p>${W.T_(s).label} · ${W.stars(s)}★ · ${num(s._d||0)} ${W.T_(s).units} today · ${$m(s.price)} each</p>`;b=rushOpen(s)?`<button class="go" data-act="rush" data-id="${s.id}">🔥 Rush!</button>`:`<button class="go alt" data-act="manage" data-id="${s.id}">Manage</button>`}
+ else if(t.k==='lease'){const tags=[ZONE[W.zone(t.x,t.y)]];const metro=S.city.tiles.some(b=>b.k==='transit'&&Math.abs(b.x-t.x)+Math.abs(b.y-t.y)<=1);const rv=S.rival&&Math.abs(S.rival.x-t.x)+Math.abs(S.rival.y-t.y)<=3;
+  h=`<h3>For lease · ${$m(t.rent)}/mo</h3><p>About ${num(nearby(t))} people live or work nearby</p><div>${tags.map(x=>`<span class="tag">${x}</span>`).join('')}${metro?'<span class="tag">🚇 Metro next door</span>':''}${rv?'<span class="tag warn">Big Slice nearby</span>':''}${t.vac>=2?`<span class="tag">Empty ${t.vac} months · rent dropping</span>`:''}</div>`;b=`<button class="go" data-act="openAsk" data-x="${t.x}" data-y="${t.y}">Open here</button>`}
+ else if(t.k==='rival')h=`<h3>Big Slice</h3><p>Brett Kessler’s VC-funded chain. Steals customers within 3 blocks.</p>`;
+ else if(t.k==='apt'||t.k==='house')h=`<h3>${NAME[n]}</h3><p>About ${num(W.blockPop(t))} residents</p>`;
+ else if(t.k==='office'||t.k==='gov')h=`<h3>${NAME[n]}</h3><p>${num(W.blockPop(t))} hungry workers at lunch</p>`;
+ else if(t.k==='transit')h=`<h3>Metro station</h3><p>Shops right next to it get 15% more foot traffic</p>`;
+ else if(t.k==='park')h=`<h3>Public square</h3><p>Makes the city grow faster</p>`;
+ else if(t.k==='lot')h=`<h3>Vacant lot</h3><p>A developer may build here as the city grows</p>`;
+ else if(t.k==='biz')h=`<h3>${NAME[n]}</h3><p>A neighbor business. Bars, cafés and boutiques come in a later update.</p>`;
+ else h=`<h3>${NAME[n]||'Block'}</h3><p></p>`;
+ el.innerHTML=`<img src="art/${n}.png" alt=""><div>${h}</div>${b}`;el.classList.add('on');
+}
+
+/* ---------------- panels ---------------- */
+let panelTab=null,shopSel=null,offTab='pl';
+const TITLES={shop:'Shop',office:'Office',goals:'Goals',news:'News'};
+function openPanel(tab){panelTab=tab;$('toasts').innerHTML='';sel=null;$('card').classList.remove('on');document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));if(tab==='news')$('dotNews').classList.remove('on');$('panel').classList.add('on');$('pB').scrollTop=0;renderPanel();hud()}
+function closePanel(){panelTab=null;$('panel').classList.remove('on');document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab==='city'));hud()}
+function renderPanel(live){
+ if(!panelTab)return;const pb=$('pB'),y=pb.scrollTop;
+ $('pT').textContent=TITLES[panelTab];$('pX').innerHTML=panelTab==='office'?'<button class="icon" data-act="settings" aria-label="Settings">⚙︎</button>':'';
+ pb.innerHTML=panelTab==='shop'?shopPanel():panelTab==='office'?officePanel():panelTab==='goals'?goalsPanel():newsPanel();
+ if(live)pb.scrollTop=y;
+}
+function shopPanel(){
+ if(!S.shops.length)return `<div class="sec"><p style="margin:0">You don’t have a business yet. Tap a red <b>FOR LEASE</b> pin on the map to pick your first spot. You choose pizza, bar or boutique when you sign.</p><p class="note">Downtown has the most foot traffic and the highest rent. Next to a Metro stop is a bonus.</p><button class="btn pri wide" style="margin-top:10px" data-act="findLease">Show me a spot</button></div>`;
+ let s=S.shops.find(x=>x.id===shopSel)||S.shops[0];shopSel=s.id;
+ const T=W.T_(s),cap=Math.round(W.capacity(S,s)),q=W.qualOf(s),auto=S.autoMgr,w=rushWin(s);
+ const chips=S.shops.length>1?`<div class="chips">${S.shops.map(x=>`<button class="${x.id===s.id?'on':''}" data-act="pickShop" data-id="${x.id}">${W.T_(x).icon} ${esc(x.name)}</button>`).join('')}</div>`:'';
+ const hrs=h=>hourStr(h%24);
+ const rush=rushOpen(s)?`<button class="btn pri wide" style="margin-top:10px" data-act="rush" data-id="${s.id}">🔥 ${w.label} is on! Jump in</button>`:`<p class="note">Rushes: ${T.rush.map(r=>`${r[2].toLowerCase()} (${hrs(r[0])}–${hrs(r[1])})`).join(' and ')}. Jump in for bonus sales.</p>`;
+ const lostPct=(s._yd||0)+(s._yl||0)?Math.round(100*(s._yl||0)/((s._yd||0)+(s._yl||0))):0;
+ const cap1=x=>x[0].toUpperCase()+x.slice(1);
+ return `${chips}
+ <div class="sec"><div class="row"><div class="lab"><b style="font-size:18px">${esc(s.name)}</b><small>${T.label} · ${ZONE[W.zone(s.x,s.y)]} · open ${hrs(T.open)}–${hrs(T.close)} · rent ${$m(s.rent)}/mo</small></div><div class="big" style="font-size:22px">${W.stars(s)}★</div></div>
+  <div class="kpis" style="margin-top:8px"><div class="kpi"><small>${cap1(T.units)} today</small><b>${num(s._d||0)}</b></div><div class="kpi"><small>Walked out today</small><b class="${(s._l||0)>0?'neg':''}">${num(s._l||0)}</b></div>
+  <div class="kpi"><small>Can serve per hour</small><b>${cap}</b></div><div class="kpi"><small>People who know you</small><b>${Math.round(s.aw)}%</b></div></div>
+  ${lostPct>15?`<p class="note" style="color:var(--bad)">Yesterday ${lostPct}% of customers left because the line was too long. Hire another ${T.worker} or upgrade the ${T.gear.toLowerCase()}.</p>`:''}${rush}</div>
+ <div class="sec"><h4>Menu</h4>
+  <div class="row"><div class="lab">Price per ${T.unit}<small>Most people expect about ${$m(T.ref)}</small></div><div class="step"><button data-act="price" data-d="-1" aria-label="Lower price">−</button><b>${$m(s.price)}</b><button data-act="price" data-d="1" aria-label="Raise price">+</button></div></div>
+  <div class="seg" style="margin-top:6px">${T.qual.map((x,i)=>`<button class="${i===s.q?'on':''}" data-act="qual" data-q="${i}">${x.name}<small>${$m(x.cogs)} each</small></button>`).join('')}</div>
+  <p class="note">Better quality costs more but customers come back. Each ${T.unit} earns about ${$m(s.price-q.cogs)} before rent and wages.</p></div>
+ <div class="sec"><h4>Team and equipment</h4>
+  <div class="row"><div class="lab">${s.emps.length} ${s.emps.length===1?T.worker:T.workers}${s.founder?' + you':''}<small>${s.emps.map(e=>esc(e.name)).join(', ')||'Nobody yet'}${auto?' · the auto-manager is staffing':''}</small></div><button class="btn" data-act="toTeam">Manage</button></div>
+  <div class="row"><div class="lab">${T.gear} level ${s.oven+1} of 3<small>${s.broken>0?'⚠️ Running at 70% after the duct tape fix':'Each upgrade: 35% '+T.gearNote}</small></div>${s.oven<2?`<button class="btn" data-act="oven">Upgrade ${$m(6000*(s.oven+1))}</button>`:'<b>Max</b>'}</div></div>
+ <div class="sec"><h4>Marketing</h4><div class="bar"><i style="width:${Math.round(s.aw)}%"></i></div><p class="note" style="margin:6px 0 10px">${Math.round(s.aw)}% of the neighborhood knows about ${esc(s.name)}. Campaigns build it up slowly and it fades when you stop.</p>
+  ${Object.entries(W.MKT).map(([k,m])=>`<div class="toggle"><div class="lab">${m.label}<small>${$m(m.perDay)}/day · gets you up to about ${m.cap}%</small></div><button class="sw ${s.camp===k?'on':''}" data-act="mkt" data-k="${k}" aria-label="${m.label}"></button></div>`).join('')}
+  <p class="note">Campaigns go on the ad agency’s tab and are billed at month end. Owed so far: <b>${$m(S.L.ap||0)}</b>. If you can’t pay two months in a row, they sue.</p>
+  ${S.flags.community?'<p class="note" style="color:var(--money)">🏈 You sponsor the Wakefield High team. Vandalism risk is way down.</p>':`<button class="btn wide" style="margin-top:8px" data-act="sponsor">🏈 Sponsor the high school team · ${$m(W.SPONSOR_COST)}<br><small style="font-weight:500;color:var(--dim)">Lowers break-ins and vandalism at night</small></button>`}</div>
+ <div class="sec"><h4>This location</h4><button class="btn wide" data-act="renameShop">Rename this location</button><button class="btn danger wide" style="margin-top:8px" data-act="closeAsk">Close this location</button></div>`;
+}
+function mtd(){const m=S.m,opex=m.wages+m.ptax+m.rent+m.util+m.mkt+m.other;return{rev:m.rev,cogs:m.cogs,gross:m.rev-m.cogs,opex,op:m.rev-m.cogs-opex,m}}
+function spark(vals){if(vals.length<2)return'';const mx=Math.max(...vals,1),w=300,h=60;const p=vals.map((v,i)=>`${(i/(vals.length-1)*w).toFixed(1)},${(h-v/mx*(h-6)-3).toFixed(1)}`).join(' ');return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:64px;display:block"><polyline points="${p}" fill="none" stroke="#7ee28f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>`}
+function bank(){
+ const lim=W.creditLimit(S),rate=W.DIFF[S.diff].loanRate,pm=a=>a*rate/12/(1-Math.pow(1+rate/12,-36));
+ const loans=S.loans.map(l=>`<div class="row"><div class="lab">${$m(l.orig)} loan${l.hardship?' (hardship)':''}<small>${(l.rate*100).toFixed(1)}% · ${l.left} payments left · ${$m(l.pmt)}/mo</small></div><b>${$m(l.bal)}</b></div>`).join('');
+ return `<div class="sec" id="bank"><h4>Bank</h4>${loans||'<p class="note" style="margin:0 0 8px">No loans. Debt free!</p>'}
+ <p class="note" style="margin:6px 0 10px">The bank will lend you up to <b>${$m(lim)}</b> at ${(rate*100).toFixed(1)}% over 36 months.</p>
+ <div class="btns">${[5000,10000,25000].map(a=>`<button class="btn" data-act="loan" data-a="${a}" ${a>lim?'disabled':''}>Borrow ${$m(a)}<br><small style="font-weight:500;color:var(--dim)">${$m(pm(a))}/mo</small></button>`).join('')}</div></div>`;
+}
+let offMain='money',PLAN={},PITCH=null,OFFER=null;
+function officePanel(){
+ const tabs=[['money','Money'],['team','Team'],['plan','Plan'],['inv','Investors']];
+ const head=`<div class="seg" style="margin-bottom:4px">${tabs.map(([k,l])=>`<button class="${offMain===k?'on':''}" data-act="offMain" data-k="${k}">${l}</button>`).join('')}</div>`;
+ return head+(offMain==='team'?teamPanel():offMain==='plan'?planPanel():offMain==='inv'?invPanel():moneyPanel());
+}
+function moodTxt(m){return m>=70?'😄 Happy':m>=45?'🙂 Okay':m>=25?'😕 Unhappy':'😫 About to quit'}
+function shopChips(s){return S.shops.length>1?`<div class="chips" style="margin-top:8px">${S.shops.map(x=>`<button class="${x.id===s.id?'on':''}" data-act="pickShop" data-id="${x.id}">${W.T_(x).icon} ${esc(x.name)}</button>`).join('')}</div>`:''}
+function teamPanel(){
+ if(!S.shops.length)return '<div class="sec"><p style="margin:0">Open a business first, then build your team here.</p></div>';
+ const s=S.shops.find(x=>x.id===shopSel)||S.shops[0];shopSel=s.id;const T=W.T_(s),hrs=T.close-T.open;
+ const pay=s.emps.reduce((a,e)=>a+e.wage,0)*hrs*30;
+ const rows=(s.founder?`<div class="emp"><div class="lab"><b>${esc(S.founder)}</b><span class="tag2">Founder</span><small>Works the counter here for free</small></div></div>`:'')+
+  s.emps.map(e=>`<div class="emp"><div class="lab"><b>${esc(e.name)}</b>${e.role==='manager'?'<span class="tag2">Manager</span>':''}<small>${'★'.repeat(e.skill)}${'☆'.repeat(5-e.skill)} · ${$m(e.wage)}/hr · ${moodTxt(e.mood)}</small><small>${esc(W.QUIRKS[e.q])}</small></div><div class="ebtn"><button class="btn sm" data-act="raise" data-e="${e.id}">+$1</button><button class="btn sm danger" data-act="fireAsk" data-e="${e.id}">Fire</button></div></div>`).join('');
+ const left=7-(Math.floor(S.t/24)-(S.boardDay||0));
+ const board=(S.board||[]).map(c=>`<div class="emp"><div class="lab"><b>${esc(c.name)}</b>${c.role==='manager'?'<span class="tag2">Manager</span>':''}<small>${'★'.repeat(c.skill)}${'☆'.repeat(5-c.skill)} · asks ${$m(c.wage)}/hr</small><small>${esc(W.QUIRKS[c.q])}</small></div><div class="ebtn"><button class="btn sm pri" data-act="hire" data-c="${c.id}">Hire</button></div></div>`).join('');
+ return `${shopChips(s)}<div class="sec"><h4>${esc(s.name)} team</h4>${rows||'<p class="note" style="margin:0">Nobody works here yet.</p>'}
+ <p class="note">Can serve about ${Math.round(W.capacity(S,s))} ${T.units}/hour. Payroll about ${$m(pay)}/month${S.diff==='fb'?' plus payroll tax':''}. Skill makes people faster. A manager makes everyone 15% faster and happier. Underpaid, overworked people quit. Firing costs 3 days of wages.</p></div>
+ <div class="sec"><h4>Job board</h4>${board||'<p class="note" style="margin:0">Nobody is looking right now.</p>'}
+ <p class="note">Hires go to ${esc(s.name)}. New candidates in ${Math.max(1,left)} day${left===1?'':'s'}, or post an ad now.</p><button class="btn wide" style="margin-top:8px" data-act="postJob">Post a job ad · $150</button></div>`;
+}
+function planPanel(){
+ if(!S.shops.length)return '<div class="sec"><p style="margin:0">Open a business first. Then you can forecast it and set a budget here.</p></div>';
+ for(const s of S.shops)if(!PLAN[s.id])PLAN[s.id]={units:W.avgUnits(S,s),price:s.price,hires:0};
+ const f=W.forecast(S,PLAN),c=W.clock(S),bm=c.dom<=7?c.month:c.month+1,fx=v=>v<0?`(${$m(-v)})`:$m(v);
+ const L=(a,b,cls)=>`<tr class="${cls||''}"><td>${a}</td><td>${b}</td></tr>`;
+ const inputs=S.shops.map(s=>{const T=W.T_(s),p=PLAN[s.id],st=T.units==='sales'?1:5;return `<div class="sec"><h4>${T.icon} ${esc(s.name)}</h4>
+  <div class="row"><div class="lab">${T.units[0].toUpperCase()+T.units.slice(1)} per day<small>Last 7 days: ${num(W.avgUnits(S,s))}/day</small></div><div class="step"><button data-act="plan" data-id="${s.id}" data-f="units" data-d="${-st}">−</button><b>${p.units}</b><button data-act="plan" data-id="${s.id}" data-f="units" data-d="${st}">+</button></div></div>
+  <div class="row"><div class="lab">Price<small>Now ${$m(s.price)}</small></div><div class="step"><button data-act="plan" data-id="${s.id}" data-f="price" data-d="-1">−</button><b>${$m(p.price)}</b><button data-act="plan" data-id="${s.id}" data-f="price" data-d="1">+</button></div></div>
+  <div class="row"><div class="lab">New hires<small>At the going wage</small></div><div class="step"><button data-act="plan" data-id="${s.id}" data-f="hires" data-d="-1">−</button><b>${p.hires}</b><button data-act="plan" data-id="${s.id}" data-f="hires" data-d="1">+</button></div></div></div>`}).join('');
+ const last=[...S.months].reverse().find(m=>m.budget);
+ let va='';if(last){const b=last.budget,a=last.pl,row=(n,bv,av,rev)=>{const d=av-bv,fav=rev?d>=0:d<=0;return `<tr><td>${n}</td><td>${$m(bv)}</td><td>${$m(av)}</td><td class="${fav?'pos':'neg'}">${d>=0?'+':'−'}${$m(Math.abs(d))} ${fav?'F':'U'}</td></tr>`};
+  va=`<div class="sec"><h4>Month ${last.month}: budget vs. actual</h4><table class="fs"><tr class="h"><td></td><td>Budget</td><td>Actual</td><td>Variance</td></tr>${row('Revenue',b.rev,a.rev,1)}${row('Cost of sales',b.cogs,a.cogs)}${row('Wages',b.wages,a.wages+a.ptax)}${row('Rent',b.rent,a.rent)}${row('Net income',b.ni,a.ni,1)}</table><p class="note">Revenue forecast accuracy: <b>${Math.round(100*(S.accuracy||0))}%</b>. Investors check this. F is favorable, U is unfavorable.</p></div>`}
+ return `<div class="sec"><p style="margin:0">Forecast a month, then lock it in as your budget. When that month closes you’ll see budget vs. actual, and investors will ask how close you got.</p></div>${inputs}
+ <div class="sec"><h4>Projected month</h4><table class="fs">${L('Revenue',$m(f.rev))}${L('Cost of sales','−'+$m(f.cogs),'ind')}${L('Gross profit',$m(f.rev-f.cogs),'t')}${L('Wages'+(f.ptax?' + payroll tax':''),'−'+$m(f.wages+f.ptax),'ind')}${L('Rent','−'+$m(f.rent),'ind')}${L('Utilities','−'+$m(f.util),'ind')}${L('Marketing campaigns','−'+$m(f.mkt),'ind')}${L('Depreciation','−'+$m(f.dep),'ind')}${L('Loan interest','−'+$m(f.int),'ind')}${L('Pre-tax income',fx(f.ebt),'t')}${L('Tax','−'+$m(f.tax),'ind')}${L('Net income',`<span class="${f.ni>=0?'pos':'neg'}">${fx(f.ni)}</span>`,'t')}</table>
+ <p class="note">Built from your current team, rent, campaigns and loans. Hires show up in wages only.</p>
+ ${S.budget?`<p class="note" style="color:var(--gold)">Locked budget for Month ${S.budget.month}: ${$m(S.budget.rev)} revenue, ${fx(S.budget.ni)} net income. Locking again replaces it.</p>`:''}
+ <button class="btn pri wide" style="margin-top:8px" data-act="lockBudget">Lock in as the budget for Month ${bm}</button></div>${va}`;
+}
+function invPanel(){
+ S.inv=S.inv||{met:['gail'],cool:{}};const cap=S.cap||[{who:S.founder,pct:1}];
+ const ready=S.months.length>0;
+ const cards=S.inv.met.map(k=>{const I=W.INVESTORS[k],cool=S.inv.cool[k]>S.t,d=Math.ceil((S.inv.cool[k]-S.t)/24),ini=I.name.split(' ').map(w=>w[0]).join('').slice(0,2);
+  return `<div class="sec"><div class="inv"><span class="av" style="background:${I.color}">${esc(ini)}</span><div style="flex:1"><b>${esc(I.name)}</b><small style="display:block;color:var(--dim)">${esc(I.role)} · checks of ${$m(I.min)}–${$m(I.max)}</small><p class="note" style="margin-top:4px">${esc(I.bio)}</p></div></div>
+  <button class="btn ${cool||!ready?'':'pri'} wide" style="margin-top:8px" data-act="pitch" data-k="${k}" ${cool||!ready?'disabled':''}>${!ready?'Close your first month to pitch':cool?`Follow up in ${d} day${d===1?'':'s'}`:'Pitch'}</button></div>`}).join('');
+ return `<div class="sec"><h4>Cap table</h4><table class="fs">${cap.map(c=>`<tr><td>${esc(c.who)}</td><td>${(c.pct*100).toFixed(1)}%</td></tr>`).join('')}</table><p class="note">Investors pay cash for a share of the company. The more you raise, the less of it you own.</p></div>
+ ${cards}<div class="sec"><p style="margin:0">Meet more investors at a networking dinner in Clarendon.</p><button class="btn wide" style="margin-top:8px" data-act="network">Go to a networking dinner · $250</button></div>`;
+}
+function pitchModal(){
+ const I=W.INVESTORS[PITCH.k],q=PITCH.qs[PITCH.i],ini=I.name.split(' ').map(w=>w[0]).join('').slice(0,2);
+ sheet(`<div class="who"><span class="av" style="background:${I.color}">${esc(ini)}</span><div><b>${esc(I.name)}</b><small>Question ${PITCH.i+1} of ${PITCH.qs.length}</small></div></div><p class="quote">“${esc(q.q)}”</p>
+ ${q.o.map((o,i)=>`<button class="opt" data-act="pitchAns" data-i="${i}">${esc(o[0])}</button>`).join('')}`);
+}
+function termModal(note){
+ const o=OFFER,I=W.INVESTORS[o.k],post=o.pre+o.amt,pct=o.amt/post,mine=(S.cap?S.cap[0].pct:1)*(1-pct);
+ sheet(`<h2>Term sheet from ${esc(I.name)}</h2>${note?`<p class="quote">${esc(note)}</p>`:''}
+ <div class="lines"><div><span>Investment</span><b>${$m(o.amt)}</b></div><div><span>Pre-money valuation</span><span>${$m(o.pre)}</span></div><div><span>Post-money valuation</span><span>${$m(post)}</span></div><div class="t"><span>They get</span><span>${(pct*100).toFixed(1)}%</span></div><div><span>You’d own after</span><span>${(mine*100).toFixed(1)}%</span></div></div>
+ <button class="btn pri wide" data-act="termAccept">Accept and sign</button>
+ ${o.counters<2?'<button class="btn wide" data-act="termCounter" data-k="val">Push for a higher valuation</button><button class="btn wide" data-act="termCounter" data-k="amt">Ask for more money</button>':''}
+ <button class="btn wide" data-act="termWalk">Walk away</button>`);
+}
+function moneyPanel(){
+ const x=mtd(),last=S.months[S.months.length-1],days=S.days.slice(-14).map(d=>d.rev);
+ const today=S.today.rev;
+ if(S.diff==='br'){
+  return `<div class="sec"><h4>Money in the bank</h4><div class="big ${S.cash<0?'neg':'pos'}">${$m(S.cash)}</div>${spark(days)}<p class="note">Daily sales, last two weeks. Line go up = good.</p></div>
+  <div class="kpis" style="margin-top:10px"><div class="kpi"><small>Sales today</small><b>${$m(today)}</b></div><div class="kpi"><small>Profit this month</small><b class="${x.op>=0?'pos':'neg'}">${$m(x.op)}</b></div>
+  <div class="kpi"><small>Sales ever</small><b>${num(S.stats.pizzas)}</b></div><div class="kpi"><small>Shops</small><b>${S.shops.length}</b></div></div>
+  ${last?`<div class="sec"><h4>Last month</h4><p style="margin:0">You ${last.pl.ni>=0?'made':'lost'} <b class="${last.pl.ni>=0?'pos':'neg'}">${$m(Math.abs(last.pl.ni))}</b> on ${$m(last.pl.rev)} in sales.</p></div>`:''}${bank()}`;
+ }
+ if(S.diff==='n'){
+  const L=(a,b,c)=>`<tr class="${c||''}"><td>${a}</td><td>${b}</td></tr>`;
+  const tbl=(p,label)=>`<table class="fs">${L('Sales',$m(p.rev))}${L('Ingredients','−'+$m(p.cogs),'ind')}${L('Staff','−'+$m(p.wages),'ind')}${L('Rent','−'+$m(p.rent),'ind')}${L('Everything else','−'+$m(p.other),'ind')}${p.tax!=null?L('Taxes (10%)','−'+$m(p.tax),'ind'):''}${L(label,`<span class="${p.ni>=0?'pos':'neg'}">${$m(p.ni)}</span>`,'t')}</table>`;
+  const cur={rev:x.rev,cogs:x.cogs,wages:x.m.wages,rent:x.m.rent,other:x.m.util+x.m.mkt+x.m.other,ni:x.op};
+  return `<div class="kpis"><div class="kpi"><small>Cash</small><b class="${S.cash<0?'neg':''}">${$m(S.cash)}</b></div><div class="kpi"><small>Sales today</small><b>${$m(today)}</b></div></div>
+  <div class="sec"><h4>This month so far</h4>${tbl(cur,'Profit so far')}<p class="note">Utilities, loan interest, equipment wear and taxes get added when the month closes.</p></div>
+  ${last?`<div class="sec"><h4>Last month (Month ${last.month})</h4>${tbl({rev:last.pl.rev,cogs:last.pl.cogs,wages:last.pl.wages+last.pl.ptax,rent:last.pl.rent,other:last.pl.util+last.pl.mkt+last.pl.other+last.pl.dep+last.pl.int,tax:last.pl.tax,ni:last.pl.ni},'Profit')}</div>`:''}
+  <div class="sec"><h4>Daily sales</h4>${spark(days)||'<p class="note" style="margin:0">Check back after a couple of days.</p>'}</div>${bank()}`;
+ }
+ // Finance Bro
+ const tabs=[['pl','P&L'],['bs','Balance sheet'],['cf','Cash flow'],['ue','Unit economics'],['debt','Debt & tax']];
+ const head=`<div class="chips">${tabs.map(([k,l])=>`<button class="${offTab===k?'on':''}" data-act="offTab" data-k="${k}">${l}</button>`).join('')}</div>`;
+ const R=(a,b,c,cls)=>`<tr class="${cls||''}"><td>${a}</td><td>${b}</td>${c!==undefined?`<td>${c}</td>`:''}</tr>`;
+ const f=v=>v<0?`(${$m(-v).slice(1)})`:$m(v).slice(1);
+ let body='';
+ if(offTab==='pl'){
+  const p=last?last.pl:null,m=x.m;const c2=v=>p?f(v):'—';
+  body=`<div class="sec"><h4>Income statement</h4><table class="fs">${R('','<b>MTD</b>','<b>'+(p?'Month '+last.month:'Last month')+'</b>','h')}
+  ${R('Revenue',f(m.rev),c2(p&&p.rev))}${R('Cost of goods sold',f(-m.cogs),c2(p&&-p.cogs),'ind')}${R('Gross profit',f(m.rev-m.cogs),c2(p&&p.gross),'t')}
+  ${R('Wages',f(-m.wages),c2(p&&-p.wages),'ind')}${R('Payroll tax',f(-m.ptax),c2(p&&-p.ptax),'ind')}${R('Rent',f(-m.rent),c2(p&&-p.rent),'ind')}${R('Utilities',f(-m.util),c2(p&&-p.util),'ind')}${R('Marketing',f(-m.mkt),c2(p&&-p.mkt),'ind')}${R('Other',f(-m.other),c2(p&&-p.other),'ind')}${R('Depreciation','—',c2(p&&-p.dep),'ind')}
+  ${R('Operating income',f(x.op),c2(p&&(p.ebt+p.int)),'t')}${R('Interest expense','—',c2(p&&-p.int),'ind')}${R('Pre-tax income',f(x.op),c2(p&&p.ebt))}${R('Income tax (21%)','—',c2(p&&-p.tax),'ind')}
+  ${R('Net income',`<span class="${x.op>=0?'pos':'neg'}">${f(x.op)}</span>`,p?`<span class="${p.ni>=0?'pos':'neg'}">${f(p.ni)}</span>`:'—','t')}</table>
+  <p class="note">MTD is month to date. Depreciation, interest and income tax post at month-end close. Gross margin MTD: ${m.rev?Math.round(100*(m.rev-m.cogs)/m.rev):0}%.</p></div>`;
+ }else if(offTab==='bs'){
+  if(!last)body=`<div class="sec"><p style="margin:0">The first balance sheet posts when Month 1 closes. Cash right now: <b>${$m(S.cash)}</b>.</p></div>`;
+  else{const b=last.bs;body=`<div class="sec"><h4>Balance sheet · end of Month ${last.month}</h4><table class="fs">
+  ${R('Assets','','','h')}${R('Cash',f(b.cash),undefined,'ind')}${R('Equipment, net of depreciation',f(b.equipNet),undefined,'ind')}${R('Security deposits',f(b.deposits),undefined,'ind')}${R('Total assets',f(b.assets),undefined,'t')}
+  ${R('Liabilities','','','h')}${R('Loans payable',f(b.loans),undefined,'ind')}${R('Sales tax payable',f(b.stp),undefined,'ind')}${R('Income tax payable',f(b.itp),undefined,'ind')}${R('Owed to ad agency',f(b.ap||0),undefined,'ind')}${R('Total liabilities',f(b.liab),undefined,'t')}
+  ${R('Equity','','','h')}${R('Owner’s capital',f(b.cap),undefined,'ind')}${b.inv?R('Investor capital',f(b.inv),undefined,'ind'):''}${R('Retained earnings',f(b.re),undefined,'ind')}${R('Total equity',f(b.equity),undefined,'t')}
+  ${R('Liabilities + equity',f(b.liab+b.equity),undefined,'t')}</table><p class="note" style="color:${Math.abs(b.check)<1?'var(--money)':'var(--bad)'}">${Math.abs(b.check)<1?'✓ Assets = liabilities + equity. The books balance.':'Out of balance by '+$m(b.check)}</p></div>`}
+ }else if(offTab==='cf'){
+  if(!last)body=`<div class="sec"><p style="margin:0">The first cash flow statement posts when Month 1 closes.</p></div>`;
+  else{const c=last.cf;body=`<div class="sec"><h4>Cash flow · Month ${last.month}</h4><table class="fs">${R('Beginning cash',f(c.begin))}${R('Operating activities',f(c.op),undefined,'ind')}${R('Investing activities',f(c.inv),undefined,'ind')}${R('Financing activities',f(c.fin),undefined,'ind')}${R('Net change in cash',f(c.net),undefined,'t')}${R('Ending cash',f(c.end),undefined,'t')}</table>
+  <p class="note">Investing is ovens, buildout and deposits. Financing is loans, loan principal and money from you or Mom. Interest is in operating.</p></div>`}
+ }else if(offTab==='ue'){
+  body=S.shops.map(s=>{const T=W.T_(s),q=W.qualOf(s),cogs=q.cogs*S.mods.cogsMul,st=s.price*W.DIFF.fb.salesTax,cm=s.price-cogs,hrs=T.close-T.open;
+   const wages=s.emps.reduce((a,e)=>a+e.wage,0)*hrs*30*(1+W.DIFF.fb.payrollTax);
+   const fixed=s.rent+460+wages+(s.eq/60);const be=cm>0?Math.ceil(fixed/cm):Infinity;
+   return `<div class="sec"><h4>${T.icon} ${esc(s.name)}</h4><table class="fs">${R('Average ticket',$m(s.price))}${R('Cost per '+T.unit,$m(cogs),undefined,'ind')}${R('Contribution margin',`${$m(cm)} (${Math.round(100*cm/s.price)}%)`,undefined,'t')}
+   ${R('Sales tax collected per '+T.unit+' (not yours)',$m(st),undefined,'ind')}${R('Monthly fixed costs',$m(fixed))}${R('Rent',$m(s.rent),undefined,'ind')}${R('Wages + payroll tax',$m(wages),undefined,'ind')}${R('Utilities, depreciation',$m(460+s.eq/60),undefined,'ind')}
+   ${R('Break-even',isFinite(be)?`${num(be)} ${T.units}/mo (${num(be/30)}/day)`:'never',undefined,'t')}</table></div>`}).join('')||'<div class="sec"><p style="margin:0">Open a business to see its unit economics.</p></div>';
+ }else{
+  body=`<div class="sec"><h4>Taxes</h4><table class="fs">${R('Sales tax payable (9.5%)',f(S.L.stp))}${R('Income tax payable (21%)',f(S.L.itp))}${R('Owed to ad agency',f(S.L.ap||0))}</table><p class="note">Sales tax is remitted every month-end. Income tax is accrued monthly and paid every quarter.</p></div>${bank()}`;
+ }
+ return `<div class="kpis"><div class="kpi"><small>Cash</small><b class="${S.cash<0?'neg':''}">${$m(S.cash)}</b></div><div class="kpi"><small>Revenue today</small><b>${$m(today)}</b></div></div><div style="margin-top:10px">${head}</div>${body}${offTab!=='debt'?'':''}`;
+}
+function goalsPanel(){
+ if(S.style==='story'){
+  const prog=[()=>S.shops.length?'Done':'Tap a FOR LEASE pin',()=>`${num(Math.min(300,S.stats.pizzas))} of 300 sold`,()=>`Best shop: ${Math.max(0,...S.shops.map(W.stars))}★`,()=>S.lastClose?`Last month: ${$m(S.lastClose.pl.ni)}`:'First month closes on day 31'];
+  return `<div class="sec"><h4>Chapter 1</h4><b style="font-size:19px">Broke Founder Era</b><p class="note">From quitting your job to your first profitable month. Reward: Mom’s $2,000 “investment.”</p></div>
+  <ul class="steps" style="margin-top:10px">${W.STORY.map((g,i)=>`<li class="${i<S.story.step||S.story.done?'done':i===S.story.step?'now':''}"><span class="ck">${i<S.story.step||S.story.done?'✓':i+1}</span><div>${esc(g.goal)}<small>${prog[i]()}</small></div></li>`).join('')}</ul>
+  ${S.story.done?'<div class="sec"><b>Chapter 1 complete!</b><p class="note">Chapter 2 (franchising, investors and Brett’s revenge) is coming in a later update. Keep growing in the meantime.</p></div>':''}`;
+ }
+ const M=[['Open your first shop',S.shops.length>0],['Sell 1,000 pizzas',S.stats.pizzas>=1000],['Get a shop to 4½★',S.shops.some(s=>W.stars(s)>=4.5)],['Open a second location',S.shops.length>=2],['$100,000 in lifetime sales',S.stats.rev>=100000],['Finish a month with $10,000 profit',S.months.some(m=>m.pl.ni>=10000)],['Run three shops at once',S.shops.length>=3]];
+ return `<div class="sec"><h4>Sandbox</h4><p style="margin:0">No script, just you and the city. Milestones to chase:</p></div><ul class="steps" style="margin-top:10px">${M.map(([g,d])=>`<li class="${d?'done':''}"><span class="ck">${d?'✓':''}</span><div>${g}</div></li>`).join('')}</ul>`;
+}
+function newsPanel(){
+ const dt=t=>{const d=Math.floor(t/24),mi=2+Math.floor(d/30);return `${MON[mi%12]} ${d%30+1} · ${hourStr(t%24)}`};
+ return `<ul class="news">${S.log.slice(0,80).map(l=>`<li class="${l.kind}"><i></i><div>${esc(l.text)}<small>${dt(l.t)}</small></div></li>`).join('')}</ul>`;
+}
+
+/* ---------------- modals ---------------- */
+const modalQ=[];
+function queueModal(fn){modalQ.push(fn);if(!modalOpen)nextModal()}
+function nextModal(){const fn=modalQ.shift();if(!fn){modalOpen=false;$('modal').classList.remove('on');return}modalOpen=true;fn();$('modal').classList.add('on')}
+function sheet(html){$('sheet').innerHTML=html;$('sheet').scrollTop=0}
+function doneModal(){nextModal();hud();renderPanel(true);renderCard()}
+function eventModal(){
+ if(!S.queue.length)return nextModal();
+ const v=W.eventView(S,S.queue[0]);const ini=v.who.name.split(' ').map(w=>w[0]).join('').slice(0,2);
+ sheet(`<div class="who"><span class="av" style="background:${v.who.color}">${esc(ini)}</span><div><b>${esc(v.who.name)}</b><small>${esc(v.who.role)}</small></div></div><h2>${esc(v.title)}</h2><p class="quote">${esc(v.text)}</p>
+ ${v.opts.map((o,i)=>`<button class="opt" data-act="evPick" data-i="${i}">${esc(o.t)}${o.shady?'<span class="sh">🤫 SHADY</span>':''}</button>`).join('')}`);
+}
+function monthModal(st){
+ const p=st.pl,good=p.ni>=0;
+ const fb=S.diff==='fb';
+ sheet(`<h2>Month ${st.month} is closed ${good?'🎉':'😬'}</h2><p>${good?'You made money. Your accountant era is paying off.':'A loss this month. Check the Office to see where the money went.'}</p>
+ ${st.budget?`<p class="note">Budget was ${$m(st.budget.rev)} revenue and ${$m(st.budget.ni)} net income. Forecast accuracy: ${Math.round(100*(S.accuracy||0))}%.</p>`:''}<div class="lines"><div><span>Sales</span><b>${$m(p.rev)}</b></div><div><span>Cost of sales</span><span>−${$m(p.cogs)}</span></div><div><span>Staff${fb?' + payroll tax':''}</span><span>−${$m(p.wages+p.ptax)}</span></div><div><span>Rent + utilities</span><span>−${$m(p.rent+p.util)}</span></div><div><span>Marketing + other</span><span>−${$m(p.mkt+p.other)}</span></div>${p.dep?`<div><span>Depreciation</span><span>−${$m(p.dep)}</span></div>`:''}${p.int?`<div><span>Interest</span><span>−${$m(p.int)}</span></div>`:''}${p.tax?`<div><span>Taxes</span><span>−${$m(p.tax)}</span></div>`:''}
+ <div class="t"><span>${good?'Profit':'Loss'}</span><span class="${good?'pos':'neg'}">${$m(p.ni)}</span></div></div>
+ <p class="note">${num(p.pizzas)} sales, ${num(p.lost)} customers walked out.${fb?' Full statements are in the Office.':''}</p>
+ <button class="btn pri wide" data-act="ok">Back to work</button>${fb?'<button class="btn wide" data-act="seeBooks">Open the books</button>':''}`);
+}
+function storyModal(prev){
+ if(S.story.done&&prev!==W.STORY.length)return sheet(`<h2>Chapter 1 complete! 🍕</h2><p class="quote">Mom: “I told your aunt you’re a CEO now. Here’s $2,000 for the business. Don’t spend it on oat milk.”</p><p>You went from quitting your job to a profitable pizza shop. Mom’s $2,000 just hit your account.</p><p class="note">Chapter 2 is coming in a later update. The city keeps running, so keep growing.</p><button class="btn pri wide" data-act="ok">Let’s go</button>`);
+ const done=W.STORY[S.story.step-1],next=W.STORY[S.story.step];
+ sheet(`<h2>Goal done ✓</h2><p><b style="color:#fff">${esc(done.goal)}</b></p><p>Next up: ${esc(next.goal)}.</p>${STORY_TIPS[S.story.step]?`<p class="note">${STORY_TIPS[S.story.step]}</p>`:''}<button class="btn pri wide" data-act="ok">On it</button>`);
+}
+const STORY_TIPS={1:'Lunch and dinner are your busiest hours. Jump into a rush when the 🔥 shows up on your shop.',2:'Stars come from good food at a fair price, and from not making people wait. Try Classic or Premium and keep the price near $16.',3:'A month closes every 30 days. Watch wages and rent in the Office.'};
+function introModal(){
+ const D=W.DIFF[S.diff];
+ sheet(`<h2>Day 1</h2><p class="quote">You just quit your job. You have ${$m(D.cash)} in savings, a business name, and a dream that smells like oregano.</p>
+ <p>First, find a storefront. Tap a red <b style="color:#fff">FOR LEASE</b> pin. Downtown has the most foot traffic and the highest rent. A spot next to the Metro gets a bonus.</p>
+ <p class="note">${S.diff==='br'?'Brain Rot: an auto-manager handles staff and flyers for you. Just vibe.':S.diff==='fb'?'Finance Bro: sales tax, payroll tax and 21% income tax are on, and money is tight. You may need a loan.':'Normal: a simple 10% tax at month-end.'} Time runs while you play. Pause before you leave and nothing happens while you’re gone.</p>
+ ${S.diff!=='br'?`<p class="note">Short on cash? The bank offers a $15,000 startup loan at ${(W.DIFF[S.diff].loanRate*100).toFixed(1)}% over 3 years. You can also borrow later from the Office.</p><button class="btn wide" data-act="sbaLoan">Apply for the startup loan</button>`:''}<button class="btn pri wide" data-act="ok">Find a spot</button>`);
+}
+let OPENTYPE='pizza';
+function openAskModal(t){
+ const T=W.TYPES[OPENTYPE],cost=W.openCostAt(t,OPENTYPE),after=S.cash-cost,can=after>=0;
+ const def=S.shops.length?`${S.name} #${S.shops.length+1}`:S.name;
+ const cur=$('shopName')?$('shopName').value:def;
+ sheet(`<h2>Open here?</h2><p>${ZONE[W.zone(t.x,t.y)]} · about ${num(nearby(t))} people nearby</p>
+ <div class="pickt">${Object.entries(W.TYPES).map(([k,x])=>`<button class="${k===OPENTYPE?'on':''}" data-act="openType" data-k="${k}" data-x="${t.x}" data-y="${t.y}"><span>${x.icon}</span>${x.label}<small>${$m(x.equip)} buildout</small></button>`).join('')}</div>
+ <p class="note" style="margin:0">${T.blurb}</p>
+ <label style="display:grid;gap:6px;font-size:14px;color:var(--dim)">Name<input type="text" id="shopName" maxlength="24" value="${esc(cur)}"></label>
+ <div class="lines"><div><span>Buildout and equipment</span><span>${$m(T.equip)}</span></div><div><span>Security deposit (2 months)</span><span>${$m(2*t.rent)}</span></div><div><span>First month’s rent</span><span>${$m(t.rent)}</span></div><div class="t"><span>Total</span><span>${$m(cost)}</span></div><div><span>Cash after</span><span class="${can?'':'neg'}">${$m(after)}</span></div></div>
+ ${can?(after<3000?'<p class="note" style="color:var(--gold)">That leaves very little cash for wages. Consider a cheaper spot or a small loan.</p>':''):`<p class="note" style="color:var(--bad)">You’re ${$m(-after)} short. The bank might help.</p>`}
+ <button class="btn pri wide" data-act="openDo" data-x="${t.x}" data-y="${t.y}" ${can?'':'disabled'}>Sign the lease</button>${can?'':'<button class="btn wide" data-act="toBank">Visit the bank</button>'}<button class="btn wide" data-act="ok">Not yet</button>`);
+}
+function nameModal(kind,id){
+ const cur=kind==='co'?S.name:S.shops.find(s=>s.id===id).name;
+ sheet(`<h2>${kind==='co'?'Name your business':'Rename this shop'}</h2><p>${kind==='co'?'This is what customers, rivals and the news call you.':'Each location can have its own name.'}</p><input type="text" id="nameIn" maxlength="24" value="${esc(cur)}"><button class="btn pri wide" data-act="nameSave" data-kind="${kind}" data-id="${id||''}">Save</button><button class="btn wide" data-act="ok">Cancel</button>`);
+ setTimeout(()=>{const i=$('nameIn');if(i){i.focus();i.select()}},60);
+}
+function settingsModal(){
+ sheet(`<h2>Settings</h2>
+ <div class="toggle"><div class="lab">Pop-up events<small>When off, the game makes the safe choice for you</small></div><button class="sw ${S.popups?'on':''}" data-act="tgl" data-k="popups" aria-label="Pop-up events"></button></div>
+ <div class="toggle"><div class="lab">Auto-manager<small>Hires and cuts cooks and buys flyers for you</small></div><button class="sw ${S.autoMgr?'on':''}" data-act="tgl" data-k="autoMgr" aria-label="Auto-manager"></button></div>
+ <p class="note">Difficulty: ${W.DIFF[S.diff].label} · ${S.style==='story'?'Story':'Sandbox'} · founder ${esc(S.founder)}. Your game saves on this device.</p>
+ <button class="btn danger wide" data-act="newAsk">Start a new game</button><button class="btn pri wide" data-act="ok">Done</button>`);
+}
+function welcomeModal(r){
+ const news=(r.news||[]).filter(l=>l.kind!=='info').slice(0,5);
+ sheet(`<h2>Welcome back 👋</h2><p>While you were gone, ${r.days>=1?`${r.days} day${r.days>1?'s':''}`:`${r.hours} hours`} passed in the city.</p>
+ <div class="lines"><div><span>Sales</span><b>${num(r.pizzas)}</b></div><div class="t"><span>Cash change</span><span class="${r.cash>=0?'pos':'neg'}">${r.cash>=0?'+':''}${$m(r.cash)}</span></div></div>
+ ${news.length?`<ul class="news">${news.map(l=>`<li class="${l.kind}"><i></i><div>${esc(l.text)}</div></li>`).join('')}</ul>`:''}
+ ${r.capped?'<p class="note">Brain Rot keeps earning for up to 2 game days while you’re away, with no surprises.</p>':'<p class="note">Events were handled with the safe choice while you were away. Tip: pause before you leave and the city waits for you.</p>'}
+ <button class="btn pri wide" data-act="ok">Let’s go</button>`);
+}
+
+/* ---------------- actions ---------------- */
+document.addEventListener('pointerdown',()=>{touchT=performance.now()},true);
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-act],[data-tab],[data-spd]');if(!b||b.disabled)return;
+ if(b.dataset.tab){const t=b.dataset.tab;if(t==='city'||panelTab===t)closePanel();else openPanel(t);return}
+ if(b.dataset.spd!=null){S.speed=+b.dataset.spd;hud();save();return}
+ const a=b.dataset.act,id=+b.dataset.id,s=S&&S.shops.find(x=>x.id===(id||shopSel));
+ const fail=r=>{if(r&&r.ok===false&&r.msg)toast(r.msg,'err')};
+ switch(a){
+  case 'closePanel':closePanel();break;
+  case 'manage':shopSel=id;openPanel('shop');break;
+  case 'pickShop':shopSel=id;renderPanel();break;
+  case 'findLease':{const L=S.city.tiles.filter(t=>t.k==='lease'),ok=L.filter(t=>S.cash-W.openCostAt(t)>=4000).sort((a,b)=>nearby(b)-nearby(a)),t=ok[0]||L.sort((a,b)=>a.rent-b.rent)[0];closePanel();if(t){centerOn(t.x,t.y);sel=t;renderCard()}break}
+  case 'price':s.price=Math.max(8,Math.min(35,s.price+ +b.dataset.d));renderPanel(true);break;
+  case 'qual':s.q=+b.dataset.q;renderPanel(true);break;
+  case 'oven':fail(W.upgradeOven(S,s));renderPanel(true);hud();break;
+  case 'mkt':{const r=W.market(S,s,b.dataset.k);fail(r);renderPanel(true);break}
+  case 'sponsor':fail(W.sponsor(S));renderPanel(true);hud();break;
+  case 'sbaLoan':{const r=W.takeLoan(S,15000,36);fail(r);doneModal();if(r.ok)toast('$15,000 startup loan approved. Now find a spot.','good');break}
+  case 'loan':{const r=W.takeLoan(S,+b.dataset.a,36);fail(r);if(r.ok)toast(`${$m(+b.dataset.a)} deposited. Spend it wisely.`,'good');renderPanel(true);hud();if(modalOpen)doneModal();break}
+  case 'offTab':offTab=b.dataset.k;renderPanel();break;
+  case 'offMain':offMain=b.dataset.k;renderPanel();$('pB').scrollTop=0;break;
+  case 'toTeam':offMain='team';openPanel('office');break;
+  case 'raise':fail(W.giveRaise(S,shopSel,+b.dataset.e));renderPanel(true);break;
+  case 'fireAsk':{const sh=S.shops.find(x=>x.id===shopSel),e=sh&&sh.emps.find(x=>x.id===+b.dataset.e);if(e)queueModal(()=>sheet(`<h2>Fire ${esc(e.name)}?</h2><p>You’ll pay ${$m(e.wage*24)} in severance, and the rest of the team’s mood drops a little.</p><button class="btn danger wide" data-act="fireDo" data-e="${e.id}">Let them go</button><button class="btn wide" data-act="ok">Keep them</button>`));break}
+  case 'fireDo':W.fire(S,shopSel,+b.dataset.e);doneModal();break;
+  case 'hire':{const r=W.hire(S,shopSel,+b.dataset.c);fail(r);if(r.ok)toast(`${r.e.name} starts tomorrow.`,'good');renderPanel(true);break}
+  case 'postJob':fail(W.postJob(S));renderPanel(true);hud();break;
+  case 'plan':{const p=PLAN[+b.dataset.id],f=b.dataset.f;p[f]=Math.max(f==='price'?1:0,p[f]+ +b.dataset.d);renderPanel(true);break}
+  case 'lockBudget':{const bg=W.lockBudget(S,W.forecast(S,PLAN));toast(`Budget locked for Month ${bg.month}.`,'err');renderPanel(true);break}
+  case 'network':{const r=W.network(S);if(r.ok)toast(r.msg,'err');else fail(r);renderPanel(true);hud();break}
+  case 'pitch':PITCH={k:b.dataset.k,qs:W.pitchQuestions(S,b.dataset.k),i:0,score:0};queueModal(pitchModal);break;
+  case 'pitchAns':{PITCH.score+=PITCH.qs[PITCH.i].o[+b.dataset.i][1];PITCH.i++;if(PITCH.i<PITCH.qs.length){pitchModal();break}
+   const r=W.makeOffer(S,PITCH.k,PITCH.score);if(!r.ok){sheet(`<h2>Not yet</h2><p>${esc(r.msg)}</p><button class="btn pri wide" data-act="ok">OK</button>`);break}
+   if(r.pass){sheet(`<h2>They passed</h2><p class="quote">${esc(r.msg)}</p><p class="note">Better margins, growth and an accurate budget all help. You can try them again in 30 days.</p><button class="btn pri wide" data-act="ok">OK</button>`);break}
+   OFFER=r.offer;termModal(`${W.INVESTORS[OFFER.k].name}: "I like what I’m hearing. Here’s what I can do."`);break}
+  case 'termCounter':{const r=W.counter(S,OFFER,b.dataset.k);if(OFFER.dead){sheet(`<h2>Deal’s off</h2><p class="quote">${esc(r.msg)}</p><button class="btn pri wide" data-act="ok">OK</button>`);OFFER=null;break}termModal(r.msg);break}
+  case 'termAccept':{const r=W.acceptOffer(S,OFFER);const I=W.INVESTORS[OFFER.k];OFFER=null;save();hud();sheet(`<h2>Deal closed 🤝</h2><p>${esc(I.name)} wired ${$m(r.post-(r.post*(1-r.pct)))}. They own ${(r.pct*100).toFixed(1)}% and you own ${(S.cap[0].pct*100).toFixed(1)}%.</p><p class="note">On Finance Bro, it shows as investor capital on the balance sheet and as financing on the cash flow statement.</p><button class="btn pri wide" data-act="ok">Let’s spend it wisely</button>`);break}
+  case 'termWalk':OFFER=null;doneModal();break;
+  case 'openType':OPENTYPE=b.dataset.k;openAskModal(W.tile(S,+b.dataset.x,+b.dataset.y));break;
+  case 'renameShop':queueModal(()=>nameModal('shop',shopSel));break;
+  case 'closeAsk':queueModal(()=>sheet(`<h2>Close ${esc(s.name)}?</h2><p>You’ll sell the ovens for about 40% of their value and get your deposit back. The loss on the equipment hits this month’s books. This can’t be undone.</p><button class="btn danger wide" data-act="closeDo" data-id="${s.id}">Close it</button><button class="btn wide" data-act="ok">Keep it open</button>`));break;
+  case 'closeDo':W.closeShop(S,id,'you closed it');shopSel=null;doneModal();save();break;
+  case 'rush':startRush(id);break;
+  case 'openAsk':{const t=W.tile(S,+b.dataset.x,+b.dataset.y);queueModal(()=>openAskModal(t));break}
+  case 'openDo':{const nm=($('shopName').value||'').trim();const r=W.openShop(S,+b.dataset.x,+b.dataset.y,nm||undefined,OPENTYPE);if(r.ok){sel=W.tile(S,r.shop.x,r.shop.y);toast(`${r.shop.name} is open! ${W.T_(r.shop).icon}`,'good');save()}else fail(r);doneModal();storyCheck();break}
+  case 'toBank':doneModal();offTab='debt';openPanel('office');setTimeout(()=>{const el=$('bank');if(el)el.scrollIntoView({behavior:'smooth'})},50);break;
+  case 'evPick':{const res=W.resolveEvent(S,+b.dataset.i);sheet(`<h2>${res?'Here’s what happened':'Okay'}</h2><p class="quote">${esc(res||'Moving on.')}</p><button class="btn pri wide" data-act="ok">Got it</button>`);hud();break}
+  case 'nameSave':{const v=($('nameIn').value||'').trim();if(v){if(b.dataset.kind==='co'){const old=S.name;S.name=v;S.shops.forEach(x=>{if(x.name===old)x.name=v;else if(x.name.startsWith(old+' #'))x.name=v+x.name.slice(old.length)})}else{const x=S.shops.find(x=>x.id===+b.dataset.id);if(x)x.name=v}save()}doneModal();break}
+  case 'settings':queueModal(settingsModal);break;
+  case 'tgl':S[b.dataset.k]=!S[b.dataset.k];b.classList.toggle('on',!!S[b.dataset.k]);save();break;
+  case 'newAsk':sheet(`<h2>Start over?</h2><p>This deletes your current game. ${esc(S.name)} and everything in it will be gone.</p><button class="btn danger wide" data-act="newDo">Delete and start over</button><button class="btn wide" data-act="ok">Keep playing</button>`);break;
+  case 'newDo':wipe();modalQ.length=0;modalOpen=false;$('modal').classList.remove('on');S=null;showSetup();break;
+  case 'seeBooks':doneModal();offTab='pl';openPanel('office');break;
+  case 'ok':doneModal();break;
+ }
+});
+$('coBtn').onclick=()=>queueModal(()=>nameModal('co'));
+$('goal').onclick=()=>openPanel('goals');
+
+function storyCheck(){if(S.style!=='story')return;const p=S.story.step,d=S.story.done;W.checkStory(S);if(S.story.step!==p||S.story.done!==d){queueModal(()=>storyModal(p));hud()}}
+/* ---------------- rush mini-game ---------------- */
+const RUSH={
+ pizza:{verb:'🔥 Bake & serve',board:'pie',per:2,intro:'Build each order: tap the toppings, then bake.',wrong:'Nobody ordered that pizza 😅 Into the trash.',
+  items:[{k:'pep',n:'Pepperoni'},{k:'shroom',n:'Mushroom'},{k:'pepper',n:'Green pepper'},{k:'onion',n:'Red onion'},{k:'pine',n:'Pineapple'},{k:'olive',n:'Olives'}]},
+ bar:{verb:'🍸 Shake & serve',board:'glassb',per:2,intro:'Mix each drink: tap what goes in, then shake.',wrong:'That’s not a real drink 😬 Poured it out.',
+  items:[{k:'vodka',e:'🍸',n:'Vodka'},{k:'tequila',e:'🌵',n:'Tequila'},{k:'whiskey',e:'🥃',n:'Whiskey'},{k:'rum',e:'🏝️',n:'Rum'},{k:'soda',e:'🫧',n:'Soda'},{k:'cola',e:'🥤',n:'Cola'},{k:'lime',e:'🍋',n:'Lime'},{k:'salt',e:'🧂',n:'Salt rim'},{k:'orange',e:'🍊',n:'Orange'}],
+  recipes:[['Vodka soda',['vodka','soda','lime']],['Margarita',['tequila','lime','salt']],['Rum and Coke',['rum','cola']],['Whiskey neat',['whiskey']],['Ranch water',['tequila','soda','lime']],['Old fashioned',['whiskey','orange']],['Cuba libre',['rum','cola','lime']],['Screwdriver',['vodka','orange']]]},
+ boutique:{verb:'🛍️ Ring it up',board:'rack',per:1,intro:'Style each customer: pick the pieces for the look, then ring it up.',wrong:'They hated that look 💅 Back on the rack.',
+  items:[{k:'dress',e:'👗',n:'Dress'},{k:'top',e:'👚',n:'Top'},{k:'jeans',e:'👖',n:'Jeans'},{k:'jacket',e:'🧥',n:'Blazer'},{k:'heels',e:'👠',n:'Heels'},{k:'sneakers',e:'👟',n:'Sneakers'},{k:'bag',e:'👜',n:'Bag'},{k:'shades',e:'🕶️',n:'Shades'},{k:'ring',e:'💍',n:'Jewelry'}],
+  recipes:[['Date night',['dress','heels','bag']],['Brunch',['top','jeans','sneakers']],['Job interview',['jacket','jeans','heels']],['Beach day',['dress','shades']],['Gala',['dress','heels','ring']],['Airport look',['jacket','sneakers','shades']],['Errands',['top','jeans']],['First day on the Hill',['jacket','top','bag']]]}
+};
+const WHO=['Earl','Priya','A Hill staffer','Two nurses','A soccer mom','Brett\u2019s intern','A lobbyist','The mail carrier','A tourist','Marisol','A first date','Some lawyers','A bachelorette party','Your old boss'];
+let R=null;
+function startRush(id){
+ const s=S.shops.find(x=>x.id===id),w=rushWin(s);if(!s||!w||!rushOpen(s))return;
+ s.rushKey=rushDay(s)*2+w.k;const C=RUSH[s.type]||RUSH.pizza;
+ const d={br:[3.6,18,2],n:[2.9,14,3],fb:[2.4,11,3]}[S.diff];
+ R={s,C,len:35,t:0,next:.2,every:d[0],pat:d[1],maxT:d[2],tk:[],cur:[],orders:0,pizzas:0,missed:0,wrong:0,id:0,last:performance.now()};
+ $('rush').className='rz-'+(s.type||'pizza');$('rT').textContent=`${w.label} · ${s.name}`;$('rS').textContent='$0';msg(C.intro);
+ $('rTops').innerHTML=C.items.map(p=>`<button data-top="${p.k}"><span>${icon(p.k,30)}</span>${p.n}</button>`).join('');
+ $('rBake').textContent=C.verb;$('rPie').className=C.board;
+ $('rTk').innerHTML='';drawPie();rushOn=true;$('rush').classList.add('on');closePanel();sel=null;$('card').classList.remove('on');
+ requestAnimationFrame(rushLoop);
+}
+function newOrder(){
+ const C=R.C,who=WHO[Math.floor(Math.random()*WHO.length)],q=1+Math.floor(Math.random()*2);
+ if(C.recipes){let pool=C.recipes;if(S.diff==='br')pool=pool.filter(r=>r[1].length<=2).concat(pool.slice(0,2));const r=pool[Math.floor(Math.random()*pool.length)];
+  return{name:r[0],keys:r[1].slice(),who,q}}
+ const n=1+Math.floor(Math.random()*R.maxT),keys=C.items.map(i=>i.k).sort(()=>Math.random()-.5).slice(0,n);
+ return{name:null,keys,who,q};
+}
+function rushLoop(now){
+ if(!R)return;const dt=Math.min(.1,(now-R.last)/1000);R.last=now;R.t+=dt;R.next-=dt;
+ if(R.next<=0&&R.tk.length<4&&R.t<R.len-3){R.next=R.every*(.75+Math.random()*.5);R.tk.push(Object.assign(newOrder(),{id:++R.id,life:R.pat,max:R.pat}));drawTickets()}
+ let gone=false;for(const k of R.tk){k.life-=dt;if(k.life<=0){k.gone=1;gone=true;R.missed++;msg(`😤 ${k.who} gave up and left.`)}}
+ if(gone){R.tk=R.tk.filter(k=>!k.gone);drawTickets()}
+ document.querySelectorAll('#rTk .tk').forEach(el=>{const k=R.tk.find(x=>x.id===+el.dataset.id);if(k){const i=el.querySelector('i');i.style.width=Math.max(0,100*k.life/k.max)+'%';i.style.background=k.life/k.max<.3?'#e0533d':'#2fa65a'}});
+ $('rBar').style.width=Math.max(0,100*(1-R.t/R.len))+'%';
+ if(R.t>=R.len)return endRush();
+ requestAnimationFrame(rushLoop);
+}
+const TOPSVG={
+ pep:'<circle r="7.5" fill="#c43a2c" stroke="#8e2a1f" stroke-width="1.4"/><circle cx="-2.5" cy="-1.5" r="1.4" fill="#e9735f"/><circle cx="2.2" cy="2" r="1.1" fill="#e9735f"/>',
+ shroom:'<path d="M-7.5 1.5a7.5 6.5 0 0 1 15 0z" fill="#e3cfb2" stroke="#8a6d4b" stroke-width="1.4"/><rect x="-2.6" y="1" width="5.2" height="5.5" rx="1.8" fill="#f3e8d6" stroke="#8a6d4b" stroke-width="1.4"/>',
+ pepper:'<path d="M-7 1a7 5 0 0 1 14 0" fill="none" stroke="#1f7a33" stroke-width="4.4" stroke-linecap="round"/><path d="M-7 1a7 5 0 0 1 14 0" fill="none" stroke="#3fb456" stroke-width="2.2" stroke-linecap="round"/>',
+ onion:'<circle r="6.3" fill="none" stroke="#9c4f9e" stroke-width="2.6"/><circle r="3.4" fill="none" stroke="#e2c4e6" stroke-width="1.8"/>',
+ pine:'<path d="M-5.5 -4.5h11l-2.2 9.5h-6.6z" fill="#f7cf4d" stroke="#c4951c" stroke-width="1.4" stroke-linejoin="round"/>',
+ olive:'<circle r="5" fill="#2d2d2d" stroke="#111" stroke-width="1"/><circle r="2" fill="#7a4e3a"/>'
+};
+const icon=(k,sz)=>TOPSVG[k]?`<svg viewBox="-10 -10 20 20" width="${sz}" height="${sz}" aria-hidden="true">${TOPSVG[k]}</svg>`:(R.C.items.find(i=>i.k===k)||{}).e||'';
+const emo=k=>icon(k,22);
+// golden-angle scatter so every topping spreads evenly across the pie
+const SPOTS=Array.from({length:48},(_,i)=>{const a=i*2.39996,r=14+60*Math.sqrt((i+.5)/48);return[Math.cos(a)*r,Math.sin(a)*r,(i*47)%360]});
+function pizzaSVG(cur){
+ let t='';cur.forEach((k,j)=>{for(let i=0;i<8;i++){const p=SPOTS[(i*6+j*1)%48];t+=`<g transform="translate(${p[0].toFixed(1)} ${p[1].toFixed(1)}) rotate(${p[2]}) scale(1.25)">${TOPSVG[k]}</g>`}});
+ return `<svg viewBox="-100 -100 200 200" width="100%" height="100%"><circle r="97" fill="#d99a4e"/><circle r="92" fill="#eab46a"/><circle r="80" fill="#cf3f2c"/>
+ <path d="M-70 -20Q-40 -60 0 -70Q50 -66 72 -18Q78 30 40 62Q0 80 -40 64Q-78 36 -70 -20Z" fill="#f6d77a"/><g fill="#fbe7a6" opacity=".8"><ellipse cx="-30" cy="-30" rx="14" ry="9"/><ellipse cx="25" cy="20" rx="16" ry="10"/><ellipse cx="-10" cy="40" rx="12" ry="8"/><ellipse cx="40" cy="-30" rx="10" ry="7"/></g>${t}</svg>`;
+}
+function drawTickets(){$('rTk').innerHTML=R.tk.map(k=>`<div class="tk" data-id="${k.id}"><small>${esc(k.who)}${k.q>1?' · ×'+k.q:''}</small>${k.name?`<b class="nm">${esc(k.name)}</b>`:''}<span class="p">${k.keys.map(emo).join('')}</span><span class="pat"><i style="width:${100*k.life/k.max}%"></i></span></div>`).join('')}
+function drawPie(){
+ const b=R.C.board,n=R.cur.length;let html='';
+ if(b==='pie')html=pizzaSVG(R.cur);
+ else if(b==='glassb'){R.cur.forEach((k,j)=>{html+=`<span style="left:${50+(j%2?12:-12)}%;top:${82-j*20}%">${emo(k)}</span>`})}
+ else R.cur.forEach((k,j)=>{html+=`<span style="left:${(j+1)*100/(n+1)}%;top:50%">${emo(k)}</span>`});
+ $('rPie').innerHTML=html;document.querySelectorAll('#rTops button').forEach(x=>x.classList.toggle('on',R.cur.includes(x.dataset.top)))
+}
+function msg(t){$('rMsg').textContent=t}
+$('rTops').addEventListener('click',e=>{const b=e.target.closest('[data-top]');if(!b||!R)return;const k=b.dataset.top;
+ if(R.cur.includes(k))R.cur=R.cur.filter(x=>x!==k);else R.cur.push(k);drawPie()});
+$('rToss').addEventListener('click',()=>{if(!R)return;R.cur=[];drawPie();msg('Tossed. Start fresh.')});
+$('rBake').addEventListener('click',()=>{if(!R)return;
+ if(!R.cur.length){msg('Pick something first!');return}
+ const key=R.cur.slice().sort().join(),k=R.tk.filter(x=>x.keys.slice().sort().join()===key).sort((a,b)=>a.life-b.life)[0];
+ R.cur=[];drawPie();
+ if(!k){R.wrong++;msg(R.C.wrong);if(navigator.vibrate)try{navigator.vibrate(40)}catch(_){};return}
+ R.tk=R.tk.filter(x=>x!==k);R.orders++;R.pizzas+=k.q*R.C.per;msg(['Order up!','Chef’s kiss 🤌','Perfect!',`${k.who} loved it!`][R.orders%4]);
+ $('rS').textContent=$m(R.pizzas*R.s.price);drawTickets()});
+function endRush(){
+ const r=R;R=null;rushOn=false;$('rush').classList.remove('on');
+ const rev=W.rushServe(S,r.s.id,r.pizzas,r.orders,r.missed);hud();save();storyCheck();
+ queueModal(()=>sheet(`<h2>Rush over! ${r.missed===0&&r.orders>0?'🏆':'🍕'}</h2><div class="lines"><div><span>Orders served</span><b>${r.orders}</b></div><div><span>${W.T_(r.s).units[0].toUpperCase()+W.T_(r.s).units.slice(1)}</span><b>${r.pizzas}</b></div><div><span>Wrong pizzas tossed</span><span>${r.wrong}</span></div><div><span>Walked out</span><span class="${r.missed?'neg':''}">${r.missed}</span></div><div class="t"><span>Bonus sales</span><span class="pos">${$m(rev)}</span></div></div><p class="note">${r.missed===0&&r.orders>0?'Perfect rush. Reviews are going to be glowing.':'Every walkout hurts your stars a little. Every happy table helps.'}</p><button class="btn pri wide" data-act="ok">Back to the city</button>`));
+}
+
+/* ---------------- setup ---------------- */
+const SU={founder:'',name:'Slice of Me',diff:'n',style:'story'};
+let toastLater=null;
+function showSetup(){
+ const opt=(k,v,e,t,d,soon)=>`<button class="${SU[k]===v?'on':''} ${soon?'soon':''}" ${soon?'disabled':''} data-su="${k}" data-v="${v}"><span class="e">${e}</span><span><b>${t}</b><small>${d}</small></span></button>`;
+ $('su').innerHTML=`<div><p class="tag">A business tycoon game</p><h1>Wall Street<br>Mogul</h1></div>
+ <label class="f">Your name<input id="suF" maxlength="20" placeholder="Founder name" value="${esc(SU.founder)}"></label>
+ <label class="f">Your business<input id="suN" maxlength="24" value="${esc(SU.name)}"></label>
+ <div class="grp">Difficulty</div><div class="pick">
+ ${opt('diff','br','🧠','Brain Rot','One thumb, show on. Auto-manager, no taxes, easy money.')}
+ ${opt('diff','n','🍕','Normal','Real business decisions, simple 10% tax, friendly numbers.')}
+ ${opt('diff','fb','📈','Finance Bro','Full P&L, balance sheet and cash flow. Sales, payroll and income tax. Tight cash.')}</div>
+ <div class="grp">How you play</div><div class="pick">
+ ${opt('style','story','📖','Story','Chapter 1: go from quitting your job to your first profitable month.')}
+ ${opt('style','sandbox','🏙️','Sandbox','No script. Just you, the city and your bank account.')}</div>
+ <div class="grp">Path</div><div class="pick">
+ ${opt('path','boot','🧺','Bootstrap Startup','Your savings and a dream. Pizza is open now.')}
+ ${opt('path','trendy','💸','Trendy Startup','Start with VC money. Coming soon.','',1)}
+ ${opt('path','re','🏗️','Real Estate Developer','Build the city itself. Coming soon.','',1)}</div>
+ <button class="btn pri wide" id="suGo" style="font-size:18px;padding:15px;margin-top:6px">Open for business</button>`;
+ SU.path='boot';document.querySelector('[data-su="path"][data-v="boot"]').classList.add('on');
+ $('setup').classList.add('on');$('load').style.display='none';
+ if(toastLater){const n=document.createElement('p');n.className='tag';n.style.cssText='background:rgba(0,0,0,.3);padding:10px 12px;border-radius:12px';n.textContent=toastLater;$('su').prepend(n);toastLater=null}
+}
+$('su').addEventListener('click',e=>{
+ const b=e.target.closest('[data-su]');
+ if(b&&!b.disabled){SU.founder=$('suF').value;SU.name=$('suN').value;SU[b.dataset.su]=b.dataset.v;showSetup();return}
+ if(e.target.id==='suGo'){
+  const name=($('suN').value||'').trim()||'Slice of Me',founder=($('suF').value||'').trim()||'You';
+  S=W.newGame({diff:SU.diff,style:SU.style,name,founder});S.speed=1;S.lastReal=Date.now();
+  boot();$('setup').classList.remove('on');save();
+  if(S.style==='story')queueModal(introModal);else toast('Tap a red FOR LEASE pin to open your first shop.','good');
+ }
+});
+
+/* ---------------- boot ---------------- */
+function boot(){
+ GW=S.city.W;GH=S.city.H;buildGround();makeCars();resize();
+ const z=Math.min(1.5,Math.max(1.0,innerWidth/400));
+ if(S.shops.length)centerOn(S.shops[0].x,S.shops[0].y,z);else centerOn(4.5,4.5,z);
+ hud();
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else if(S){const sec=(Date.now()-(S.lastReal||Date.now()))/1000;catchUp(sec)}});
+addEventListener('pagehide',save);
+function catchUp(sec){
+ if(!S||sec<60||!S.speed)return;
+ const r=W.offline(S,sec,BASE);save();
+ if(r&&r.hours>0){for(const s of S.shops){s._d=0;s._l=0}queueModal(()=>welcomeModal(r))}
+ hud();
+}
+
+
+
+if('serviceWorker' in navigator&&/vercel\.app$|^mogul/.test(location.hostname)){try{navigator.serviceWorker.register('sw.js')}catch(e){}}
+
+loadArt(()=>{
+ const sv=loadSave();
+ $('load').style.display='none';
+ let loaded=false;
+ if(sv&&sv.city&&sv.v===1){try{S=W.migrate(sv);boot();loaded=true;catchUp((Date.now()-(S.lastReal||Date.now()))/1000);if(S.queue.length)queueModal(eventModal)}catch(e){S=null;loaded=false}}
+ if(!loaded){if(sv)toastLater='Your old save was from an earlier version, so it couldn’t load. Start a fresh game!';showSetup()}
+ requestAnimationFrame(draw);
+});
+})();
+</script>
+</body></html>
