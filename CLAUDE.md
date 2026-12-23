@@ -1,0 +1,46 @@
+# Wall Street Mogul — project rules
+
+Wall Street Mogul is a cozy isometric business tycoon game by **Porter Games** (Chris). Think Pocket City × Coffee Inc with 2 Broke Girls humor, set in a DC / Northern Virginia style city. It's a CEO game seen through an accountant's eyes: **anyone can enjoy it, finance people LOVE it.** It is not a finance simulator. No spreadsheets, no GAAP homework. You read numbers and make decisions.
+
+Live site: https://wall-street-mogul.vercel.app (Vercel project `wall-street-mogul`, team Porter Games). Pushing to `main` deploys to production automatically.
+
+The current build plan is in `UPDATE-1-PLAN.md`. Read it before starting work.
+
+## Non-negotiable rules
+
+1. **Never wipe, reset or break a player's save.** Friends are already playing. Every update must upgrade old saves in place (`migrate()` in `engine.js`). Before shipping, test the upgrade on copies of saves from every earlier version and confirm the books still balance afterward. Ask Chris before any change to how saves are stored.
+2. **The books always balance.** Assets = liabilities + equity at every month close, and the cash flow statement ties beginning cash to ending cash. Run the simulation tests after any money change. A mismatch blocks shipping.
+3. **No real brands in the game.** Any real brand, product or company Chris mentions gets a parody name in-game (GTA-style: ChatGPT → "ChadGPT", Mastercard → "MasterCharge", Block Blast → our own puzzle). The game must be safe to sell later.
+4. **Every feature must fit all three modes.** For each feature, decide what it looks like in Brain Rot, Normal and Finance Bro.
+5. **Nothing ships untested.** Test, then commit, then push.
+6. **Keep wording matched to the business type.** A bar never says "pizza," a boutique never says "drinks."
+
+## The three modes (difficulty)
+
+- **Brain Rot**: a second-screen game for multitasking or ADHD brains, played with a show on and one thumb. AFK-friendly, comedic, forgiving. Bad things are funny and cheap. Rivals keep failing and their sabotage never works. Most systems are automatic (auto-filer for taxes, auto-manager, cat cam catches skimmers). Brain Rot must never lose this purpose.
+- **Normal** (default): the "just play" middle. Real choices with consequences you feel but can recover from. Board-game odds (about 1 in 4 for things like getting caught fudging taxes). Simple numbers, never overwhelming.
+- **Finance Bro**: challenging and high stakes, with realistic odds. Full P&L, balance sheet, cash flow, unit economics, cap table, budget vs. actual. Getting caught is rare but brutal. Realistic and educational, but nobody needs an accounting degree to play. Use simple effective tax rates, not tax-code minutiae.
+
+Odds philosophy: Brain Rot = comedy and ease, Normal = board-game odds, Finance Bro = realistic odds.
+
+## Money pacing
+
+- Normal: a second location takes about **1–2 game years** of saving without loans. Loans can shortcut it, but with no credit history the rate is high, and it drops with every month the business stays open. Seasonal surges happen regardless of history.
+- Mini-games speed you up a little, never a cash machine. Bonuses shrink if a player grinds them.
+- Brain Rot is generous, Finance Bro is tight.
+- Between milestones, the player needs something to do every few minutes, a small win every 20–30 minutes, and a big milestone every few sessions.
+
+## Voice
+
+- Humor: 2 Broke Girls energy, personal and funny. Friends said the banter and the personal descriptions are the selling point. Lean into it.
+- Narrator: **Tax Mamí Chris** (he/him), a gay FinanceTok influencer who also goes by "Finance for Clicks Chris." It's Chris. Lines are in `UPDATE-1-PLAN.md`. Brain Rot tips are shorter and sillier; Finance Bro tips teach real concepts.
+
+## Tech notes
+
+- Static site, no build step. `index.html` = UI, renderer, mini-games. `engine.js` = simulation and accounting engine, no DOM (`window.WSM`). `art/` = sprites. `sw.js` = offline cache (bump the cache name `C` on every release so phones pick up the update). `manifest.webmanifest` + icons = Home Screen app.
+- Save: `localStorage` key `wsm-save-v1`, state object `S` with `S.v`. On load the UI calls `W.migrate(S)`. If a save can't be upgraded, show a friendly message and open setup. Never crash.
+- Time: `BASE = 8` real seconds per open game hour at 1x; closed hours run 6x faster. A game month is 30 days.
+- Ledger: `S.L` (equip, ad, dep, stp, itp, ap, inv, cap, re) plus `S.loans`; cash-flow buckets op/inv/fin in `S.m.cf`. `closeMonth()` builds the P&L, balance sheet (with a `check` that must be 0) and cash flow into `S.months`.
+- Business types live in `TYPES` (pizza, bar, boutique), each with its own hours, prices, costs, rush windows and crime factor. Employees are named (`s.emps`) with skill, wage, mood and a quirk.
+- Testing: write Node scripts that load `engine.js` and simulate months per mode and business type, checking balance-sheet and cash-flow ties. For the UI, drive the page with Playwright at a phone-sized viewport (about 420×860) and look at screenshots.
+- Art: cartoon isometric blocks generated with Vercel AI Gateway (`bfl/flux-3.1-image`, about $0.02 per image) on a white background, then cut into sprites. Keep new art in the same cozy cartoon style. Tell Chris before spending money.
