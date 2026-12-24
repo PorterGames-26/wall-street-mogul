@@ -162,7 +162,7 @@ Reward, based on how you did:
 - Solid: you meet the **real estate developer**, who offers better mortgage terms for buying your building
 - Scraped by: a cash prize
 
-**Later chapters** (not in Update 1): Franchise Era, then Wall Street Era. The dream ending is an IPO or a big high-value exit. Further out: new cities, and better odds on bribes and lobbying as you grow. Founder backstory: they kept watching influencers make their own money, decided their business idea would beat posting content, and now have to put in the time.
+**Later chapters** (not in Update 1): Franchise Era, then Wall Street Era. The dream ending is an IPO or a big high-value exit. City projects also belong in a later chapter: paying at the county building for a park, a Metro stop or new housing, so the player shapes the city. Further out: new cities, and better odds on bribes and lobbying as you grow. Founder backstory: they kept watching influencers make their own money, decided their business idea would beat posting content, and now have to put in the time.
 
 ## Other Update 1 items
 

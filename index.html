@@ -287,9 +287,9 @@ function deleteSlot(n){
 }
 
 /* ---------------- art ---------------- */
-const ART=['row','town','condo','garden','pastel','highrise','house','tower','stone','glass','hq','gov','metro','park','garage','church','lot','lease','pizza','rival_pizza','rival_bar','rival_boutique','bar','boutique','cafe','market'];
+const ART=['tower_tall','hq_tall','highrise_tall','row','town','condo','garden','pastel','highrise','house','tower','stone','glass','hq','gov','metro','park','garage','church','lot','lease','pizza','rival_pizza','rival_bar','rival_boutique','bar','boutique','cafe','market'];
 // Height of each block's center, for a 300-wide sprite. Every sprite is cropped to its sidewalk slab.
-const A={bar:151.7,tower:177.5,row:96.5,town:89.6,condo:125.1,garden:84.7,pastel:104.8,highrise:146.9,house:80.4,stone:93.7,glass:113.0,hq:154.8,gov:90.6,metro:85.6,park:89.4,garage:93.9,church:84.2,lot:85.4,lease:117.8,pizza:144.5,rival_pizza:139.5,rival_bar:125.0,rival_boutique:117.9,boutique:127.0,cafe:138.1,market:167.0};
+const A={tower_tall:294.5,hq_tall:221.8,highrise_tall:170.4,bar:151.7,tower:177.5,row:96.5,town:89.6,condo:125.1,garden:84.7,pastel:104.8,highrise:146.9,house:80.4,stone:93.7,glass:113.0,hq:154.8,gov:90.6,metro:85.6,park:89.4,garage:93.9,church:84.2,lot:85.4,lease:117.8,pizza:144.5,rival_pizza:139.5,rival_bar:125.0,rival_boutique:117.9,boutique:127.0,cafe:138.1,market:167.0};
 const IMG={},HIT={};
 const CAR=['taxi','hatch','suv','bus'],CIMG={},DC=['capitol','monument','lincoln','jefferson','tree','cherry','boat'],DIMG={};
 // Ready-made half sizes (sharpest first), so small blocks look crisp instead of shimmery.
@@ -306,7 +306,9 @@ const cv=$('c'),ctx=cv.getContext('2d');
 const TW=128,TH=TW*0.575,F=0.8;
 let GW=10,GH=10,cam={x:0,y:0,z:1},dpr=1,sel=null,floats=[],cars=[],ground=null;
 const iso=(x,y)=>({X:(x-y)*TW/2,Y:(x+y)*TH/2});
-const art=t=>t.k==='shop'?((shopAt(t)&&W.T_(shopAt(t)).art)||'pizza'):t.k==='rival'?'rival_'+((rivalAt(t)||{}).type||'pizza'):(t.v&&IMG[t.v]?t.v:'lot');
+const art=t=>t.k==='shop'?((shopAt(t)&&W.T_(shopAt(t)).art)||'pizza'):t.k==='rival'?'rival_'+((rivalAt(t)||{}).type||'pizza'):(t.v&&IMG[t.v]?t.v+(A[t.v+'_tall']&&(t.x*3+t.y*5)%4<2&&!blocksView(t)?'_tall':''):'lot'); // some blocks get the skyline version, by location
+// never a tower right in front of something the player needs to see and tap
+const blocksView=t=>{const b=t.x&&t.y&&S.city.tiles[(t.y-1)*GW+t.x-1];return b&&['shop','lease','rival','gov','transit'].includes(b.k)};
 function poly(c,pts){c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p.X,p.Y):c.moveTo(p.X,p.Y));c.closePath()}
 // Light traffic: most of it on the two avenues, plus one very important motorcade.
 const AV=5;
@@ -527,7 +529,7 @@ function rushDay(s){const T=W.T_(s);return Math.floor((S.t-(S.t%24<T.open?24:0))
 function rushOpen(s){if(!s)return false;const w=rushWin(s);return !!w&&s.rushKey!==rushDay(s)*2+w.k}
 function nearby(t){let p=0;for(const b of S.city.tiles)if(Math.abs(b.x-t.x)+Math.abs(b.y-t.y)<=2)p+=W.blockPop(b);return p}
 const NAME={row:'Rowhouses',town:'Colonial townhouses',condo:'Condo building',garden:'Garden apartments',pastel:'Painted rowhouses',house:'Single-family homes',highrise:'Grand apartment house',
- tower:'K Street offices',stone:'Federal offices',glass:'Glass office',hq:'Corporate HQ',gov:'County building',metro:'Metro station',park:'Circle park',
+ tower:'Midtown offices',tower_tall:'Office tower',hq_tall:'Corporate skyscraper',highrise_tall:'Condo tower',stone:'Federal offices',glass:'Glass office',hq:'Corporate HQ',gov:'County building',metro:'Metro station',park:'Circle park',
  garage:'Parking garage',church:'Church',lot:'Vacant lot',bar:'Neighborhood bar',boutique:'Boutique',cafe:'Corner café',market:'Fruit market'};
 const ZONE={core:'Downtown',mid:'In the neighborhood',edge:'Out by the suburbs'};
 function renderCard(){
