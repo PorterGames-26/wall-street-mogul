@@ -811,9 +811,9 @@ function moneyPanel(){
  }else if(offTab==='ue'){
   body=S.shops.map(s=>{const T=W.T_(s),q=W.qualOf(s),cogs=q.cogs*S.mods.cogsMul,st=s.price*W.taxRates(S).sales,cm=s.price-cogs,hrs=T.close-T.open;
    const wages=W.payroll(S,s)*(1+W.DIFF.fb.payrollTax);
-   const rent=s.own?0:s.rent,fixed=rent+W.bills(s)+wages+(s.eq/84)+(s.own||0)/468;const be=cm>0?Math.ceil(fixed/cm):Infinity;
+   const rent=s.own?0:s.rent,fixed=rent+W.bills(S,s)+wages+(s.eq/84)+(s.own||0)/468;const be=cm>0?Math.ceil(fixed/cm):Infinity;
    return `<div class="sec"><h4>${T.icon} ${esc(s.name)}</h4><table class="fs">${R('Average ticket',$m(s.price))}${R('Cost per '+T.unit,$m(cogs),undefined,'ind')}${R('Contribution margin',`${$m(cm)} (${Math.round(100*cm/s.price)}%)`,undefined,'t')}
-   ${R('Sales tax collected per '+T.unit+' (not yours)',$m(st),undefined,'ind')}${R('Monthly fixed costs',$m(fixed))}${R('Rent',$m(rent),undefined,'ind')}${R('Wages + payroll tax',$m(wages),undefined,'ind')}${R('Utilities, insurance, card fees, depreciation',$m(W.bills(s)+s.eq/84+(s.own||0)/468),undefined,'ind')}
+   ${R('Sales tax collected per '+T.unit+' (not yours)',$m(st),undefined,'ind')}${R('Monthly fixed costs',$m(fixed))}${R('Rent',$m(rent),undefined,'ind')}${R('Wages + payroll tax',$m(wages),undefined,'ind')}${R('Utilities, insurance, card fees, depreciation',$m(W.bills(S,s)+s.eq/84+(s.own||0)/468),undefined,'ind')}
    ${R('Break-even',isFinite(be)?`${num(be)} ${T.units}/mo (${num(be/30)}/day)`:'never',undefined,'t')}</table></div>`}).join('')||'<div class="sec"><p style="margin:0">Open a business to see its unit economics.</p></div>';
  }else{
   body=`<div class="sec"><h4>Taxes</h4><table class="fs">${R(`Sales tax payable (${pct1(W.taxRates(S).sales)})`,f(S.L.stp))}${R(`Income tax payable (${pct1(W.taxRates(S).income)})`,f(S.L.itp))}${S.L.hid>.5?R('Taxes you “forgot” to pay',f(S.L.hid)):''}${S.L.lien>.5?R('IRS lien',f(S.L.lien)):''}${R('Owed to ad agency',f(S.L.ap||0))}</table><p class="note">Sales tax is due every quarter. Income tax builds up monthly and is due ${S.tax.plan==='q'?'every quarter':'once a year'}.</p></div>${taxBox()}${bank()}`;
