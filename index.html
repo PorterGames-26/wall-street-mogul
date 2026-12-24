@@ -440,6 +440,7 @@ function oneHour(){
  if(Math.floor(S.t/24)!==day){for(const s of S.shops){s._yd=s._d||0;s._yl=s._l||0;s._d=0;s._l=0}morning()}
  // new news
  const fresh=[];for(const l of S.log){if(l===top)break;fresh.push(l)}
+ for(const l of fresh)if(/daily challenge: done|starts in a week|is here\. Expect/.test(l.text))toast(l.text,l.kind);
  if(fresh.length&&panelTab!=='news')$('dotNews').classList.add('on');
  if(S.months.length>months)queueModal(()=>monthModal(S.months[S.months.length-1]));
  if(S.style==='story'&&(S.story.step!==story||S.story.done!==storyDone))queueModal(()=>storyModal(story));
@@ -504,7 +505,7 @@ function closePanel(){panelTab=null;$('panel').classList.remove('on');document.q
 function renderPanel(live){
  if(!panelTab)return;const pb=$('pB'),y=pb.scrollTop;
  $('pT').textContent=TITLES[panelTab];$('pX').innerHTML=panelTab==='office'?'<button class="icon" data-act="settings" aria-label="Settings">⚙︎</button>':'';
- pb.innerHTML=panelTab==='shop'?shopPanel():panelTab==='office'?officePanel():panelTab==='goals'?goalsPanel():newsPanel();
+ pb.innerHTML=panelTab==='shop'?shopPanel():panelTab==='office'?officePanel():panelTab==='goals'?dailyBox()+goalsPanel():newsPanel();
  if(live)pb.scrollTop=y;
 }
 function shopPanel(){
@@ -528,6 +529,7 @@ function shopPanel(){
  <div class="sec"><h4>Team and equipment</h4>
   <div class="row"><div class="lab">${s.emps.length} ${s.emps.length===1?T.worker:T.workers}${s.founder?' + you':''}<small>${s.emps.map(e=>esc(e.name)).join(', ')||'Nobody yet'}${auto?' · the auto-manager is staffing':''}</small></div><button class="btn" data-act="toTeam">Manage</button></div>
   <div class="row"><div class="lab">${T.gear} level ${s.oven+1} of 3<small>${s.broken>0?'⚠️ Running at 70% after the duct tape fix':'Each upgrade: 35% '+T.gearNote}</small></div>${s.oven<2?`<button class="btn" data-act="oven">Upgrade ${$m(6000*(s.oven+1))}</button>`:'<b>Max</b>'}</div></div>
+ ${seasonBox(s)}${upgradeBox(s)}
  <div class="sec"><h4>Marketing</h4><div class="bar"><i style="width:${Math.round(s.aw)}%"></i></div><p class="note" style="margin:6px 0 10px">${Math.round(s.aw)}% of the neighborhood knows about ${esc(s.name)}. Campaigns build it up slowly and it fades when you stop.</p>
   ${Object.entries(W.MKT).map(([k,m])=>`<div class="toggle"><div class="lab">${m.label}<small>${$m(m.perDay)}/day · gets you up to about ${m.cap}%</small></div><button class="sw ${s.camp===k?'on':''}" data-act="mkt" data-k="${k}" aria-label="${m.label}"></button></div>`).join('')}
   <p class="note">Campaigns go on the ad agency’s tab and are billed at month end. Owed so far: <b>${$m(S.L.ap||0)}</b>. If you can’t pay two months in a row, they sue.</p>
@@ -674,6 +676,22 @@ function newsPanel(){
  return `<ul class="news">${S.log.slice(0,80).map(l=>`<li class="${l.kind}"><i></i><div>${esc(l.text)}<small>${dt(l.t)}</small></div></li>`).join('')}</ul>`;
 }
 
+function seasonBox(s){
+ const now=W.seasonAt(S,s.type),nx=W.nextSeason(S,s.type),p=W.prepFor(S,s);
+ const line=(x,t)=>`<div class="row"><span style="font-size:24px">${x.icon}</span><div class="lab"><b>${esc(x.name)}</b><small>${t} · about ${Math.round(Math.abs(W.seasonEffect(S,x,s)-1)*100)}% ${x.mul>1?'more':'fewer'} customers</small></div></div>`;
+ return `<div class="sec"><h4>Seasons</h4>${now?line(now,'Happening now'):''}${nx?line(nx.s,`In ${nx.days} day${nx.days===1?'':'s'}`)+(nx.days<=14?`<p class="note" style="margin:0">${esc(nx.s.soon)}</p>`:''):''}
+ ${p?(s.temps===p.key?'<p class="note" style="color:var(--money)">✓ Temps booked. 40% more hands while it lasts.</p>':`<button class="btn wide" style="margin-top:8px" data-act="temps">Book temps for ${esc(p.s.name)} · ${$m(W.TEMP_COST[S.diff])}</button>`):''}</div>`;
+}
+function upgradeBox(s){
+ const T=W.T_(s),L=W.upsOf(s),n=L.filter(u=>W.hasUp(s,u.k)).length,mrg=(s.price-W.qualOf(s).cogs)*W.avgUnits(S,s)*30;
+ return `<div class="sec"><h4>Upgrades · ${n} of ${L.length}</h4>${L.map(u=>{const c=W.upCost(S,u);return `<div class="row" style="padding:5px 0"><span style="font-size:24px">${u.icon}</span><div class="lab"><b>${esc(u.name)}</b><small>${esc(u.note)}</small><small style="color:var(--money)">+${Math.round(u.d*100)}% customers, more stars${S.diff==='fb'&&!W.hasUp(s,u.k)&&mrg>0?` · pays back in about ${Math.max(1,Math.ceil(c/(mrg*u.d)))} mo`:''}</small></div>${W.hasUp(s,u.k)?'<b style="color:var(--money)">✓</b>':`<button class="btn sm" data-act="upg" data-k="${u.k}">${$m(c)}</button>`}</div>`}).join('')}
+ ${S.diff==='br'?'<p class="note">The auto-manager buys these when you’re flush.</p>':S.diff==='fb'?'<p class="note">Decor, signs and seating go on the balance sheet and depreciate. Menu items are expensed this month.</p>':''}</div>`;
+}
+function dailyBox(){
+ const c=S.daily;if(!c)return '';const m=['streak','sales','crowd'].includes(c.k);
+ return `<div class="sec" style="margin:0 0 10px"><h4>Tax Mamí’s daily challenge</h4><div class="row"><div class="lab"><b>${esc(W.challengeText(S))}</b><small>${c.done?'Done! New one tomorrow.':`Prize: ${$m(W.PRIZE[S.diff])} in tips${c.k==='smooth'?` · ${num(c.p)} walkouts so far`:''}`}</small></div>${c.done?'<b style="font-size:22px;color:var(--money)">✓</b>':m?`<b>${c.k==='sales'?$m(c.p):num(c.p)}/${c.k==='sales'?$m(c.goal):c.goal}</b>`:''}</div>${m?`<div class="bar"><i style="width:${Math.min(100,100*(c.done?1:c.p/c.goal))}%"></i></div>`:''}</div>`;
+}
+
 /* ---------------- modals ---------------- */
 const modalQ=[];
 function queueModal(fn){modalQ.push(fn);if(!modalOpen)nextModal()}
@@ -780,6 +798,8 @@ document.addEventListener('click',e=>{
   case 'oven':fail(W.upgradeOven(S,s));renderPanel(true);hud();break;
   case 'mkt':{const r=W.market(S,s,b.dataset.k);fail(r);renderPanel(true);break}
   case 'sponsor':fail(W.sponsor(S));renderPanel(true);hud();break;
+  case 'upg':{const r=W.buyUpgrade(S,s,b.dataset.k);fail(r);if(r.ok)save();renderPanel(true);hud();break}
+  case 'temps':fail(W.hireTemps(S,s));renderPanel(true);hud();break;
   case 'sbaLoan':{const r=W.takeLoan(S,15000,36);fail(r);doneModal();if(r.ok)toast('$15,000 startup loan approved. Now find a spot.','good');break}
   case 'loan':{const r=W.takeLoan(S,+b.dataset.a,36);fail(r);if(r.ok)toast(`${$m(+b.dataset.a)} deposited. Spend it wisely.`,'good');renderPanel(true);hud();if(modalOpen)doneModal();break}
   case 'offTab':offTab=b.dataset.k;renderPanel();break;
@@ -906,7 +926,7 @@ $('rBake').addEventListener('click',()=>{if(!R)return;
  $('rS').textContent=$m(Math.max(1,Math.round(R.pizzas*R.bonus))*R.s.price);drawTickets()});
 function endRush(){
  const r=R;R=null;rushOn=false;$('rush').classList.remove('on');
- const rev=W.rushServe(S,r.s.id,r.pizzas,r.orders,r.missed);hud();save();storyCheck();
+ const rev=W.rushServe(S,r.s.id,r.pizzas,r.orders,r.missed,r.wrong);hud();save();storyCheck();
  queueModal(()=>sheet(`<h2>Rush over! ${r.missed===0&&r.orders>0?'🏆':W.T_(r.s).icon}</h2><div class="lines"><div><span>Orders served</span><b>${r.orders}</b></div><div><span>${W.T_(r.s).units[0].toUpperCase()+W.T_(r.s).units.slice(1)}</span><b>${r.pizzas}</b></div><div><span>${r.C.oops}</span><span>${r.wrong}</span></div><div><span>Walked out</span><span class="${r.missed?'neg':''}">${r.missed}</span></div><div class="t"><span>Bonus sales</span><span class="pos">${$m(rev)}</span></div></div><p class="note">${r.missed===0&&r.orders>0?'Perfect rush. Reviews are going to be glowing.':'Every walkout hurts your stars a little. Every happy customer helps.'} ${S.tired>4?'You’ve been working a lot of rushes, so each one pays less. Take a few days off and the bonus comes back.':'Your crew would have caught some of these. The bonus is the extra you brought in.'}</p><button class="btn pri wide" data-act="ok">Back to the city</button>`));
 }
 

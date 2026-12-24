@@ -59,6 +59,117 @@ const MKT = {
 };
 const SPONSOR_COST = 1500;
 
+/* ---------- shop upgrades ---------- */
+// cap: true means it's equipment on the balance sheet; the rest is a one-time cost. d = more customers, r = pull on stars.
+const UPGRADES = {
+  pizza: [
+    { k: 'decor', icon: '🪴', name: 'Booths and good lighting', cost: 1800, d: .04, r: 5, cap: true, note: 'People stop calling it "that pizza place."' },
+    { k: 'sign', icon: '💡', name: 'Neon slice sign', cost: 1400, d: .05, r: 2, cap: true, note: 'Visible from the Metro and probably from space.' },
+    { k: 'seat', icon: '⛱️', name: 'Sidewalk tables', cost: 2600, d: .06, r: 3, cap: true, note: 'Dogs, strollers, first dates. All welcome.' },
+    { k: 'menu1', icon: '🧄', name: 'Garlic knots', cost: 900, d: .03, r: 3, note: 'Nobody has ever ordered just one.' },
+    { k: 'menu2', icon: '🍨', name: 'Tiramisu by somebody\u2019s nonna', cost: 1500, d: .04, r: 5, note: 'It\u2019s Trevor. Trevor is the nonna.' } ],
+  bar: [
+    { k: 'decor', icon: '🛋️', name: 'Velvet booths', cost: 2600, d: .04, r: 5, cap: true, note: 'Wipes clean. Don\u2019t ask why that matters.' },
+    { k: 'sign', icon: '💡', name: 'Pink neon sign', cost: 1800, d: .05, r: 2, cap: true, note: 'It says "bad decisions." Everyone takes a selfie.' },
+    { k: 'seat', icon: '⛱️', name: 'Patio', cost: 3800, d: .06, r: 3, cap: true, note: 'Makes patio season a real season.' },
+    { k: 'menu1', icon: '🍹', name: 'Signature cocktails', cost: 1200, d: .04, r: 4, note: 'One has smoke in it. That one\u2019s $4 more.' },
+    { k: 'menu2', icon: '🍟', name: 'Late-night fries', cost: 1500, d: .04, r: 4, note: 'Saves lives after midnight.' } ],
+  boutique: [
+    { k: 'decor', icon: '🪞', name: 'Flattering mirrors', cost: 2200, d: .04, r: 5, cap: true, note: 'Best investment in retail history.' },
+    { k: 'sign', icon: '💡', name: 'Gold window lettering', cost: 1600, d: .05, r: 2, cap: true, note: 'Looks expensive. Was, a little.' },
+    { k: 'seat', icon: '🛋️', name: 'Boyfriend couch', cost: 1500, d: .05, r: 3, cap: true, note: 'They sit. She shops. Everybody wins.' },
+    { k: 'menu1', icon: '👒', name: 'Accessories wall', cost: 1400, d: .04, r: 3, note: 'Nobody needs a third tote. And yet.' },
+    { k: 'menu2', icon: '👗', name: 'Your own clothing line', cost: 3200, d: .06, r: 5, note: 'Your name on the tag. Your mom bought six.' } ]
+};
+const UP_COST = { br: .6, n: 1, fb: 1.15 };
+const upsOf = s => UPGRADES[s.type || 'pizza'];
+const hasUp = (s, k) => (s.ups || []).includes(k);
+const upSum = (s, f) => upsOf(s).reduce((a, u) => a + (hasUp(s, u.k) ? u[f] : 0), 0);
+const upCost = (S, u) => Math.round(u.cost * (UP_COST[S.diff] || 1) / 50) * 50;
+function buyUpgrade(S, s, k) {
+  const u = upsOf(s).find(x => x.k === k); if (!u || hasUp(s, k)) return { ok: false, msg: 'You already have that.' };
+  const c = upCost(S, u); if (S.cash < c) return { ok: false, msg: `${u.name} costs ${money(c)}.` };
+  if (u.cap) { S.cash -= c; S.L.equip += c; s.eq += c; S.m.cf.inv -= c; } else expense(S, 'other', c);
+  s.ups = (s.ups || []).concat(k); s.rep = clamp(s.rep + u.r, 0, 100); s.aw = clamp(s.aw + 100 * u.d, 0, 100);
+  log(S, `${s.name} got ${u.name.toLowerCase()}. ${u.note}`, 'good'); return { ok: true, u };
+}
+
+/* ---------- seasons ---------- */
+// from/to are days of a 360-day year (month * 30 + day - 1, January = 0). mul changes how many customers show up.
+const doy = (m, d) => (m - 1) * 30 + d - 1;
+const SEASONS = {
+  pizza: [
+    { k: 'diet', name: 'New Year diets', icon: '🥗', from: doy(1, 2), to: doy(1, 24), mul: .82, soon: 'Everyone\u2019s about to discover salad. Go easy on staff for a few weeks.' },
+    { k: 'game', name: 'The Big Game Sunday', icon: '🏈', from: doy(2, 5), to: doy(2, 8), mul: 1.6, soon: 'The whole city orders pizza at the same time. Staff up.' },
+    { k: 'grad', name: 'Graduation parties', icon: '🎓', from: doy(5, 10), to: doy(5, 24), mul: 1.2, soon: 'Every cousin in Fairfax is graduating. They all want pizza.' },
+    { k: 'recess', name: 'Congress leaves town', icon: '🏖️', from: doy(8, 4), to: doy(8, 28), mul: .87, soon: 'August. The Hill empties out and so does your lunch line.' },
+    { k: 'spooky', name: 'Halloween week', icon: '🎃', from: doy(10, 26), to: doy(10, 30), mul: 1.4, soon: 'Parents don\u2019t cook on Halloween. Be ready.' } ],
+  bar: [
+    { k: 'dry', name: 'Dry January', icon: '🚱', from: doy(1, 2), to: doy(1, 28), mul: .76, soon: 'Everyone\u2019s "taking a break." Save some cash.' },
+    { k: 'green', name: 'Green Beer Week', icon: '🍀', from: doy(3, 13), to: doy(3, 18), mul: 1.45, soon: 'The interns are coming. All of them.' },
+    { k: 'patio', name: 'Patio season', icon: '☀️', from: doy(6, 1), to: doy(8, 20), mul: 1.12, seat: .12, soon: 'Sunny hours, thirsty people. A patio doubles the effect.' },
+    { k: 'spooky', name: 'Halloween weekend', icon: '🎃', from: doy(10, 27), to: doy(10, 30), mul: 1.5, soon: 'Forty-one people dressed as the same meme need drinks.' },
+    { k: 'nye', name: 'New Year\u2019s Eve week', icon: '🎆', from: doy(12, 26), to: doy(12, 30), mul: 1.6, soon: 'The biggest week of the year. Get extra hands.' } ],
+  boutique: [
+    { k: 'returns', name: 'Returns season', icon: '📦', from: doy(1, 2), to: doy(1, 28), mul: .74, soon: 'January. They come in, but only to bring things back.' },
+    { k: 'love', name: 'Valentine\u2019s week', icon: '💘', from: doy(2, 8), to: doy(2, 14), mul: 1.3, soon: 'Panicked boyfriends are your best customers.' },
+    { k: 'prom', name: 'Prom and wedding season', icon: '💃', from: doy(4, 12), to: doy(5, 12), mul: 1.18, soon: 'Every guest needs a dress nobody has seen before.' },
+    { k: 'school', name: 'Back to the office', icon: '👜', from: doy(9, 2), to: doy(9, 16), mul: 1.2, soon: 'New season, new blazers.' },
+    { k: 'gifts', name: 'Holiday shopping', icon: '🎁', from: doy(11, 24), to: doy(12, 24), mul: 1.4, soon: 'The month that pays for the other eleven. Staff up.' } ]
+};
+function dayOfYear(S, plus) { return (60 + Math.floor(S.t / 24) + (plus || 0)) % 360; } // the game starts March 1
+function seasonAt(S, type, plus) { const d = dayOfYear(S, plus); return (SEASONS[type || 'pizza']).find(x => d >= x.from && d <= x.to) || null; }
+function seasonEffect(S, x, s) { const m = x.mul + (x.seat && s && hasUp(s, 'seat') ? x.seat : 0); return S.diff === 'br' && m < 1 ? 1 - (1 - m) / 2 : m; } // slow seasons are half as slow on Brain Rot
+function seasonMul(S, s) { const x = seasonAt(S, s.type); return x ? seasonEffect(S, x, s) : 1; }
+function nextSeason(S, type) { for (let i = 1; i < 360; i++) { const x = seasonAt(S, type, i); if (x && !(seasonAt(S, type) === x)) return { s: x, days: i }; } return null; }
+// temps: extra hands for one busy season. They leave when it ends.
+const TEMP_COST = { br: 300, n: 600, fb: 750 };
+const seasonKey = (S, x, plus) => x.k + Math.floor((60 + Math.floor(S.t / 24) + (plus || 0)) / 360);
+function prepFor(S, s) { const now = seasonAt(S, s.type), nx = nextSeason(S, s.type); if (now && now.mul > 1) return { s: now, key: seasonKey(S, now), days: 0 }; return nx && nx.s.mul > 1 && nx.days <= 10 ? { s: nx.s, key: seasonKey(S, nx.s, nx.days), days: nx.days } : null; }
+function hireTemps(S, s) {
+  const p = prepFor(S, s), c = TEMP_COST[S.diff] || 600; if (!p) return { ok: false, msg: 'No busy season coming up.' };
+  if (s.temps === p.key) return { ok: false, msg: 'Your temps are already booked.' };
+  if (S.cash < c) return { ok: false, msg: `Temps cost ${money(c)}.` };
+  expense(S, 'wages', c); s.temps = p.key; log(S, `Booked temps at ${s.name} for ${p.s.name}. 40% more hands while it lasts.`, 'good'); return { ok: true };
+}
+function tempsOn(S, s) { const x = seasonAt(S, s.type); return !!(x && s.temps === seasonKey(S, x)); }
+function seasonDay(S) { // called right after a new day starts
+  for (const type of new Set(S.shops.map(s => s.type || 'pizza'))) {
+    const now = seasonAt(S, type), was = seasonAt(S, type, -1), nx = seasonAt(S, type, 7), pre = seasonAt(S, type, 6);
+    if (nx && nx !== pre) log(S, `${nx.icon} ${nx.name} starts in a week. ${nx.soon}`, nx.mul > 1 ? 'good' : 'bad');
+    if (now && now !== was) log(S, `${now.icon} ${now.name} is here. Expect about ${Math.round(Math.abs(seasonEffect(S, now) - 1) * 100)}% ${now.mul > 1 ? 'more' : 'fewer'} customers.`, now.mul > 1 ? 'good' : 'bad');
+    if (was && was !== now) log(S, `${was.name} is over.${was.mul < 1 ? ' You made it.' : ''}`);
+  }
+}
+
+/* ---------- daily challenge ---------- */
+const PRIZE = { br: 200, n: 40, fb: 30 };
+const CHALLENGES = {
+  streak: { t: (S, g) => S.diff === 'br' ? `${g} happy customers in a row. No walkouts. Don\u2019t blink.` : `Serve ${g} walk-ins in a row with no walkouts` , goal: (S, avg) => Math.max(5, Math.round(avg * .5 / 5) * 5) },
+  clean: { t: S => S.diff === 'br' ? 'Play one rush without messing up an order. You got this. Probably.' : 'Play a rush with zero wrong orders', goal: () => 1 },
+  sales: { t: (S, g) => S.diff === 'br' ? `Make ${money(g)} today. Number go up.` : `Beat your daily average: ${money(g)} in sales today`, goal: (S, avg, rev) => Math.max(100, Math.round(rev * 1.08 / 10) * 10) },
+  crowd: { t: (S, g) => S.diff === 'br' ? `${g} orders in one rush. Fast hands, bestie.` : `Serve ${g} orders in a single rush`, goal: S => S.diff === 'br' ? 4 : S.diff === 'n' ? 6 : 7 },
+  smooth: { t: (S, g) => S.diff === 'br' ? 'Get through a whole day with almost nobody storming out' : `Finish the day with no more than ${g} walkout${g === 1 ? '' : 's'}`, goal: (S, avg) => Math.max(1, Math.round(avg * .04)) }
+};
+function newChallenge(S) {
+  if (!S.shops.length) { S.daily = null; return; }
+  const d = S.days.slice(-7), n = Math.max(1, d.length), avg = d.reduce((a, x) => a + x.pizzas, 0) / n || 30, rev = d.reduce((a, x) => a + x.rev, 0) / n || 400;
+  const pool = Object.keys(CHALLENGES).filter(k => !S.daily || k !== S.daily.k), k = pool[Math.floor(rng(S) * pool.length)];
+  S.daily = { day: Math.floor(S.t / 24), k, goal: CHALLENGES[k].goal(S, avg, rev), p: 0 };
+}
+function winChallenge(S) {
+  const c = S.daily; if (!c || c.done) return; c.done = 1; const amt = PRIZE[S.diff] || 40;
+  S.cash += amt; S.m.rev += amt; S.m.cf.op += amt; S.stats.daily = (S.stats.daily || 0) + 1; S.shops.forEach(s => { s.rep = clamp(s.rep + .5, 0, 100); });
+  log(S, `Tax Mam\u00ed\u2019s daily challenge: done! ${money(amt)} in tips and a little extra love in the reviews.`, 'good');
+}
+function challengeHour(S, served, lost) {
+  const c = S.daily; if (!c || c.done) return;
+  if (c.k === 'streak') { c.p = lost ? 0 : c.p + served; if (c.p >= c.goal) winChallenge(S); }
+  if (c.k === 'sales') { c.p = Math.round(S.today.rev); if (c.p >= c.goal) winChallenge(S); }
+  if (c.k === 'smooth') c.p = S.today.lost;
+}
+const challengeText = S => S.daily ? CHALLENGES[S.daily.k].t(S, S.daily.goal) : '';
+
 /* ---------- rng ---------- */
 function rng(S) { // mulberry32 on S.seed
   let t = (S.seed = (S.seed + 0x6D2B79F5) >>> 0);
@@ -81,6 +192,7 @@ const UP = 1;
 function migrate(S) {
   for (const s of S.shops) {
     if (!s.type) s.type = 'pizza';
+    if (!s.ups) s.ups = [];
     if (!s.emps) { s.founder = s.id === S.shops[0].id; s.emps = []; const n = Math.max(0, s.staff - (s.founder ? 1 : 0)); for (let i = 0; i < n; i++) s.emps.push(newEmp(S, 'worker', 3)); syncStaff(S, s); }
   }
   S.L.inv = S.L.inv || 0; S.L.ap = S.L.ap || 0; S.inv = S.inv || { met: ['gail'], cool: {} }; if (!S.board) refreshBoard(S);
@@ -242,7 +354,7 @@ function empSpeed(e) { return (0.7 + 0.15 * e.skill) * (e.q === 'fast' ? 1.15 : 
 function capacity(S, s) {
   let crew = (s.emps || []).reduce((a, e) => a + empSpeed(e), 0) + (s.founder ? 1.15 : 0);
   if ((s.emps || []).some(e => e.role === 'manager')) crew *= 1.15;
-  return crew * T_(s).perStaff * (1 + 0.35 * s.oven) * (s.broken > 0 ? 0.7 : 1);
+  return crew * T_(s).perStaff * (1 + 0.35 * s.oven) * (s.broken > 0 ? 0.7 : 1) * (tempsOn(S, s) ? 1.4 : 1);
 }
 function upgradeOven(S, s) {
   const cost = 6000 * (s.oven + 1);
@@ -295,7 +407,7 @@ function takeLoan(S, amt, months) {
 /* ---------- hourly sim ---------- */
 function simHour(S) {
   const h = S.t % 24, D = D_(S);
-  const rival = S.rival;
+  const rival = S.rival; let hourServed = 0, hourLost = 0;
   for (const s of S.shops) {
     if (!isOpen(s, h)) continue;
     const T = T_(s), q = qualOf(s);
@@ -304,7 +416,7 @@ function simHour(S) {
     const repF = 0.5 + s.rep / 100;
     const compF = rival && (s.type || 'pizza') === 'pizza' && Math.abs(rival.x - s.x) + Math.abs(rival.y - s.y) <= 3 ? 1 - 0.22 * rival.strength : 1;
     const transitF = nearKind(S, s.x, s.y, 'transit', 1) ? 1.15 : 1;
-    const demand = reach * T.w[hh(T, h)] * priceF * q.f * repF * compF * transitF * busy(S, s) * (0.8 + 0.4 * rng(S));
+    const demand = reach * T.w[hh(T, h)] * priceF * q.f * repF * compF * transitF * busy(S, s) * (1 + upSum(s, 'd')) * seasonMul(S, s) * (0.8 + 0.4 * rng(S));
     const cap = capacity(S, s);
     const served = Math.floor(Math.min(demand, cap) + rng(S));
     const lost = Math.max(0, Math.round(demand - served));
@@ -312,22 +424,24 @@ function simHour(S) {
     const wages = (s.emps || []).reduce((a, e) => a + e.wage, 0), pt = wages * D.payrollTax;
     expense(S, 'wages', wages); if (pt) expense(S, 'ptax', pt);
     // reputation and awareness
-    const target = clamp(55 + (q.f - 1) * 110 + (T.ref / s.price - 1) * 45, 5, 98);
+    const target = clamp(55 + (q.f - 1) * 110 + (T.ref / s.price - 1) * 45 + upSum(s, 'r'), 5, 98);
     s.rep = clamp(s.rep + (target - s.rep) * 0.003 * served - 0.12 * lost, 0, 100);
     s.aw = clamp(s.aw + served * 0.015, 0, 100);
     s.hour = { demand: r2(demand), served, lost };
-    S.today.lost += lost; S.m.lost += lost; S.stats.lost += lost;
+    S.today.lost += lost; S.m.lost += lost; S.stats.lost += lost; hourServed += served; hourLost += lost;
   }
+  challengeHour(S, hourServed, hourLost);
 }
 // Rushes are a small boost, not a cash machine. S.tired counts recent rushes and fades about 20% a day.
 function rushBonus(S) { return (RUSH_PAY[S.diff] || 0.3) / (1 + 0.35 * Math.max(0, (S.tired || 0) - 1)); }
-function rushServe(S, id, pizzas, orders, missed) {
+function rushServe(S, id, pizzas, orders, missed, wrong) {
   const s = S.shops.find(x => x.id === id); if (!s) return 0;
   const T = T_(s), full = RUSH_PAY[S.diff] || 0.3, b = rushBonus(S), k = b / full;
   const extra = pizzas ? Math.max(1, Math.round(pizzas * b)) : 0, rev = sell(S, s, extra);
   s.rep = clamp(s.rep + 0.12 * orders * k * (1 - s.rep / 100) - 0.4 * missed, 0, 100);
   s.aw = clamp(s.aw + 0.12 * orders * k * (1 - s.aw / 100), 0, 100);
   S.tired = (S.tired || 0) + 1;
+  const c = S.daily; if (c && !c.done && ((c.k === 'clean' && orders >= 3 && wrong === 0) || (c.k === 'crowd' && (c.p = Math.max(c.p, orders)) >= c.goal))) { c.p = c.goal; winChallenge(S); }
   log(S, `Rush at ${s.name}: you served ${orders} order${orders === 1 ? '' : 's'}${missed ? `, ${missed} walked out` : ''}. ${extra} extra ${extra === 1 ? T.unit : T.units}, ${money(rev)} in bonus sales.`, missed > orders / 3 ? 'bad' : 'good');
   return rev;
 }
@@ -335,6 +449,7 @@ function rushServe(S, id, pizzas, orders, missed) {
 /* ---------- daily ---------- */
 function endDay(S) {
   const c = clock(S), D = D_(S);
+  if (S.daily && S.daily.k === 'smooth' && S.today.pizzas > 0 && S.today.lost <= S.daily.goal) winChallenge(S);
   // daily recap
   S.days.push({ day: c.day - 1, rev: r2(S.today.rev), pizzas: S.today.pizzas, lost: S.today.lost, cash: r2(S.cash) });
   if (S.days.length > 60) S.days.shift();
@@ -352,6 +467,7 @@ function endDay(S) {
   const grown = growCity(S);
   if (grown) log(S, `New ${grown.k === 'apt' ? 'apartment building' : grown.k} in town. Population ${cityPop(S).total.toLocaleString()}.`);
   if (S.autoMgr) autoManage(S);
+  seasonDay(S); newChallenge(S);
   // scripted rival
   if (!S.rival && S.shops.length && c.day >= 14) rollEvent(S, 'rival');
   else if (rng(S) < D.events) rollEvent(S);
@@ -369,6 +485,8 @@ function autoManage(S) {
     else if (d.pizzas < capacity(S, s) * 12 * 0.35 && s.emps.length > 1) { const e = s.emps.slice().sort((a, b) => a.skill - b.skill)[0]; s.emps = s.emps.filter(x => x !== e); syncStaff(S, s); log(S, `Auto-manager cut ${e.name}\u2019s shifts at ${s.name}. Slow week.`); }
     if (s.aw < 35 && S.cash > 3000 && !s.camp) s.camp = 'flyers';
     if (s.aw > 60 && s.camp === 'flyers') s.camp = null;
+    const u = upsOf(s).find(u => !hasUp(s, u.k)); if (u && S.diff === 'br' && S.cash > 6000 + 4 * upCost(S, u) && rng(S) < 0.06) buyUpgrade(S, s, u.k);
+    const pr = prepFor(S, s); if (pr && s.temps !== pr.key && pr.days <= 1 && S.cash > 5000) hireTemps(S, s);
   }
 }
 function crunch(S) {
@@ -528,7 +646,7 @@ function snackMul(s) { return (s.emps || []).some(e => e.q === 'snack') ? 1.03 :
 function openHours(s) { const T = T_(s); return T.close - T.open; }
 function estUnits(S, s) {
   const T = T_(s), q = qualOf(s), D = D_(S), cap = capacity(S, s); let u = 0;
-  for (const k in T.w) u += Math.min(cap, footTraffic(S, s.x, s.y) * T.conv * (s.aw / 100 + 0.35) * T.w[k] * clamp(Math.pow(T.ref / s.price, 1.6), 0.15, 1.9) * q.f * (0.5 + s.rep / 100) * busy(S, s));
+  for (const k in T.w) u += Math.min(cap, footTraffic(S, s.x, s.y) * T.conv * (s.aw / 100 + 0.35) * T.w[k] * clamp(Math.pow(T.ref / s.price, 1.6), 0.15, 1.9) * q.f * (0.5 + s.rep / 100) * busy(S, s) * (1 + upSum(s, 'd')) * seasonMul(S, s));
   return Math.round(u);
 }
 function avgUnits(S, s) { const n = (s.dayLog || []).slice(-7); return n.length ? Math.round(n.reduce((a, b) => a + b, 0) / n.length) : estUnits(S, s); }
@@ -785,5 +903,5 @@ function offline(S, realSec, secPerHour) {
 
 root.WSM = { POP, DIFF, QUAL, MKT, CAST, STORY, REF_PRICE, OPEN, CLOSE, W, H, EQUIP_COST,
   newGame, tick, simulate, offline, openShop, closeShop, openCost, upgradeOven, market, takeLoan, creditLimit,
-  rushServe, resolveEvent, eventView, TYPES, T_, isOpen, anyOpen, rushWin, qualOf, QUIRKS, INVESTORS, hire, fire, giveRaise, postJob, refreshBoard, forecast, lockBudget, avgUnits, network, pitchQuestions, makeOffer, counter, acceptOffer, pitchStats, UP, migrate, testDrive, empSpeed, capacity, sponsor, SPONSOR_COST, marketRent, blockPop, zone, openCostAt: openCost, buildout, loanRate, loanPay, monthsOpen, rushBonus, BAL, EXPAND, HOUR_W, cityPop, localPop, tile, capacity, stars, clock, money, checkStory, closeMonth };
+  rushServe, resolveEvent, eventView, TYPES, T_, isOpen, anyOpen, rushWin, qualOf, QUIRKS, INVESTORS, hire, fire, giveRaise, postJob, refreshBoard, forecast, lockBudget, avgUnits, network, pitchQuestions, makeOffer, counter, acceptOffer, pitchStats, UP, migrate, testDrive, empSpeed, capacity, sponsor, SPONSOR_COST, marketRent, blockPop, zone, openCostAt: openCost, buildout, UPGRADES, upsOf, hasUp, upCost, buyUpgrade, SEASONS, seasonAt, seasonMul, seasonEffect, nextSeason, prepFor, hireTemps, tempsOn, TEMP_COST, PRIZE, challengeText, newChallenge, loanRate, loanPay, monthsOpen, rushBonus, BAL, EXPAND, HOUR_W, cityPop, localPop, tile, capacity, stars, clock, money, checkStory, closeMonth };
 })(typeof window !== 'undefined' ? window : globalThis);
