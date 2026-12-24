@@ -123,6 +123,7 @@ table.fs{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric
 .slot .e{font-size:28px;flex:none;width:34px;text-align:center}.slot .lab{flex:1}.slot b{display:block;overflow:hidden;text-overflow:ellipsis}.slot small{display:block;color:var(--dim);font-size:13px}
 .toggle{display:flex;align-items:center;gap:10px;min-height:48px}
 .toggle .lab{flex:1}.toggle .lab small{display:block;color:var(--dim);font-size:12px}
+input[type=range]{width:100%;height:32px}
 .sw{width:52px;height:32px;border-radius:16px;background:var(--raise);border:0;position:relative;flex:none}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .15s}
 .sw.on{background:var(--money)}.sw.on::after{left:23px}
@@ -396,7 +397,7 @@ function pinFor(t,now){
  if(t.k==='rival'){const r=rivalAt(t);return{bg:'#ff7a1a',label:r?W.RIVALS[r.type].short:'BS'}}
  if(t.k==='lease')return{bg:'#d9483b',label:'FOR\nLEASE',pulse:S.shops.length===0,sm:S.shops.length>0||cam.z<.8};
  if(t.k==='transit'&&cam.z>=.8)return{bg:'#5b4636',icon:'M',txt:1,sm:1};
- if(t.k==='gov')return{bg:'#4a5568',icon:'🏛'};
+ if(t.k==='gov')return S.L.lien>.5?{bg:'#c53030',label:'LIEN',pulse:1}:S.bills.length?{bg:'#b7791f',label:'TAXES\nDUE',pulse:1}:{bg:'#4a5568',icon:'🏛',sm:1};
  return null;
 }
 function resize(){dpr=Math.min(2,window.devicePixelRatio||1);cv.width=innerWidth*dpr;cv.height=innerHeight*dpr}
@@ -540,7 +541,8 @@ function renderCard(){
   h=`<h3>For lease · ${$m(t.rent)}/mo</h3><p>About ${num(nearby(t))} people live or work nearby</p><div>${tags.map(x=>`<span class="tag">${x}</span>`).join('')}${metro?'<span class="tag">🚇 Metro next door</span>':''}${[...new Set(rv)].map(x=>`<span class="tag warn">${esc(x)} nearby</span>`).join('')}${t.vac>=2?`<span class="tag">Empty ${t.vac} months · rent dropping</span>`:''}</div>`;b=`<button class="go" data-act="openAsk" data-x="${t.x}" data-y="${t.y}">Open here</button>`}
  else if(t.k==='rival'){const r=rivalAt(t);if(r){const R=W.RIVALS[r.type];h=`<h3>${esc(R.name)}</h3><p>${esc(R.bio)}</p>`;b=`<button class="go alt" data-act="rival" data-id="${r.id}">Scheme</button>`}}
  else if(t.k==='apt'||t.k==='house')h=`<h3>${NAME[n]}</h3><p>About ${num(W.blockPop(t))} residents</p>`;
- else if(t.k==='office'||t.k==='gov')h=`<h3>${NAME[n]}</h3><p>${num(W.blockPop(t))} hungry workers at lunch</p>`;
+ else if(t.k==='gov'){h=`<h3>County building</h3><p>${S.diff==='br'?'Your auto-filer has it covered':taxLine()}</p>`;b=`<button class="go" data-act="countyGo">${S.bills.length?'File taxes':'Go in'}</button>`}
+ else if(t.k==='office')h=`<h3>${NAME[n]}</h3><p>${num(W.blockPop(t))} hungry workers at lunch</p>`;
  else if(t.k==='transit')h=`<h3>Metro station</h3><p>Shops right next to it get 15% more foot traffic</p>`;
  else if(t.k==='park')h=`<h3>Circle park</h3><p>Makes the city grow faster</p>`;
  else if(t.k==='lot')h=`<h3>Vacant lot</h3><p>A developer may build here as the city grows</p>`;
@@ -610,11 +612,11 @@ function teamPanel(){
  const s=S.shops.find(x=>x.id===shopSel)||S.shops[0];shopSel=s.id;const T=W.T_(s),hrs=T.close-T.open;
  const pay=s.emps.reduce((a,e)=>a+e.wage,0)*hrs*30;
  const rows=(s.founder?`<div class="emp"><div class="lab"><b>${esc(S.founder)}</b><span class="tag2">Founder</span><small>Works the counter here for free</small></div></div>`:'')+
-  s.emps.map(e=>`<div class="emp"><div class="lab"><b>${esc(e.name)}</b>${e.role==='manager'?'<span class="tag2">Manager</span>':''}<small>${'★'.repeat(e.skill)}${'☆'.repeat(5-e.skill)} · ${$m(e.wage)}/hr · ${moodTxt(e.mood)}</small><small>${esc(W.QUIRKS[e.q])}</small></div><div class="ebtn"><button class="btn sm" data-act="raise" data-e="${e.id}">+$1</button><button class="btn sm danger" data-act="fireAsk" data-e="${e.id}">Fire</button></div></div>`).join('');
+  s.emps.map(e=>`<div class="emp"><div class="lab"><b>${esc(e.name)}</b>${e.role==='manager'?'<span class="tag2">Manager</span>':''}<small>${'★'.repeat(e.skill)}${'☆'.repeat(5-e.skill)} · ${$m(e.wage)}/hr · ${moodTxt(e.mood)}</small><small>${esc(W.QUIRKS[e.q])}</small></div><div class="ebtn"><button class="btn sm" data-act="raise" data-e="${e.id}">+$1</button>${S.diff==='br'?'':`<button class="btn sm" data-act="askEmp" data-e="${e.id}">Ask</button>`}<button class="btn sm danger" data-act="fireAsk" data-e="${e.id}">Fire</button></div></div>`).join('');
  const left=7-(Math.floor(S.t/24)-(S.boardDay||0));
  const board=(S.board||[]).map(c=>`<div class="emp"><div class="lab"><b>${esc(c.name)}</b>${c.role==='manager'?'<span class="tag2">Manager</span>':''}<small>${'★'.repeat(c.skill)}${'☆'.repeat(5-c.skill)} · asks ${$m(c.wage)}/hr</small><small>${esc(W.QUIRKS[c.q])}</small></div><div class="ebtn"><button class="btn sm pri" data-act="hire" data-c="${c.id}">Hire</button></div></div>`).join('');
  return `${shopChips(s)}<div class="sec"><h4>${esc(s.name)} team</h4>${rows||'<p class="note" style="margin:0">Nobody works here yet.</p>'}
- <p class="note">Can serve about ${Math.round(W.capacity(S,s))} ${T.units}/hour. Payroll about ${$m(pay)}/month${S.diff==='fb'?' plus payroll tax':''}. Skill makes people faster. A manager makes everyone 15% faster and happier. Underpaid, overworked people quit. Firing costs 3 days of wages.</p></div>
+ <p class="note">Can serve about ${Math.round(W.capacity(S,s))} ${T.units}/hour. Payroll about ${$m(pay)}/month${S.diff==='fb'?' plus payroll tax':''}. Skill makes people faster. A manager makes everyone 15% faster and happier. Underpaid, overworked people quit. Firing costs 3 days of wages.${S.diff==='br'?'':' “Ask” is for when the register comes up short.'}</p></div>${fraudBox(s)}
  <div class="sec"><h4>Job board</h4>${board||'<p class="note" style="margin:0">Nobody is looking right now.</p>'}
  <p class="note">Hires go to ${esc(s.name)}. New candidates in ${Math.max(1,left)} day${left===1?'':'s'}, or post an ad now.</p><button class="btn wide" style="margin-top:8px" data-act="postJob">Post a job ad · $150</button></div>`;
 }
@@ -665,16 +667,16 @@ function moneyPanel(){
   return `<div class="sec"><h4>Money in the bank</h4><div class="big ${S.cash<0?'neg':'pos'}">${$m(S.cash)}</div>${spark(days)}<p class="note">Daily sales, last two weeks. Line go up = good.</p></div>
   <div class="kpis" style="margin-top:10px"><div class="kpi"><small>Sales today</small><b>${$m(today)}</b></div><div class="kpi"><small>Profit this month</small><b class="${x.op>=0?'pos':'neg'}">${$m(x.op)}</b></div>
   <div class="kpi"><small>Sales ever</small><b>${num(S.stats.pizzas)}</b></div><div class="kpi"><small>Shops</small><b>${S.shops.length}</b></div></div>
-  ${last?`<div class="sec"><h4>Last month</h4><p style="margin:0">You ${last.pl.ni>=0?'made':'lost'} <b class="${last.pl.ni>=0?'pos':'neg'}">${$m(Math.abs(last.pl.ni))}</b> on ${$m(last.pl.rev)} in sales.</p></div>`:''}${bank()}`;
+  ${last?`<div class="sec"><h4>Last month</h4><p style="margin:0">You ${last.pl.ni>=0?'made':'lost'} <b class="${last.pl.ni>=0?'pos':'neg'}">${$m(Math.abs(last.pl.ni))}</b> on ${$m(last.pl.rev)} in sales.</p></div>`:''}${taxBox()}${bank()}`;
  }
  if(S.diff==='n'){
   const L=(a,b,c)=>`<tr class="${c||''}"><td>${a}</td><td>${b}</td></tr>`;
-  const tbl=(p,label)=>`<table class="fs">${L('Sales',$m(p.rev))}${L('Ingredients','−'+$m(p.cogs),'ind')}${L('Staff','−'+$m(p.wages),'ind')}${L('Rent','−'+$m(p.rent),'ind')}${L('Everything else','−'+$m(p.other),'ind')}${p.tax!=null?L('Taxes (10%)','−'+$m(p.tax),'ind'):''}${L(label,`<span class="${p.ni>=0?'pos':'neg'}">${$m(p.ni)}</span>`,'t')}</table>`;
+  const tbl=(p,label)=>`<table class="fs">${L('Sales',$m(p.rev))}${L('Ingredients','−'+$m(p.cogs),'ind')}${L('Staff','−'+$m(p.wages),'ind')}${L('Rent','−'+$m(p.rent),'ind')}${L('Everything else','−'+$m(p.other),'ind')}${p.tax!=null?L('Taxes',(p.tax<0?'+':'−')+$m(Math.abs(p.tax)),'ind'):''}${L(label,`<span class="${p.ni>=0?'pos':'neg'}">${$m(p.ni)}</span>`,'t')}</table>`;
   const cur={rev:x.rev,cogs:x.cogs,wages:x.m.wages,rent:x.m.rent,other:x.m.util+x.m.mkt+x.m.other,ni:x.op};
   return `<div class="kpis"><div class="kpi"><small>Cash</small><b class="${S.cash<0?'neg':''}">${$m(S.cash)}</b></div><div class="kpi"><small>Sales today</small><b>${$m(today)}</b></div></div>
   <div class="sec"><h4>This month so far</h4>${tbl(cur,'Profit so far')}<p class="note">Utilities, loan interest, equipment wear and taxes get added when the month closes.</p></div>
   ${last?`<div class="sec"><h4>Last month (Month ${last.month})</h4>${tbl({rev:last.pl.rev,cogs:last.pl.cogs,wages:last.pl.wages+last.pl.ptax,rent:last.pl.rent,other:last.pl.util+last.pl.mkt+last.pl.other+last.pl.dep+last.pl.int,tax:last.pl.tax,ni:last.pl.ni},'Profit')}</div>`:''}
-  <div class="sec"><h4>Daily sales</h4>${spark(days)||'<p class="note" style="margin:0">Check back after a couple of days.</p>'}</div>${bank()}`;
+  <div class="sec"><h4>Daily sales</h4>${spark(days)||'<p class="note" style="margin:0">Check back after a couple of days.</p>'}</div>${taxBox()}${bank()}`;
  }
  // Finance Bro
  const tabs=[['pl','P&L'],['bs','Balance sheet'],['cf','Cash flow'],['ue','Unit economics'],['debt','Debt & tax']];
@@ -694,7 +696,7 @@ function moneyPanel(){
   if(!last)body=`<div class="sec"><p style="margin:0">The first balance sheet posts when Month 1 closes. Cash right now: <b>${$m(S.cash)}</b>.</p></div>`;
   else{const b=last.bs;body=`<div class="sec"><h4>Balance sheet · end of Month ${last.month}</h4><table class="fs">
   ${R('Assets','','','h')}${R('Cash',f(b.cash),undefined,'ind')}${R('Equipment, net of depreciation',f(b.equipNet),undefined,'ind')}${R('Security deposits',f(b.deposits),undefined,'ind')}${R('Total assets',f(b.assets),undefined,'t')}
-  ${R('Liabilities','','','h')}${R('Loans payable',f(b.loans),undefined,'ind')}${R('Sales tax payable',f(b.stp),undefined,'ind')}${R('Income tax payable',f(b.itp),undefined,'ind')}${R('Owed to ad agency',f(b.ap||0),undefined,'ind')}${R('Total liabilities',f(b.liab),undefined,'t')}
+  ${R('Liabilities','','','h')}${R('Loans payable',f(b.loans),undefined,'ind')}${R('Sales tax payable',f(b.stp),undefined,'ind')}${R('Income tax payable',f(b.itp),undefined,'ind')}${b.hid>.5?R('Taxes you “forgot” to pay',f(b.hid),undefined,'ind'):''}${b.lien>.5?R('IRS lien',f(b.lien),undefined,'ind'):''}${R('Owed to ad agency',f(b.ap||0),undefined,'ind')}${R('Total liabilities',f(b.liab),undefined,'t')}
   ${R('Equity','','','h')}${R('Owner’s capital',f(b.cap),undefined,'ind')}${b.inv?R('Investor capital',f(b.inv),undefined,'ind'):''}${R('Retained earnings',f(b.re),undefined,'ind')}${R('Total equity',f(b.equity),undefined,'t')}
   ${R('Liabilities + equity',f(b.liab+b.equity),undefined,'t')}</table><p class="note" style="color:${Math.abs(b.check)<1?'var(--money)':'var(--bad)'}">${Math.abs(b.check)<1?'✓ Assets = liabilities + equity. The books balance.':'Out of balance by '+$m(b.check)}</p></div>`}
  }else if(offTab==='cf'){
@@ -709,7 +711,7 @@ function moneyPanel(){
    ${R('Sales tax collected per '+T.unit+' (not yours)',$m(st),undefined,'ind')}${R('Monthly fixed costs',$m(fixed))}${R('Rent',$m(s.rent),undefined,'ind')}${R('Wages + payroll tax',$m(wages),undefined,'ind')}${R('Utilities, depreciation',$m(460+s.eq/60),undefined,'ind')}
    ${R('Break-even',isFinite(be)?`${num(be)} ${T.units}/mo (${num(be/30)}/day)`:'never',undefined,'t')}</table></div>`}).join('')||'<div class="sec"><p style="margin:0">Open a business to see its unit economics.</p></div>';
  }else{
-  body=`<div class="sec"><h4>Taxes</h4><table class="fs">${R('Sales tax payable (9.5%)',f(S.L.stp))}${R('Income tax payable (21%)',f(S.L.itp))}${R('Owed to ad agency',f(S.L.ap||0))}</table><p class="note">Sales tax is remitted every month-end. Income tax is accrued monthly and paid every quarter.</p></div>${bank()}`;
+  body=`<div class="sec"><h4>Taxes</h4><table class="fs">${R('Sales tax payable (9.5%)',f(S.L.stp))}${R('Income tax payable (21%)',f(S.L.itp))}${S.L.hid>.5?R('Taxes you “forgot” to pay',f(S.L.hid)):''}${S.L.lien>.5?R('IRS lien',f(S.L.lien)):''}${R('Owed to ad agency',f(S.L.ap||0))}</table><p class="note">Sales tax is due every quarter. Income tax builds up monthly and is due ${S.tax.plan==='q'?'every quarter':'once a year'}.</p></div>${taxBox()}${bank()}`;
  }
  return `<div class="kpis"><div class="kpi"><small>Cash</small><b class="${S.cash<0?'neg':''}">${$m(S.cash)}</b></div><div class="kpi"><small>Revenue today</small><b>${$m(today)}</b></div></div><div style="margin-top:10px">${head}</div>${body}${offTab!=='debt'?'':''}`;
 }
@@ -760,7 +762,7 @@ function monthModal(st){
  const p=st.pl,good=p.ni>=0;
  const fb=S.diff==='fb';
  sheet(`<h2>Month ${st.month} is closed ${good?'🎉':'😬'}</h2><p>${good?'You made money. Your accountant era is paying off.':'A loss this month. Check the Office to see where the money went.'}</p>
- ${st.budget?`<p class="note">Budget was ${$m(st.budget.rev)} revenue and ${$m(st.budget.ni)} net income. Forecast accuracy: ${Math.round(100*(S.accuracy||0))}%.</p>`:''}<div class="lines"><div><span>Sales</span><b>${$m(p.rev)}</b></div><div><span>Cost of sales</span><span>−${$m(p.cogs)}</span></div><div><span>Staff${fb?' + payroll tax':''}</span><span>−${$m(p.wages+p.ptax)}</span></div><div><span>Rent + utilities</span><span>−${$m(p.rent+p.util)}</span></div><div><span>Marketing + other</span><span>−${$m(p.mkt+p.other)}</span></div>${p.dep?`<div><span>Depreciation</span><span>−${$m(p.dep)}</span></div>`:''}${p.int?`<div><span>Interest</span><span>−${$m(p.int)}</span></div>`:''}${p.tax?`<div><span>Taxes</span><span>−${$m(p.tax)}</span></div>`:''}
+ ${st.budget?`<p class="note">Budget was ${$m(st.budget.rev)} revenue and ${$m(st.budget.ni)} net income. Forecast accuracy: ${Math.round(100*(S.accuracy||0))}%.</p>`:''}<div class="lines"><div><span>Sales</span><b>${$m(p.rev)}</b></div><div><span>Cost of sales</span><span>−${$m(p.cogs)}</span></div><div><span>Staff${fb?' + payroll tax':''}</span><span>−${$m(p.wages+p.ptax)}</span></div><div><span>Rent + utilities</span><span>−${$m(p.rent+p.util)}</span></div><div><span>Marketing + other</span><span>−${$m(p.mkt+p.other)}</span></div>${p.dep?`<div><span>Depreciation</span><span>−${$m(p.dep)}</span></div>`:''}${p.int?`<div><span>Interest</span><span>−${$m(p.int)}</span></div>`:''}${p.tax?`<div><span>Taxes</span><span>${p.tax<0?'+':'−'}${$m(Math.abs(p.tax))}</span></div>`:''}
  <div class="t"><span>${good?'Profit':'Loss'}</span><span class="${good?'pos':'neg'}">${$m(p.ni)}</span></div></div>
  <p class="note">${num(p.pizzas)} sales, ${num(p.lost)} customers walked out.${fb?' Full statements are in the Office.':''}</p>
  <button class="btn pri wide" data-act="ok">Back to work</button>${fb?'<button class="btn wide" data-act="seeBooks">Open the books</button>':''}`);
@@ -775,7 +777,7 @@ function introModal(){
  const D=W.DIFF[S.diff];
  sheet(`<h2>Day 1</h2><p class="quote">You just quit your job. You have ${$m(D.cash)} in savings, a business name, and a dream that smells like oregano.</p>
  <p>First, find a storefront. Tap a red <b style="color:#fff">FOR LEASE</b> pin. Downtown has the most foot traffic and the highest rent. A spot next to the Metro gets a bonus.</p>
- <p class="note">${S.diff==='br'?'Brain Rot: an auto-manager handles staff and flyers for you. Just vibe.':S.diff==='fb'?'Finance Bro: sales tax, payroll tax and 21% income tax are on, and money is tight. You may need a loan.':'Normal: a simple 10% tax at month-end.'} Time runs while you play. Pause before you leave and nothing happens while you’re gone.</p>
+ <p class="note">${S.diff==='br'?'Brain Rot: an auto-manager handles staff and flyers, and an auto-filer does your taxes. Just vibe.':S.diff==='fb'?'Finance Bro: sales tax, payroll tax and 21% income tax are on, and money is tight. You may need a loan.':'Normal: sales tax every quarter and one 10% income tax bill a year. You file at the county building.'} Time runs while you play. Pause before you leave and nothing happens while you’re gone.</p>
  ${S.diff!=='br'?`<p class="note">Short on cash? The bank offers a $15,000 startup loan at ${(W.loanRate(S)*100).toFixed(1)}% over 3 years. That’s steep because you have no credit history yet. You can also borrow later from the Office.</p><button class="btn wide" data-act="sbaLoan">Apply for the startup loan</button>`:''}<button class="btn pri wide" data-act="ok">Find a spot</button>`);
 }
 let OPENTYPE='pizza';
@@ -841,6 +843,52 @@ function welcomeModal(r){
  <button class="btn pri wide" data-act="ok">Let’s go</button>`);
 }
 
+/* taxes: filed at the county building */
+let FILE=null;
+const taxOwed=()=>S.bills.reduce((a,b)=>a+W.taxDue(S,b),0),daysLeft=b=>Math.max(0,Math.ceil((b.due-S.t)/24));
+function taxLine(){return S.L.lien>.5?`Lien: ${$m(S.L.lien)}. No loans, no new shops`:S.bills.length?`${$m(taxOwed())} due in ${daysLeft(S.bills[0])} days`:'All caught up'}
+function countyModal(){
+ const fb=S.diff==='fb',lien=S.L.lien||0;
+ const intro=S.flags.county?'':'<p class="quote">Welcome to the county. We collect the taxes, handle the permits and build out for new residents.</p>';S.flags.county=1;
+ if(S.diff==='br')return sheet(`<h2>County building</h2>${intro}<p>Your auto-filer handles every tax bill. You’ve got better things to do, like watching your show.</p>
+  <div class="toggle"><div class="lab">Let the auto-filer get creative<small>Pays 30% less. About a 1 in 4 chance someone notices</small></div><button class="sw ${S.tax.fudge?'on':''}" data-act="taxFudge" aria-label="Creative filing"></button></div>
+  <button class="btn pri wide" data-act="ok">Done</button>`);
+ sheet(`<h2>County building</h2>${intro}
+ ${lien>.5?`<div class="sec" style="margin:0"><b style="color:var(--bad)">IRS lien: ${$m(lien)}</b><p class="note">No loans and no new locations until it’s paid. It grows 1% a month.</p><button class="btn danger wide" style="margin-top:8px" data-act="lienPay" ${S.cash<lien?'disabled':''}>Pay ${$m(lien)}</button></div>`:''}
+ ${S.bills.map(b=>`<button class="opt" data-act="taxBill" data-id="${b.id}">${esc(b.label)} · ${$m(W.taxDue(S,b))}<small style="display:block;color:var(--dim);font-weight:500">Due in ${daysLeft(b)} days. Tap to file</small></button>`).join('')||(lien>.5?'':'<p>Nothing due right now. Look at you, functioning adult.</p>')}
+ <div class="lines">${W.DIFF[S.diff].salesTax?`<div><span>Sales tax you’re holding</span><span>${$m(S.L.stp)}</span></div>`:''}<div><span>Income tax building up</span><span>${$m(S.L.itp)}</span></div></div>
+ <p class="note">${fb?'Sales tax was collected from customers. It was never your money. It’s due every quarter.':'Sales tax is due every quarter. Income tax is one bill at the end of the year. Keep some cash aside.'}</p>
+ ${fb?`<h4 style="margin:4px 0 0">Who does your taxes?</h4><div class="seg">${Object.entries(W.PREP).map(([k,x])=>`<button class="${S.tax.prep===k?'on':''}" data-act="taxPrep" data-k="${k}">${esc(x.name)}<small>${$m(x.fee)} per filing</small></button>`).join('')}</div><p class="note" style="margin:0">${esc(W.PREP[S.tax.prep].note)}</p>
+ <h4 style="margin:4px 0 0">Pay income tax</h4><div class="seg">${[['q','Quarterly','Smaller bills, four fees'],['y','Yearly','Keep the cash, 4% penalty']].map(([k,a,c])=>`<button class="${S.tax.plan===k?'on':''}" data-act="taxWhen" data-k="${k}" ${S.tax.ask||S.tax.plan===k?'':'disabled'}>${a}<small>${c}</small></button>`).join('')}</div>${S.tax.ask?'<p class="note" style="margin:0">You can change this until your next income tax bill. Then it’s locked for the year.</p>':'<p class="note" style="margin:0">Locked in until the new year.</p>'}`:''}
+ <button class="btn ${S.bills.length?'':'pri'} wide" data-act="ok">${S.bills.length?'Later':'Done'}</button>`);
+}
+function fileModal(id){
+ const b=S.bills.find(x=>x.id===id);if(!b)return countyModal();const due=W.taxDue(S,b);FILE={id,pct:100};
+ sheet(`<h2>${esc(b.label)}</h2><div class="lines"><div><span>The correct amount</span><b>${$m(due)}</b></div>${S.diff==='fb'?`<div><span>${esc(W.PREP[S.tax.prep].name)}</span><span>${$m(W.PREP[S.tax.prep].fee)}</span></div>`:''}<div class="t"><span>You’re paying</span><span id="taxPay"></span></div></div>
+ <input type="range" id="taxR" min="50" max="110" step="5" value="100" aria-label="How much to pay"><p class="note" id="taxNote" style="margin:0;min-height:34px"></p>
+ <button class="btn pri wide" data-act="taxFile" id="taxGo">File</button>${S.diff==='fb'&&b.kind==='income'?'<button class="btn wide" data-act="taxPlan">Ask for a 12-month payment plan at 9%</button>':''}<button class="btn wide" data-act="county">Back</button>`);
+ const upd=()=>{const pct=+$('taxR').value,pay=due*pct/100,risk=W.auditRisk(S,b,pay),col=pct<100?'var(--bad)':'var(--money)';FILE.pct=pct;$('taxR').style.accentColor=col;$('taxPay').textContent=$m(pay);$('taxPay').style.color=col;
+  $('taxNote').textContent=pct===100?'Paid in full. Sleep like a baby.':pct>100?'More than you owe. Generous. Weird, but generous.':`You’re keeping ${$m(due-pay)} that isn’t yours. ${S.diff==='fb'?`About a ${Math.round(risk*100)}% chance of an audit. Rare, but brutal: penalties up to 75% and a lien.`:'About a 1 in 4 chance they notice. Then it’s back taxes, penalties and a very public scolding.'}`;$('taxGo').textContent=pct<100?`File it for ${$m(pay)} 🤫`:`File and pay ${$m(pay)}`};
+ $('taxR').oninput=upd;upd();
+}
+function taxBox(){
+ const br=S.diff==='br';
+ return `<div class="sec"><h4>Taxes</h4><div class="row"><div class="lab"><b class="${S.L.lien>.5?'neg':''}">${br?'Auto-filer is on it':taxLine()}</b><small>${br?(S.tax.fudge?'Getting creative with the numbers':'Pays every quarter so you don’t have to'):`Set aside so far: ${$m(S.L.stp+S.L.itp)}. File at the county building`}</small></div><button class="btn" data-act="countyGo">${S.bills.length||S.L.lien>.5?'File':'Open'}</button></div></div>`;
+}
+function fraudBox(s){
+ const ctl=s.ctl||{},br=S.diff==='br',fb=S.diff==='fb';
+ const watch=br?'<div class="row"><span style="font-size:24px">😼</span><div class="lab"><b>Cat cam</b><small>Catches anyone with sticky fingers and gets the money back</small></div><b style="color:var(--money)">✓</b></div>'
+  :Object.entries(W.CONTROLS).map(([k,c])=>`<div class="toggle"><div class="lab">${c.name}<small>${c.note} ${c.day?`${$m(c.day)}/day`:$m(c.cost)}</small></div>${c.day?`<button class="sw ${ctl[k]?'on':''}" data-act="ctl" data-k="${k}" aria-label="${c.name}"></button>`:ctl[k]?'<b style="color:var(--money)">✓</b>':`<button class="btn sm" data-act="ctl" data-k="${k}">Buy</button>`}</div>`).join('')
+  +`<div class="toggle"><div class="lab">Background checks<small>${$m(W.BG_COST)} per hire, at every location</small></div><button class="sw ${S.bg?'on':''}" data-act="bg" aria-label="Background checks"></button></div>`;
+ const rows=fb&&s.emps.length?`<table class="fs"><tr class="h"><td>Who closed</td><td>Closes</td><td>Over / short</td></tr>${s.emps.map(e=>`<tr><td>${esc(e.name)}</td><td>${e.cl||0}</td><td class="${(e.os||0)<-40?'neg':''}">${(e.os||0)<0?'−':'+'}${$m(Math.abs(e.os||0))}</td></tr>`).join('')}</table><p class="note">A few dollars either way is a counting mistake. A pattern on one person’s shifts isn’t.</p>`:'';
+ return `<div class="sec"><h4>${br?'Watching the register':'Register and theft'}</h4>${rows}${watch}</div>
+ <div class="sec"><h4>Payroll</h4><div class="toggle"><div class="lab">Round timecards down<small>Saves ${Math.round(W.SHAVE*100)}% on wages. Your crew will notice</small></div><button class="sw ${S.shave?'on':''}" data-act="shave" aria-label="Round timecards down"></button></div></div>`;
+}
+function askModal(eid){
+ const s=S.shops.find(x=>x.id===shopSel),e=s&&s.emps.find(x=>x.id===eid);if(!e)return nextModal();
+ sheet(`<h2>Confront ${esc(e.name)}?</h2><p>If they’re stealing, they may confess${s.ctl&&s.ctl.cam?', and you have it on camera':'. A camera makes it a lot harder to lie'}. If they’re innocent, you’ll hurt their feelings.</p><button class="btn danger wide" data-act="confront" data-e="${e.id}">“We need to talk about the register.”</button><button class="btn wide" data-act="ok">Never mind</button>`);
+}
+
 /* ---------------- actions ---------------- */
 document.addEventListener('pointerdown',()=>{touchT=performance.now()},true);
 document.addEventListener('click',e=>{
@@ -892,6 +940,22 @@ document.addEventListener('click',e=>{
   case 'toBank':doneModal();offTab='debt';openPanel('office');setTimeout(()=>{const el=$('bank');if(el)el.scrollIntoView({behavior:'smooth'})},50);break;
   case 'evPick':{const res=W.resolveEvent(S,+b.dataset.i);sheet(`<h2>${res?'Here’s what happened':'Okay'}</h2><p class="quote">${esc(res||'Moving on.')}</p><button class="btn pri wide" data-act="ok">Got it</button>`);hud();break}
   case 'nameSave':{const v=($('nameIn').value||'').trim();if(v){if(b.dataset.kind==='co'){const old=S.name;S.name=v;S.shops.forEach(x=>{if(x.name===old)x.name=v;else if(x.name.startsWith(old+' #'))x.name=v+x.name.slice(old.length)})}else{const x=S.shops.find(x=>x.id===+b.dataset.id);if(x)x.name=v}save()}doneModal();break}
+  case 'county':countyModal();break;
+  case 'countyGo':queueModal(countyModal);break;
+  case 'taxBill':fileModal(id);break;
+  case 'taxFile':{const bl=S.bills.find(x=>x.id===FILE.id),x=W.fileTax(S,FILE.id,W.taxDue(S,bl)*FILE.pct/100);if(!x.ok){sheet(`<h2>Hold on</h2><p class="quote">${esc(x.msg)}</p><button class="btn pri wide" data-act="taxBill" data-id="${FILE.id}">Back to the form</button>${x.short?'<button class="btn wide" data-act="toBank">Visit the bank</button>':''}`);break}save();hud();
+   sheet(`<h2>${x.saved>0?'Filed 🤫':'Filed ✓'}</h2><p class="quote">${x.saved>0?`${$m(x.saved)} stayed in your pocket. If nobody asks for a few months, it’s yours. If they do... call me.`:x.saved<0?'You overpaid. The county framed your check.':'Paid what you owed. That feeling? That’s peace.'}</p><button class="btn pri wide" data-act="${S.bills.length?'county':'ok'}">${S.bills.length?'Next bill':'Back to work'}</button>`);break}
+  case 'taxPlan':{const x=W.taxPlan(S,FILE.id);fail(x);save();countyModal();break}
+  case 'taxPrep':S.tax.prep=b.dataset.k;countyModal();break;
+  case 'taxWhen':S.tax.plan=b.dataset.k;countyModal();break;
+  case 'taxFudge':S.tax.fudge=!S.tax.fudge;b.classList.toggle('on',S.tax.fudge);save();break;
+  case 'lienPay':fail(W.payLien(S));save();hud();countyModal();break;
+  case 'ctl':fail(W.buyControl(S,S.shops.find(x=>x.id===shopSel)||S.shops[0],b.dataset.k));renderPanel(true);hud();break;
+  case 'bg':S.bg=!S.bg;renderPanel(true);break;
+  case 'shave':S.shave=!S.shave;renderPanel(true);save();if(S.shave&&!S.flags.shaveTold){S.flags.shaveTold=1;queueModal(()=>sheet(`<h2>Rounding timecards down?</h2><p class="quote">Bold. Your crew isn’t dumb, and the Department of Labor definitely isn’t.</p><button class="btn danger wide" data-act="ok">I’ll risk it</button><button class="btn pri wide" data-act="unshave">Turn it off</button>`))}break;
+  case 'unshave':S.shave=false;doneModal();break;
+  case 'askEmp':queueModal(()=>askModal(+b.dataset.e));break;
+  case 'confront':{const x=W.confront(S,shopSel,+b.dataset.e);if(x.caught){if(S.queue.length)eventModal();else doneModal();save();break}sheet(`<h2>${x.ok?'That was awkward':'Not again'}</h2><p class="quote">${esc(x.text||x.msg)}</p><button class="btn pri wide" data-act="ok">Okay</button>`);break}
   case 'settings':queueModal(settingsModal);break;
   case 'tgl':S[b.dataset.k]=!S[b.dataset.k];b.classList.toggle('on',!!S[b.dataset.k]);save();break;
   case 'saves':savesModal();break;
@@ -993,8 +1057,8 @@ function showSetup(){
  <label class="f">Your name<input id="suF" maxlength="20" placeholder="Founder name" value="${esc(SU.founder)}"></label>
  <label class="f">Your business<input id="suN" maxlength="24" value="${esc(SU.name)}"></label>
  <div class="grp">Difficulty</div><div class="pick">
- ${opt('diff','br','🧠','Brain Rot','One thumb, show on. Auto-manager, no taxes, easy money.')}
- ${opt('diff','n','🍕','Normal','Real business decisions, simple 10% tax, friendly numbers.')}
+ ${opt('diff','br','🧠','Brain Rot','One thumb, show on. Auto-manager, auto-filed taxes, easy money.')}
+ ${opt('diff','n','🍕','Normal','Real business decisions, simple taxes, friendly numbers.')}
  ${opt('diff','fb','📈','Finance Bro','Full P&L, balance sheet and cash flow. Sales, payroll and income tax. Tight cash.')}</div>
  <div class="grp">How you play</div><div class="pick">
  ${opt('style','story','📖','Story','Chapter 1: go from quitting your job to your first profitable month.')}

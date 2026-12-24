@@ -29,5 +29,34 @@ for (const type of ['pizza', 'bar', 'boutique']) for (const diff of ['br', 'n', 
   for (let i = 0; i < 12; i++) { W.takeLoan(S, 1000 + i * 137, 6 + i); W.simulate(S, 720, { autoEvents: true }); }
   W.simulate(S, 720 * 24, { autoEvents: true }); const c = Math.max(...S.months.map(m => Math.abs(m.bs.check)));
   console.log('12 loans paid off, largest mismatch', c, 'loans left', S.loans.length); if (c > 0.05 || S.loans.length) bad++; }
+// taxes, fraud and theft: honest and shady players, three years each, every way of paying
+const tie = S => S.months.every(m => Math.abs(m.bs.check) < 1 && Math.abs(m.cf.begin + m.cf.net - m.cf.end) < 1);
+for (const type of ['pizza', 'bar', 'boutique']) for (const diff of ['br', 'n', 'fb']) for (const shady of [0, 1]) {
+  const c = { filed: 0, busts: 0, liens: 0, thieves: 0, claims: 0, plans: 0 };
+  for (let seed = 1; seed <= 4; seed++) {
+    const S = W.newGame({ diff, seed: seed + 40, style: 'sandbox' }); S.cash += 150000; S.L.cap += 150000;
+    const t = S.city.tiles.filter(t => t.k === 'lease').sort((a, b) => W.localPop(S, b.x, b.y) - W.localPop(S, a.x, a.y))[0]; W.openShop(S, t.x, t.y, null, type); W.buyControl(S, S.shops[0], 'cam'); S.shave = !!shady; S.tax.fudge = !!shady; S.tax.plan = seed % 2 ? 'q' : 'y'; S.tax.prep = !shady && seed > 2 ? 'cpa' : 'prep';
+    let last = 0;
+    for (let h = 0; h < 720 * 36; h++) {
+      const top = S.log[0]; W.tick(S); for (const l of S.log) { if (l === top) break; if (/IRS agent (pulled|sat|tried)|Uncle Sam called|audit letter/.test(l.text)) c.busts++; if (/wage claim/.test(l.text)) c.claims++; if (/Cat cam/.test(l.text)) c.thieves++; if (/payment plan for/.test(l.text)) c.plans++; }
+      while (S.queue.length) { if (S.queue[0].id === 'caught') c.thieves++; W.eventView(S, S.queue[0]); W.resolveEvent(S, h % 2); }
+      if (S.t % 24 === 5) { for (const b of S.bills.slice()) { const r = W.fileTax(S, b.id, W.taxDue(S, b) * (shady ? .6 : 1)); if (r.ok) c.filed++; } if (S.L.lien > 0 && last <= 0) c.liens++; last = S.L.lien; if (S.L.lien > 0 && S.cash > S.L.lien + 3000) W.payLien(S); }
+      if (S.t % 720 === 9 && S.shops[0] && S.board[0] && S.shops[0].emps.length < 4) { W.hire(S, S.shops[0].id, S.board[0].id); if (S.t % 2160 === 9) W.confront(S, S.shops[0].id, S.shops[0].emps[0].id); }
+    }
+if (!tie(S) || S.L.hid < -.5 || S.L.stp < -.5 || S.L.itp < -.5 || S.L.lien < -.5) { bad++; console.log('TAX BOOKS BROKEN', type, diff, shady, seed, S.L, S.months.map(m => m.bs.check).filter(x => Math.abs(x) > 1).slice(0, 3)); }
+    if (!shady && S.months.some(m => m.bs.hid > 0)) { bad++; console.log('honest player has hidden taxes'); }
+  }
+  console.log('taxes', type.padEnd(8), diff.padEnd(2), shady ? 'shady ' : 'honest', JSON.stringify(c));
+}
+// every road through an IRS mess: can't pay -> payment plan -> missed payment -> lien -> no loans or shops -> paid off
+{ const S = W.newGame({ diff: 'fb', seed: 3, style: 'sandbox' }), need = (ok, what) => { if (!ok) { bad++; console.log('TAX RULE BROKEN:', what); } }, drain = left => { const d = S.cash - left; S.cash -= d; S.L.cap -= d; S.m.cf.fin -= d; };
+  S.popups = false; S.cash += 90000; S.L.cap += 90000; const t = S.city.tiles.filter(t => t.k === 'lease')[0]; W.openShop(S, t.x, t.y); S.tax.prep = 'cpa';
+  while (!S.bills.some(b => b.kind === 'income') && S.t < 720 * 24) { if (S.t % 720 === 700) { S.m.rev += 9000; S.cash += 9000; S.m.cf.op += 9000; } W.tick(S); }
+  const b = S.bills.find(b => b.kind === 'income'); need(b, 'income bill arrives'); need(W.taxDue(S, b) < b.amt, 'CPA finds deductions'); need(!W.fileTax(S, b.id, W.taxDue(S, b) * .7).ok, 'CPA refuses to fudge');
+  S.tax.prep = 'prep'; need(W.auditRisk(S, b, b.amt * .5) > W.auditRisk(S, b, b.amt * .9), 'bigger fudge, bigger risk');
+  drain(50); need(!W.fileTax(S, b.id, b.amt).ok, 'cannot file without cash'); need(W.taxPlan(S, b.id).ok && S.loans.some(l => l.irs), 'payment plan');
+  S.L.stp = 0 + S.L.stp; let g = 0; while (!(S.L.lien > 0) && g++ < 720 * 3) { if (S.t % 720 === 719) drain(-5); W.tick(S); } need(S.L.lien > 0, 'missed payment becomes a lien'); need(W.creditLimit(S) === 0 && !W.takeLoan(S, 1000).ok, 'no loans under a lien');
+  const l = S.city.tiles.find(t => t.k === 'lease'); drain(200000); need(!W.openShop(S, l.x, l.y).ok, 'no new shops under a lien'); need(W.payLien(S).ok && W.openShop(S, l.x, l.y).ok, 'paying clears it');
+  W.simulate(S, 720 * 3, { autoEvents: true }); need(tie(S), 'books tie'); console.log('IRS mess: checked, lien, plan and payoff'); }
 if (bad) { console.error(bad + ' runs out of balance'); process.exit(1); }
 console.log('All books balance.');
