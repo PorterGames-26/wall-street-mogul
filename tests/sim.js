@@ -64,6 +64,7 @@ for (const diff of ['br', 'n', 'fb']) { let ch3 = 0, ends = {}, votes = 0, spott
     const t = S.city.tiles.filter(t => t.k === 'lease').sort((a, b) => W.localPop(S, b.x, b.y) - W.localPop(S, a.x, a.y))[0]; W.openShop(S, t.x, t.y); let bought = 0;
     for (let h = 0; h < 720 * 18; h++) { W.tick(S); if (!S.shops[0]) break;
       if (S.t % 720 === 30) { W.lockBudget(S, W.forecast(S, {})); for (const c of S.board) { const v = W.interview(S, c.id), r = W.endInterview(S, c.id, v.qs.map(q => q.bad)); if (c.sk) { crooks++; if (/Hard pass/.test(r.verdict)) spotted++; } } const c = S.board.find(c => !c.sk); if (c && S.story.ch === 2 && !S.story.got.includes(2)) W.hire(S, S.shops[0].id, c.id); else if (diff === 'fb') while (S.shops[0].emps.length > 1) W.fire(S, S.shops[0].id, S.shops[0].emps[0].id); }
+      if (diff === 'br' && S.t % 240 === 12) W.rushServe(S, S.shops[0].id, 10, 6, 0, 0);
       if (S.prop && !S.prop.played) { votes++; W.redTape(S, votes % 2 ? 9999 : 100); }
       if (!bought && W.canBuy(S) && S.cash > 70000) bought = W.buyBuilding(S, S.shops[0].id).ok; if (S.story.ch === 3 && !when[seed - 1]) when[seed - 1] = S.months.length; }
     if (S.story.ch === 3) { ch3++; ends[S.story.end2] = (ends[S.story.end2] || 0) + 1; } if (S.shops[0]) W.closeShop(S, S.shops[0].id, 'test'); W.simulate(S, 720, { autoEvents: true });

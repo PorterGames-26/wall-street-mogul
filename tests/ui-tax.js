@@ -18,7 +18,7 @@ module.exports = ({ test, fixture, assert }) => {
   test('Brain Rot taxes file themselves', async p => { await boot(p, 'live-1-br-pizza', () => {}); await office(p); await p.page.click('[data-act=countyGo]'); await p.shot('tax-br'); await p.page.click('[data-act=taxFudge]'); assert(await p.page.isVisible('.sw.on')); });
   for (const f of ['live-1-n-bar', 'live-1-fb-boutique', 'live-1-br-pizza']) test('theft controls and payroll: ' + f, async p => {
     const m = f.split('-')[2]; await boot(p, f, n => { const e = n.shops[0].emps; if (!e.length) e.push({ id: n.nextId++, name: 'Kayleigh', role: 'worker', skill: 3, wage: 18, mood: 70, q: 'snack', days: 30 }); n.shops[0].staff = e.length + 1; Object.assign(e[0], { sk: true, took: 420, cl: 9, os: -431, days: 30 }); });
-    await p.page.click('[data-tab=office]'); await p.page.click('[data-act=offMain][data-k=team]'); await p.page.locator('[data-act=shave]').scrollIntoViewIfNeeded(); await p.shot('theft-' + m);
+    await p.page.click('[data-tab=office]'); await p.page.click('[data-act=offMain][data-k=team]'); await p.skip(400); if (await p.page.isVisible('[data-act=tipOk]')) await p.page.click('[data-act=tipOk]'); await p.page.locator('[data-act=shave]').scrollIntoViewIfNeeded(); await p.shot('theft-' + m);
     await p.page.click('[data-act=shave]'); await p.shot('shave-' + m); await p.page.click('[data-act=unshave]');
     if (m !== 'br') { await p.page.click('[data-act=ctl][data-k=cam]'); await p.page.locator('[data-act=askEmp]').first().click(); await p.shot('ask-' + m); await p.page.click('[data-act=confront]'); await p.shot('caught-' + m); await p.dismiss(); }
   });

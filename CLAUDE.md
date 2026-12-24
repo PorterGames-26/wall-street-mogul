@@ -17,6 +17,13 @@ The current build plan is in `UPDATE-1-PLAN.md`. Read it before starting work.
 
 ## The three modes (difficulty)
 
+**The mode decides everything: wording, mini-game difficulty, how much is on screen.** Check every feature against these, in Chris's words:
+- Brain Rot: "On your phone, show playing, playing a game." Doom-scrolling, story-time-over-gameplay energy. One tap, obvious jokes, big numbers.
+- Normal: "balance of brain rot but not like wow you are a finance person running a business." Plain words only.
+- Finance Bro: "You know finance, that's why it's hard but still fun. You know the risks and you can get into the nitty gritty." Assume accountant-level knowledge.
+
+Accounting words (close the month, revenue, net income, margin, budget vs. actual, balance sheet, valuation) appear **only in Finance Bro**. Brain Rot and Normal players aren't accountants: say sales, what you kept, guess, supplies.
+
 - **Brain Rot**: a second-screen game for multitasking or ADHD brains, played with a show on and one thumb. AFK-friendly, comedic, forgiving. Bad things are funny and cheap. Rivals keep failing and their sabotage never works. Most systems are automatic (auto-filer for taxes, auto-manager, cat cam catches skimmers). Brain Rot must never lose this purpose.
 - **Normal** (default): the "just play" middle. Real choices with consequences you feel but can recover from. Board-game odds (about 1 in 4 for things like getting caught fudging taxes). Simple numbers, never overwhelming.
 - **Finance Bro**: challenging and high stakes, with realistic odds. Full P&L, balance sheet, cash flow, unit economics, cap table, budget vs. actual. Getting caught is rare but brutal. Realistic and educational, but nobody needs an accounting degree to play. Use simple effective tax rates, not tax-code minutiae.
@@ -33,7 +40,7 @@ Odds philosophy: Brain Rot = comedy and ease, Normal = board-game odds, Finance 
 ## Voice
 
 - Humor: 2 Broke Girls energy, personal and funny. Friends said the banter and the personal descriptions are the selling point. Lean into it.
-- Narrator: **Tax Mamí Chris** (he/him), a gay FinanceTok influencer who also goes by "Finance for Clicks Chris." It's Chris. Lines are in `UPDATE-1-PLAN.md`. Brain Rot tips are shorter and sillier; Finance Bro tips teach real concepts.
+- Narrator: **Tax Mamí Chris** (he/him), a gay FinanceTok influencer who also goes by "Finance for Clicks Chris." It's Chris. Lines are in `UPDATE-1-PLAN.md`. **Chris's written lines play word for word in every mode** (`his()` in `index.html`). A mode may add a short practical note after his line, but never reword, shorten or replace it. Anything written without him should match his voice, and he gets to see it.
 
 ## Tech notes
 
@@ -44,6 +51,7 @@ Odds philosophy: Brain Rot = comedy and ease, Normal = board-game odds, Finance 
 - Taxes: bills in `S.bills`, filed with `fileTax`; fudged amounts sit in `L.hid` until caught (`bust`) or forgotten; `L.lien` blocks loans and new shops. Theft: hires can have a hidden `sk` flag, `skimDay`. Owned buildings: `s.own`, `L.bldg`/`L.bad`, mortgages are loans with `mort`. County votes: `S.prop`, `S.rates`.
 - Story: `S.story.ch` 1 to 3, `STORY` (in order) and `STORY2` (any order, tracked in `got`). Tax Mamí Chris: `TOUR` (first day, `S.tour`), `TIPS` (once per save, `S.tips`), `HELP` ("?" button), `FEED` (opening).
 - Business types live in `TYPES` (pizza, bar, boutique), each with its own hours, prices, costs, rush windows and crime factor. Employees are named (`s.emps`) with skill, wage, mood and a quirk.
-- Tests: `node tests/sim.js` (books), `node tests/saves.js` (old saves in `tests/saves/` upgrade cleanly), `node tests/ui.js [screenshot folder]` (phone-size UI).
+- Character style (Chris is picky about this, and right): same look as the city, 2D painted cartoon with bold dark brown outlines, never a 3D/CGI render. Head about one fifth of the height, a natural neck, head and body drawn as one piece by the same hand, all body types. Show Chris a proof before building on it. `mini.js` + `art/mini/` currently hold an older glued-together version he rejected; do not ship it.
+- Tests: `node tests/sim.js` (books), `node tests/saves.js` (old saves in `tests/saves/` upgrade cleanly), `node tests/voice.js` (Chris's lines are word for word), `node tests/ui.js [screenshot folder]` (phone-size UI).
 - Testing: write Node scripts that load `engine.js` and simulate months per mode and business type, checking balance-sheet and cash-flow ties. For the UI, drive the page with Playwright at a phone-sized viewport (about 420×860) and look at screenshots.
 - Art: cartoon isometric blocks generated with Vercel AI Gateway (`bfl/flux-3.1-image`, about $0.02 per image) on a white background, then cut into sprites (`art/*.webp`: buildings 512px wide, cropped to the sidewalk slab, centers in `A` in `index.html`; mini-game art in `art/rush/`). The city is modeled after DC, not an exact copy: mostly low blocks with a few tall towers downtown (`_tall` art, picked by location), brick rowhouses, green yards, the Mall and Potomac around the grid (`buildScenery`, `drawLand`), light traffic. Keep blocks simple and calm so shops stand out. New games start with about 36 open lots and fill in over years, fastest near the player's shops (`growCity`). No emojis as mini-game art, and quality comes first. Keep new art in the same cozy cartoon style. Tell Chris before spending money.

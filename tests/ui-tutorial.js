@@ -1,6 +1,6 @@
 module.exports = ({ test, fixture, assert }) => {
   for (const m of ['n', 'br', 'fb']) test('opening, tour and first shop: ' + m, async p => {
-    await p.start({}); await p.shot('tut-setup1-' + m); await p.page.click('#suNext'); await p.page.click(`[data-su=diff][data-v=${m}]`); await p.shot('tut-setup2-' + m); await p.page.click('#suNext'); await p.page.fill('#suF', 'Dee'); await p.shot('tut-setup3-' + m); await p.page.click('#suGo');
+    await p.start({}); await p.shot('tut-setup1-' + m); await p.page.click('#suNext'); await p.page.click(`[data-su=diff][data-v=${m}]`); await p.shot('tut-setup2-' + m); await p.page.click('#suNext'); await p.page.fill('#suF', 'Dee'); await p.shot('tut-setup3-' + m); await p.page.click('#suGo'); await p.page.click('#mkDone');
     for (let i = 0; i < 5; i++) { await p.skip(400); if (i === 0 || i === 3 || i === 4) await p.shot(`tut-feed${i}-` + m); await p.page.click('#feedGo'); }
     await p.shot('tut-day1-' + m); if (m === 'fb') await p.page.click('[data-act=sbaLoan]'); else await p.page.click('#sheet [data-act=ok]'); await p.skip(600); assert(await p.page.isVisible('#mami.on')); await p.shot('tut-lease-' + m);
     await p.page.click('#card .go'); await p.shot('tut-sign-' + m); await p.page.click('[data-act=openDo]'); await p.dismiss(); await p.skip(600); await p.dismiss(); await p.skip(600); await p.shot('tut-shop-' + m);

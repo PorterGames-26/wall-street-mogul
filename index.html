@@ -212,6 +212,7 @@ input[type=range]{width:100%;height:32px}
 #mami{position:fixed;left:10px;right:10px;max-width:520px;margin:0 auto;z-index:15;display:none;gap:10px;align-items:flex-start;padding:12px;border-radius:20px;background:#fff;color:#2a1a2c;box-shadow:0 10px 30px rgba(0,0,0,.45);animation:up .25s}
 #mami.on{display:flex}#mami.top{top:calc(120px + env(safe-area-inset-top))}#mami.bot{bottom:calc(84px + env(safe-area-inset-bottom))}
 #mami .tx{flex:1;font-size:15px;line-height:1.35}#mami .tx b{display:block;font-size:12px;color:#b03a78;margin-bottom:2px}
+#mami .add{display:block;margin-top:5px;font-size:13px;color:#7a5f78}
 #mami .bt{display:flex;gap:8px;margin-top:9px}#mami button{border:0;border-radius:12px;padding:9px 14px;font-weight:700;font-size:14px;background:#efe3ec;color:#2a1a2c}#mami button.pri{background:var(--brand);color:#fff}
 .hl{animation:hl 1.1s infinite!important;position:relative;z-index:3}
 @keyframes hl{0%,100%{box-shadow:0 0 0 3px #ffd166,0 0 0 6px rgba(255,209,102,.35)}50%{box-shadow:0 0 0 5px #ffd166,0 0 0 13px rgba(255,209,102,.12)}}
@@ -228,6 +229,23 @@ input[type=range]{width:100%;height:32px}
 #feedSkip{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top));z-index:2;background:rgba(0,0,0,.35)}
 .said{display:flex;gap:12px;align-items:center;background:#fff;color:#2a1a2c;border-radius:20px;padding:14px;font-size:16px;line-height:1.35}
 .dots{display:flex;gap:6px;justify-content:center}.dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.35)}.dots i.on{background:#fff}
+/* character maker */
+#maker{position:fixed;inset:0;z-index:33;display:none;flex-direction:column;background:#17121f}
+#maker.on{display:flex}
+#mkS{position:relative;flex:1 1 44%;min-height:0;overflow:hidden;background:radial-gradient(ellipse 60% 55% at 50% 42%,#ffd9ec 0,#f39ac6 38%,#8f4bb0 78%,#5a2f86 100%)}
+#mkS::after{content:"";position:absolute;left:50%;bottom:4%;width:220px;height:34px;translate:-50% 0;border-radius:50%;background:radial-gradient(rgba(40,10,50,.5),transparent 70%)}
+#mkS canvas{position:absolute;left:50%;bottom:7%;height:90%;translate:-50% 0;z-index:1}
+#mkS.close canvas{height:225%;bottom:auto;top:-13%}#mkS .say{transition:opacity .4s}#mkS .say.off{opacity:0;pointer-events:none}#mkS.close::after{display:none}
+#mkS .say{position:absolute;left:12px;right:64px;top:calc(12px + env(safe-area-inset-top));z-index:2;padding:9px 12px;font-size:14px}
+#mkR{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:2;border:0;border-radius:14px;width:46px;height:46px;background:rgba(0,0,0,.4);font-size:23px}
+#mkP{flex:1 1 56%;min-height:0;display:flex;flex-direction:column;gap:10px;padding:12px 12px calc(12px + env(safe-area-inset-bottom));background:var(--solid);border-radius:22px 22px 0 0;margin-top:-18px;z-index:2;max-width:560px;width:100%;align-self:center}
+.sws{display:flex;gap:9px;overflow-x:auto;padding:4px;flex:none;scrollbar-width:none}.sws button{flex:none;width:36px;height:36px;border-radius:50%;border:2px solid rgba(255,255,255,.25)}.sws button.on{border-color:#fff;box-shadow:0 0 0 3px var(--brand)}
+#mkO{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-content:start}
+#mkO button{border:2px solid transparent;border-radius:14px;padding:4px 2px 7px;background:#332b40;font-size:11px;font-weight:600;line-height:1.2;display:grid;justify-items:center;align-content:start;gap:4px}
+#mkO button.on{border-color:var(--brand);background:#4a3558}#mkO .th{width:100%;aspect-ratio:1;display:grid;place-items:center;overflow:hidden;border-radius:10px}#mkO .th canvas{width:100%;height:100%;object-fit:contain}#mkO.tall .th{aspect-ratio:.7}#mkO.tall .th canvas{width:172%;height:auto;max-width:none;margin-top:-14%}
+.logo img{width:100%;height:100%;border-radius:12px;display:block}.logo{overflow:hidden}
+.you{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:600;color:var(--dim)}.you img{width:42px;height:42px;border-radius:50%;background:#c77fb5}
+textarea.code{width:100%;height:110px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:#fff;font:12px monospace;padding:10px;word-break:break-all;user-select:text;-webkit-user-select:text}
 #load{position:fixed;inset:0;display:grid;place-items:center;font-size:18px;color:#fff;z-index:40;background:#13a3c4}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -267,6 +285,7 @@ input[type=range]{width:100%;height:32px}
 
 <div id="mami"></div>
 <div id="feed"></div>
+<div id="maker"></div>
 <div id="tape">
   <div class="rh"><h2>Red Tape</h2><b id="tS">0</b><button class="icon" data-act="tapeQuit" aria-label="Give up">✕</button></div>
   <div class="rt"><i id="tBar"></i></div>
@@ -276,6 +295,7 @@ input[type=range]{width:100%;height:32px}
 <div id="setup"><div class="su" id="su"></div></div>
 
 <script src="engine.js"></script>
+<script src="mini.js"></script>
 <script>
 (function(){
 'use strict';
@@ -320,7 +340,7 @@ function playSlot(n,away){
  try{resetUI();S=s;SLOT=n;boot()}catch(e){[S,SLOT]=old;if(S)boot();return false}
  store.set(ACTIVE,String(n));
  if(away)try{catchUp((Date.now()-(S.lastReal||Date.now()))/1000)}catch(e){resetUI();S=openSave(n);boot()} // time away went wrong: skip it, keep the save
- save();if(S.queue.length)queueModal(eventModal);
+ save();ME={};if(!MINI.ok(S.mini)&&!S.flags.told1)queueModal(updateHello);refreshMe();if(S.queue.length)queueModal(eventModal);
  return true;
 }
 function deleteSlot(n){
@@ -463,9 +483,10 @@ function draw(now){
  for(const t of S.city.tiles)items.push({d:t.x+t.y+1,t});
  for(const c of cars){const gx=c.axis?c.p:c.line,gy=c.axis?c.line:c.p;items.push({d:gx+gy+.02,car:c})}
  for(const q of scenery)items.push({d:q.d,q});
+ if(ME.full&&S.shops[0]){const s=S.shops[0];items.push({d:s.x+s.y+1.95,me:{x:s.x+.42,y:s.y+.96}})}
  items.sort((a,b)=>a.d-b.d);
  for(const it of items){
-  if(it.car){drawCar(it.car);continue}if(it.q){drawScenery(it.q);continue}
+  if(it.car){drawCar(it.car);continue}if(it.q){drawScenery(it.q);continue}if(it.me){drawMe(it.me,now);continue}
   const t=it.t,r=blockRect(t);if(!r.im||!r.im.width)continue;
   const isSel=sel&&sel.x===t.x&&sel.y===t.y,lift=isSel?5+2.5*Math.sin(now/180):0;
   if(isSel){ctx.strokeStyle='#fff';ctx.lineWidth=3;poly(ctx,[iso(t.x+.08,t.y+.08),iso(t.x+.92,t.y+.08),iso(t.x+.92,t.y+.92),iso(t.x+.08,t.y+.92)]);ctx.stroke()}
@@ -546,7 +567,7 @@ function oneHour(){
 function dateStr(){const c=W.clock(S),mi=2+c.month-1;return `${MON[mi%12]} ${c.dom}, ${2027+Math.floor(mi/12)}`}
 function hourStr(h){return h===0?'12 AM':h<12?h+' AM':h===12?'12 PM':(h-12)+' PM'}
 function hud(){
- $('coName').textContent=S.name;document.querySelector('.logo').textContent=S.shops.length?W.T_(S.shops[0]).icon:'💼';const c=$('cash');c.textContent=$m(S.cash);c.classList.toggle('neg',S.cash<0);
+ $('coName').textContent=S.name;{const l=document.querySelector('.logo');if(ME.url){if(l.dataset.k!==ME.k){l.dataset.k=ME.k;l.innerHTML=`<img src="${ME.url}" alt="You">`}}else{l.dataset.k='';l.textContent=S.shops.length?W.T_(S.shops[0]).icon:'💼'}}const c=$('cash');c.textContent=$m(S.cash);c.classList.toggle('neg',S.cash<0);
  $('date').textContent=dateStr();const h=S.t%24;$('clk').textContent=hourStr(h)+(h>=W.OPEN&&h<W.CLOSE?' · open':' · closed');
  document.querySelectorAll('#spd button').forEach(b=>b.classList.toggle('on',+b.dataset.spd===S.speed));
  const g=$('goal');
@@ -555,7 +576,7 @@ function hud(){
 }
 const profitMTD=()=>S.m.rev-S.m.cogs-S.m.wages-S.m.ptax-S.m.rent-S.m.util-S.m.mkt-S.m.other;
 const G1=[()=>S.shops.length?'Done':'Tap a FOR LEASE pin',()=>`${num(Math.min(300,S.stats.pizzas))} of 300 sold`,()=>`Best shop: ${Math.max(0,...S.shops.map(W.stars))}★`,()=>`Day ${W.clock(S).dom} of 30. Profit not required`];
-const G2=[()=>{const a=S.flags.rivalAt;return a==null?'Nobody has opened near you yet. They will':`${Math.min(30,Math.floor((S.t-a)/24))} of 30 days`},()=>`This month so far: ${$m(profitMTD())}`,()=>{const n=S.shops.reduce((a,x)=>a+x.emps.length,0);return `${n} on the team`},()=>S.budget?`Budget locked for Month ${S.budget.month}`:'Office, then Plan'];
+const G2=[()=>{const a=S.flags.rivalAt;return a==null?'Nobody has opened near you yet. They will':`${Math.min(30,Math.floor((S.t-a)/24))} of 30 days`},()=>`This month so far: ${$m(profitMTD())}`,()=>{const n=S.shops.reduce((a,x)=>a+x.emps.length,0);return `${n} on the team`},()=>S.diff==='br'?`${Math.min(5,S.stats.rushes||0)} of 5`:S.budget?`${fbro()?'Budget':'Guess'} locked for Month ${S.budget.month}`:'Office, then Plan'];
 const goal2=()=>[0,1,2,3].find(i=>!S.story.got.includes(i)&&(i||S.flags.rivalAt!=null))??0;
 function goalNow(){const y=S.story;if(y.ch===1)return `${W.STORY[y.step].goal} · ${G1[y.step]()}`;const i=goal2();return `${W.goalText(S,W.STORY2[i])} · ${G2[i]()}`}
 const unitWord=()=>{const k=[...new Set(S.shops.map(s=>W.T_(s).units))];return k.length===1&&k[0]!=='sales'?k[0]:'customers served'};
@@ -634,7 +655,7 @@ function shopPanel(){
  ${seasonBox(s)}${upgradeBox(s)}
  <div class="sec"><h4>Marketing</h4><div class="bar"><i style="width:${Math.round(s.aw)}%"></i></div><p class="note" style="margin:6px 0 10px">${Math.round(s.aw)}% of the neighborhood knows about ${esc(s.name)}. Campaigns build it up slowly and it fades when you stop.</p>
   ${Object.entries(W.MKT).map(([k,m])=>`<div class="toggle"><div class="lab">${m.label}<small>${$m(m.perDay)}/day · gets you up to about ${m.cap}%</small></div><button class="sw ${s.camp===k?'on':''}" data-act="mkt" data-k="${k}" aria-label="${m.label}"></button></div>`).join('')}
-  <p class="note">Campaigns go on the ad agency’s tab and are billed at month end. Owed so far: <b>${$m(S.L.ap||0)}</b>. If you can’t pay two months in a row, they sue.</p>
+  <p class="note">Campaigns go on the ad agency’s tab and get billed at the end of the month. Owed so far: <b>${$m(S.L.ap||0)}</b>. If you can’t pay two months in a row, they sue.</p>
   ${S.flags.community?'<p class="note" style="color:var(--money)">🏈 You sponsor the Wakefield High team. Vandalism risk is way down.</p>':`<button class="btn wide" style="margin-top:8px" data-act="sponsor">🏈 Sponsor the high school team · ${$m(W.SPONSOR_COST)}<br><small style="font-weight:500;color:var(--dim)">Lowers break-ins and vandalism at night</small></button>`}</div>
  ${buildingBox(s)}<div class="sec"><h4>This location</h4><button class="btn wide" data-act="renameShop">Rename this location</button><button class="btn danger wide" style="margin-top:8px" data-act="closeAsk">Close this location</button></div>`;
 }
@@ -649,7 +670,7 @@ function bank(){
 }
 let offMain='money',PLAN={},PITCH=null,OFFER=null;
 function officePanel(){
- const tabs=[['money','Money'],['team','Team'],['plan','Plan'],['inv','Investors']];
+ const tabs=[['money','Money'],['team','Team'],['plan','Plan'],['inv','Investors']].filter(t=>S.diff!=='br'||S.more||t[0]==='money'||t[0]==='team');if(!tabs.some(t=>t[0]===offMain))offMain='money';
  const head=`<div class="seg" style="margin-bottom:4px">${tabs.map(([k,l])=>`<button class="${offMain===k?'on':''}" data-act="offMain" data-k="${k}">${l}</button>`).join('')}</div>`;
  return head+(offMain==='team'?teamPanel():offMain==='plan'?planPanel():offMain==='inv'?invPanel():moneyPanel());
 }
@@ -669,7 +690,7 @@ function teamPanel(){
  <p class="note">Hires go to ${esc(s.name)}. New candidates in ${Math.max(1,left)} day${left===1?'':'s'}, or post an ad now.</p><button class="btn wide" style="margin-top:8px" data-act="postJob">Post a job ad · $150</button></div>`;
 }
 function planPanel(){
- if(!S.shops.length)return '<div class="sec"><p style="margin:0">Open a business first. Then you can forecast it and set a budget here.</p></div>';
+ if(!S.shops.length)return '<div class="sec"><p style="margin:0">Open a business first. Then you can plan your next month here.</p></div>';
  for(const s of S.shops)if(!PLAN[s.id])PLAN[s.id]={units:W.avgUnits(S,s),price:s.price,hires:0};
  const f=W.forecast(S,PLAN),c=W.clock(S),bm=c.dom<=7?c.month:c.month+1,fx=v=>v<0?`(${$m(-v)})`:$m(v);
  const L=(a,b,cls)=>`<tr class="${cls||''}"><td>${a}</td><td>${b}</td></tr>`;
@@ -678,6 +699,11 @@ function planPanel(){
   <div class="row"><div class="lab">Price<small>Now ${$m(s.price)}</small></div><div class="step"><button data-act="plan" data-id="${s.id}" data-f="price" data-d="-1">−</button><b>${$m(p.price)}</b><button data-act="plan" data-id="${s.id}" data-f="price" data-d="1">+</button></div></div>
   <div class="row"><div class="lab">New hires<small>At the going wage</small></div><div class="step"><button data-act="plan" data-id="${s.id}" data-f="hires" data-d="-1">−</button><b>${p.hires}</b><button data-act="plan" data-id="${s.id}" data-f="hires" data-d="1">+</button></div></div></div>`}).join('');
  const last=[...S.months].reverse().find(m=>m.budget);
+ if(!fbro()){const o=f.util+f.mkt+f.dep+f.int,g=S.budget,k=v=>`<span class="${v>=0?'pos':'neg'}">${v<0?'−':''}${$m(Math.abs(v))}</span>`;
+  const how=last?`<div class="sec"><h4>How your last guess went</h4><table class="fs"><tr class="h"><td></td><td>You said</td><td>It was</td></tr><tr><td>Sales</td><td>${$m(last.budget.rev)}</td><td>${$m(last.pl.rev)}</td></tr><tr><td>What you kept</td><td>${k(last.budget.ni)}</td><td>${k(last.pl.ni)}</td></tr></table><p class="note">You were <b>${Math.round(100*(S.accuracy||0))}%</b> right about sales. Investors love a founder who can call it.</p></div>`:'';
+  return `<div class="sec"><p style="margin:0">Play with the numbers and guess next month. Lock it in, then see how close you got.</p></div>${inputs}
+  <div class="sec"><h4>Your guess</h4><table class="fs">${L('Sales',$m(f.rev))}${S.diff==='br'?L('Everything you spend','−'+$m(f.rev-f.ni),'ind'):L('Supplies','−'+$m(f.cogs),'ind')+L('Staff','−'+$m(f.wages),'ind')+L('Rent','−'+$m(f.rent),'ind')+L('Bills, ads and everything else','−'+$m(o),'ind')+L('Taxes','−'+$m(f.tax),'ind')}${L('What you keep',k(f.ni),'t')}</table>
+  ${g?`<p class="note" style="color:var(--gold)">Your guess for Month ${g.month}: ${$m(g.rev)} in sales, ${g.ni<0?'lose':'keep'} ${$m(Math.abs(g.ni))}. Lock it again to change it.</p>`:''}<button class="btn pri wide" style="margin-top:8px" data-act="lockBudget">Lock in my guess for Month ${bm}</button></div>${how}`}
  let va='';if(last){const b=last.budget,a=last.pl,row=(n,bv,av,rev)=>{const d=av-bv,fav=rev?d>=0:d<=0;return `<tr><td>${n}</td><td>${$m(bv)}</td><td>${$m(av)}</td><td class="${fav?'pos':'neg'}">${d>=0?'+':'−'}${$m(Math.abs(d))} ${fav?'F':'U'}</td></tr>`};
   va=`<div class="sec"><h4>Month ${last.month}: budget vs. actual</h4><table class="fs"><tr class="h"><td></td><td>Budget</td><td>Actual</td><td>Variance</td></tr>${row('Revenue',b.rev,a.rev,1)}${row('Cost of sales',b.cogs,a.cogs)}${row('Wages',b.wages,a.wages+a.ptax)}${row('Rent',b.rent,a.rent)}${row('Net income',b.ni,a.ni,1)}</table><p class="note">Revenue forecast accuracy: <b>${Math.round(100*(S.accuracy||0))}%</b>. Investors check this. F is favorable, U is unfavorable.</p></div>`}
  return `<div class="sec"><p style="margin:0">Forecast a month, then lock it in as your budget. When that month closes you’ll see budget vs. actual, and investors will ask how close you got.</p></div>${inputs}
@@ -691,7 +717,7 @@ function invPanel(){
  const ready=S.months.length>0;
  const cards=S.inv.met.map(k=>{const I=W.INVESTORS[k],cool=S.inv.cool[k]>S.t,d=Math.ceil((S.inv.cool[k]-S.t)/24),ini=I.name.split(' ').map(w=>w[0]).join('').slice(0,2);
   return `<div class="sec"><div class="inv"><span class="av" style="background:${I.color}">${esc(ini)}</span><div style="flex:1"><b>${esc(I.name)}</b><small style="display:block;color:var(--dim)">${esc(I.role)} · checks of ${$m(I.min)}–${$m(I.max)}</small><p class="note" style="margin-top:4px">${esc(I.bio)}</p></div></div>
-  <button class="btn ${cool||!ready?'':'pri'} wide" style="margin-top:8px" data-act="pitch" data-k="${k}" ${cool||!ready?'disabled':''}>${!ready?'Close your first month to pitch':cool?`Follow up in ${d} day${d===1?'':'s'}`:'Pitch'}</button></div>`}).join('');
+  <button class="btn ${cool||!ready?'':'pri'} wide" style="margin-top:8px" data-act="pitch" data-k="${k}" ${cool||!ready?'disabled':''}>${!ready?(fbro()?'Close your first month to pitch':'Finish your first month to pitch'):cool?`Follow up in ${d} day${d===1?'':'s'}`:'Pitch'}</button></div>`}).join('');
  return `<div class="sec"><h4>Cap table</h4><table class="fs">${cap.map(c=>`<tr><td>${esc(c.who)}</td><td>${(c.pct*100).toFixed(1)}%</td></tr>`).join('')}</table><p class="note">Investors pay cash for a share of the company. The more you raise, the less of it you own.</p></div>
  ${cards}<div class="sec"><p style="margin:0">Meet more investors at a networking dinner in Clarendon.</p><button class="btn wide" style="margin-top:8px" data-act="network">Go to a networking dinner · $250</button></div>`;
 }
@@ -702,10 +728,10 @@ function pitchModal(){
 }
 function termModal(note){
  const o=OFFER,I=W.INVESTORS[o.k],post=o.pre+o.amt,pct=o.amt/post,mine=(S.cap?S.cap[0].pct:1)*(1-pct);
- sheet(`<h2>Term sheet from ${esc(I.name)}</h2>${note?`<p class="quote">${esc(note)}</p>`:''}
- <div class="lines"><div><span>Investment</span><b>${$m(o.amt)}</b></div><div><span>Pre-money valuation</span><span>${$m(o.pre)}</span></div><div><span>Post-money valuation</span><span>${$m(post)}</span></div><div class="t"><span>They get</span><span>${(pct*100).toFixed(1)}%</span></div><div><span>You’d own after</span><span>${(mine*100).toFixed(1)}%</span></div></div>
+ sheet(`<h2>${fbro()?'Term sheet from':'An offer from'} ${esc(I.name)}</h2>${note?`<p class="quote">${esc(note)}</p>`:''}
+ <div class="lines"><div><span>Investment</span><b>${$m(o.amt)}</b></div>${fbro()?`<div><span>Pre-money valuation</span><span>${$m(o.pre)}</span></div><div><span>Post-money valuation</span><span>${$m(post)}</span></div>`:`<div><span>What they say you’re worth</span><span>${$m(o.pre)}</span></div>`}<div class="t"><span>They get</span><span>${(pct*100).toFixed(1)}%</span></div><div><span>You’d own after</span><span>${(mine*100).toFixed(1)}%</span></div></div>
  <button class="btn pri wide" data-act="termAccept">Accept and sign</button>
- ${o.counters<2?'<button class="btn wide" data-act="termCounter" data-k="val">Push for a higher valuation</button><button class="btn wide" data-act="termCounter" data-k="amt">Ask for more money</button>':''}
+ ${o.counters<2?'<button class="btn wide" data-act="termCounter" data-k="val">'+(fbro()?'Push for a higher valuation':'Tell them you’re worth more')+'</button><button class="btn wide" data-act="termCounter" data-k="amt">Ask for more money</button>':''}
  <button class="btn wide" data-act="termWalk">Walk away</button>`);
 }
 function moneyPanel(){
@@ -719,10 +745,10 @@ function moneyPanel(){
  }
  if(S.diff==='n'){
   const L=(a,b,c)=>`<tr class="${c||''}"><td>${a}</td><td>${b}</td></tr>`;
-  const tbl=(p,label)=>`<table class="fs">${L('Sales',$m(p.rev))}${L('Ingredients','−'+$m(p.cogs),'ind')}${L('Staff','−'+$m(p.wages),'ind')}${L('Rent','−'+$m(p.rent),'ind')}${L('Everything else','−'+$m(p.other),'ind')}${p.tax!=null?L('Taxes',(p.tax<0?'+':'−')+$m(Math.abs(p.tax)),'ind'):''}${L(label,`<span class="${p.ni>=0?'pos':'neg'}">${$m(p.ni)}</span>`,'t')}</table>`;
+  const tbl=(p,label)=>`<table class="fs">${L('Sales',$m(p.rev))}${L('Supplies','−'+$m(p.cogs),'ind')}${L('Staff','−'+$m(p.wages),'ind')}${L('Rent','−'+$m(p.rent),'ind')}${L('Everything else','−'+$m(p.other),'ind')}${p.tax!=null?L('Taxes',(p.tax<0?'+':'−')+$m(Math.abs(p.tax)),'ind'):''}${L(label,`<span class="${p.ni>=0?'pos':'neg'}">${$m(p.ni)}</span>`,'t')}</table>`;
   const cur={rev:x.rev,cogs:x.cogs,wages:x.m.wages,rent:x.m.rent,other:x.m.util+x.m.mkt+x.m.other,ni:x.op};
   return `<div class="kpis"><div class="kpi"><small>Cash</small><b class="${S.cash<0?'neg':''}">${$m(S.cash)}</b></div><div class="kpi"><small>Sales today</small><b>${$m(today)}</b></div></div>
-  <div class="sec"><h4>This month so far</h4>${tbl(cur,'Profit so far')}<p class="note">Utilities, loan interest, equipment wear and taxes get added when the month closes.</p></div>
+  <div class="sec"><h4>This month so far</h4>${tbl(cur,'Profit so far')}<p class="note">Bills, loan interest, equipment wear and taxes get added at the end of the month.</p></div>
   ${last?`<div class="sec"><h4>Last month (Month ${last.month})</h4>${tbl({rev:last.pl.rev,cogs:last.pl.cogs,wages:last.pl.wages+last.pl.ptax,rent:last.pl.rent,other:last.pl.util+last.pl.mkt+last.pl.other+last.pl.dep+last.pl.int,tax:last.pl.tax,ni:last.pl.ni},'Profit')}</div>`:''}
   <div class="sec"><h4>Daily sales</h4>${spark(days)||'<p class="note" style="margin:0">Check back after a couple of days.</p>'}</div>${taxBox()}${bank()}`;
  }
@@ -750,7 +776,7 @@ function moneyPanel(){
  }else if(offTab==='cf'){
   if(!last)body=`<div class="sec"><p style="margin:0">The first cash flow statement posts when Month 1 closes.</p></div>`;
   else{const c=last.cf;body=`<div class="sec"><h4>Cash flow · Month ${last.month}</h4><table class="fs">${R('Beginning cash',f(c.begin))}${R('Operating activities',f(c.op),undefined,'ind')}${R('Investing activities',f(c.inv),undefined,'ind')}${R('Financing activities',f(c.fin),undefined,'ind')}${R('Net change in cash',f(c.net),undefined,'t')}${R('Ending cash',f(c.end),undefined,'t')}</table>
-  <p class="note">Investing is ovens, buildout and deposits. Financing is loans, loan principal and money from you or investors. Interest is in operating.</p></div>`}
+  <p class="note">Investing is equipment, buildout and deposits. Financing is loans, loan principal and money from you or investors. Interest is in operating.</p></div>`}
  }else if(offTab==='ue'){
   body=S.shops.map(s=>{const T=W.T_(s),q=W.qualOf(s),cogs=q.cogs*S.mods.cogsMul,st=s.price*W.taxRates(S).sales,cm=s.price-cogs,hrs=T.close-T.open;
    const wages=s.emps.reduce((a,e)=>a+e.wage,0)*hrs*30*(1+W.DIFF.fb.payrollTax);
@@ -798,35 +824,36 @@ function dailyBox(){
 /* ---------------- modals ---------------- */
 const modalQ=[];
 function queueModal(fn){modalQ.push(fn);if(!modalOpen)nextModal()}
-function nextModal(){const fn=modalQ.shift();if(!fn){modalOpen=false;$('modal').classList.remove('on');return}modalOpen=true;fn();$('modal').classList.add('on')}
+function nextModal(){const fn=modalQ.shift();if(!fn){modalOpen=false;$('modal').classList.remove('on');$('modal').style.zIndex='';return}modalOpen=true;fn();$('modal').classList.add('on')}
 function sheet(html){$('sheet').innerHTML=html;$('sheet').scrollTop=0}
 function doneModal(){nextModal();hud();renderPanel(true);renderCard()}
 function eventModal(){
  if(!S.queue.length)return nextModal();
  const v=W.eventView(S,S.queue[0]);const ini=v.who.name.split(' ').map(w=>w[0]).join('').slice(0,2);
- sheet(`<div class="who"><span class="av" style="background:${v.who.color}">${esc(ini)}</span><div><b>${esc(v.who.name)}</b><small>${esc(v.who.role)}</small></div></div><h2>${esc(v.title)}</h2><p class="quote">${esc(v.text)}</p>
+ sheet(`<div class="who"><span class="av" style="background:${v.who.color}">${esc(ini)}</span><div><b>${esc(v.who.name)}</b><small>${esc(v.who.role)}</small></div></div><h2>${esc(v.title)}</h2><p class="quote">${esc(v.text)}</p>${youRow()}
  ${v.opts.map((o,i)=>`<button class="opt" data-act="evPick" data-i="${i}">${esc(o.t)}${o.shady?'<span class="sh">🤫 SHADY</span>':''}</button>`).join('')}`);
 }
 function monthModal(st){
- const p=st.pl,good=p.ni>=0;
- const fb=S.diff==='fb';
- sheet(`<h2>Month ${st.month} is closed ${good?'🎉':'😬'}</h2><p>${good?'You made money. Your accountant era is paying off.':'A loss this month. Check the Office to see where the money went.'}</p>
- ${st.budget?`<p class="note">Budget was ${$m(st.budget.rev)} revenue and ${$m(st.budget.ni)} net income. Forecast accuracy: ${Math.round(100*(S.accuracy||0))}%.</p>`:''}<div class="lines"><div><span>Sales</span><b>${$m(p.rev)}</b></div><div><span>Cost of sales</span><span>−${$m(p.cogs)}</span></div><div><span>Staff${fb?' + payroll tax':''}</span><span>−${$m(p.wages+p.ptax)}</span></div><div><span>Rent + utilities</span><span>−${$m(p.rent+p.util)}</span></div><div><span>Marketing + other</span><span>−${$m(p.mkt+p.other)}</span></div>${p.dep?`<div><span>Depreciation</span><span>−${$m(p.dep)}</span></div>`:''}${p.int?`<div><span>Interest</span><span>−${$m(p.int)}</span></div>`:''}${p.tax?`<div><span>Taxes</span><span>${p.tax<0?'+':'−'}${$m(Math.abs(p.tax))}</span></div>`:''}
- <div class="t"><span>${good?'Profit':'Loss'}</span><span class="${good?'pos':'neg'}">${$m(p.ni)}</span></div></div>
- <p class="note">${num(p.pizzas)} sales, ${num(p.lost)} customers walked out.${fb?' Full statements are in the Office.':''}</p>
- <button class="btn pri wide" data-act="ok">Back to work</button>${fb?'<button class="btn wide" data-act="seeBooks">Open the books</button>':''}`);
+ const p=st.pl,good=p.ni>=0,left=`<span class="${good?'pos':'neg'}">${$m(p.ni)}</span>`,ln=(a,v)=>v?`<div><span>${a}</span><span>${v<0?'+':'−'}${$m(Math.abs(v))}</span></div>`:'';
+ if(S.diff==='br')return sheet(`<h2>Month ${st.month}: ${good?'you ate 🎉':'oof 😬'}</h2><div class="big ${good?'pos':'neg'}" style="font-size:44px;text-align:center">${good?'+':''}${$m(p.ni)}</div><p style="text-align:center">${good?`${num(p.pizzas)} ${unitWord()}. Line went up.`:'It happens to the prettiest of us. Next month.'}</p><button class="btn pri wide" data-act="ok">${good?'Slay. Next':'Moving on'}</button>`);
+ if(S.diff==='n')return sheet(`<h2>Month ${st.month} is done ${good?'🎉':'😬'}</h2><p>${good?'You made money! Here’s where it all went.':'You lost money this month. Here’s where it went.'}</p>${st.budget?`<p class="note">You guessed ${$m(st.budget.rev)} in sales and were ${Math.round(100*(S.accuracy||0))}% right.</p>`:''}
+ <div class="lines"><div><span>Sales</span><b>${$m(p.rev)}</b></div>${ln('Supplies',p.cogs)}${ln('Staff',p.wages+p.ptax)}${ln('Rent',p.rent)}${ln('Ads',p.mkt)}${ln('Bills and everything else',p.util+p.other+p.dep+p.int)}${ln('Taxes to set aside',p.tax)}<div class="t"><span>What you ${good?'kept':'lost'}</span>${left}</div></div>
+ <p class="note">${num(p.pizzas)} ${unitWord()}${p.lost?`, and ${num(p.lost)} people walked out`:''}.</p><button class="btn pri wide" data-act="ok">Back to work</button>`);
+ sheet(`<h2>Month ${st.month} is closed</h2><p>${good?`Net margin ${p.rev?Math.round(100*p.ni/p.rev):0}%. ${st.cf.net<0?'Profitable, but cash went down. Check the cash flow statement.':'Profitable and cash positive.'}`:'A net loss. Start with wages as a share of revenue.'}</p>
+ ${st.budget?`<p class="note">Budget: ${$m(st.budget.rev)} revenue, ${$m(st.budget.ni)} net income. Forecast accuracy: ${Math.round(100*(S.accuracy||0))}%.</p>`:''}<div class="lines"><div><span>Revenue</span><b>${$m(p.rev)}</b></div>${ln('Cost of sales',p.cogs)}${ln('Wages and payroll tax',p.wages+p.ptax)}${ln('Rent and utilities',p.rent+p.util)}${ln('Marketing and other',p.mkt+p.other)}${ln('Depreciation',p.dep)}${ln('Interest',p.int)}${ln('Taxes',p.tax)}<div class="t"><span>Net ${good?'income':'loss'}</span>${left}</div><div><span>Net change in cash</span><span class="${st.cf.net>=0?'pos':'neg'}">${$m(st.cf.net)}</span></div></div>
+ <button class="btn pri wide" data-act="ok">Back to work</button><button class="btn wide" data-act="seeBooks">Open the books</button>`);
 }
 const storyKey=()=>S.story.ch+':'+S.story.step;
 function storyModal(){
  const y=S.story;
  if(y.ch===2&&!y.step){const good=y.end1==='investor';return sheet(`<h2>Chapter 1 complete!</h2><p class="quote">${good?'A stranger in a very good coat: “I’ve watched this place for a month. You turned a profit. Most people don’t.” They leave a cashier’s check for $2,000.':'A regular slides you an envelope: “I heard it was a rough month. Don’t you dare close.” There’s $500 inside.'}</p>
   <p><b style="color:#fff">Unlocked: buy your building.</b> Find it at the bottom of the Shop tab.</p><p class="note">Chapter 2: Getting Established. People have noticed you. Not all of them are nice.</p><button class="btn pri wide" data-act="ok">Bring it on</button>`)}
- if(y.done){const I=y.who&&W.INVESTORS[y.who];return sheet(`<h2>Chapter 2 complete!</h2><p class="quote">${y.end2==='investor'?`You beat your own budget. ${esc(I.name)} wants a meeting: “I don’t do coffee. I do numbers. Bring yours.”`:y.end2==='dev'?'Monique Bellamy, real estate developer: “Solid books. I like solid. Let’s get you out of that lease.” She’ll get you a lower down payment and a better mortgage rate.':'You scraped by, and the block respects it. The neighborhood association hands you $3,000 and a casserole.'}</p><p class="note">The Franchise Era comes in a later update. The city keeps running, so keep growing.</p><button class="btn pri wide" data-act="${y.end2==='investor'?'goInv':'ok'}">${y.end2==='investor'?'Meet them':'Let’s go'}</button>`)}
+ if(y.done){const I=y.who&&W.INVESTORS[y.who];return sheet(`<h2>Chapter 2 complete!</h2><p class="quote">${y.end2==='investor'?`${S.diff==='br'?'You’re making real money.':fbro()?'You beat your own budget.':'You beat your own guess.'} ${esc(I.name)} wants a meeting: “I don’t do coffee. I do numbers. Bring yours.”`:y.end2==='dev'?'Monique Bellamy, real estate developer: “Solid business. I like solid. Let’s get you out of that lease.” She’ll get you a lower down payment and a better mortgage rate.':'You scraped by, and the block respects it. The neighborhood association hands you $3,000 and a casserole.'}</p><p class="note">The Franchise Era comes in a later update. The city keeps running, so keep growing.</p><button class="btn pri wide" data-act="${y.end2==='investor'?'goInv':'ok'}">${y.end2==='investor'?'Meet them':'Let’s go'}</button>`)}
  if(y.ch===2){const g=W.STORY2[y.got[y.got.length-1]],left=4-y.got.length;return sheet(`<h2>Goal done ✓</h2><p><b style="color:#fff">${esc(W.goalText(S,g))}</b></p><p>${left} more to finish Chapter 2.</p><button class="btn pri wide" data-act="ok">On it</button>`)}
  const done=W.STORY[y.step-1],next=W.STORY[y.step];
  sheet(`<h2>Goal done ✓</h2><p><b style="color:#fff">${esc(done.goal)}</b></p><p>Next up: ${esc(next.goal)}.</p>${STORY_TIPS[y.step]?`<p class="note">${STORY_TIPS[y.step]}</p>`:''}<button class="btn pri wide" data-act="ok">On it</button>`);
 }
-const STORY_TIPS={1:'Your busiest hours are the rushes. Jump in when the 🔥 shows up on your shop.',2:'Stars come from good quality at a fair price, and from not making people wait.',3:'A month closes every 30 days. Watch wages and rent in the Office.'};
+const STORY_TIPS={1:'Your busiest hours are the rushes. Jump in when the 🔥 shows up on your shop.',2:'Stars come from good quality at a fair price, and from not making people wait.',3:'A month is 30 days. Keep an eye on staff and rent in the Office.'};
 function introModal(){
  const D=W.DIFF[S.diff];
  sheet(`<h2>Day 1</h2><p class="quote">You just quit your job. You have ${$m(D.cash)} in savings, a business name, and a dream.</p>
@@ -855,8 +882,8 @@ function settingsModal(){
  sheet(`<h2>Settings</h2>
  <div class="toggle"><div class="lab">Pop-up events<small>When off, the game makes the safe choice for you</small></div><button class="sw ${S.popups?'on':''}" data-act="tgl" data-k="popups" aria-label="Pop-up events"></button></div>
  <div class="toggle"><div class="lab">Auto-manager<small>Hires, cuts shifts and buys flyers for you</small></div><button class="sw ${S.autoMgr?'on':''}" data-act="tgl" data-k="autoMgr" aria-label="Auto-manager"></button></div>
- <p class="note">Difficulty: ${W.DIFF[S.diff].label} · ${S.style==='story'?'Story':'Sandbox'} · founder ${esc(S.founder)}. Your game saves on this device.</p>
- <button class="btn wide" data-act="saves">Your saves</button><button class="btn pri wide" data-act="ok">Done</button>`);
+ ${S.diff==='br'?`<div class="toggle"><div class="lab">Show Plan and Investors<small>For when you feel like being a CEO CEO</small></div><button class="sw ${S.more?'on':''}" data-act="tgl" data-k="more" aria-label="Show Plan and Investors"></button></div>`:''}<p class="note">Difficulty: ${W.DIFF[S.diff].label} · ${S.style==='story'?'Story':'Sandbox'} · founder ${esc(S.founder)}. Your game saves on this device.</p>
+ <button class="btn wide" data-act="look">Change your look</button><button class="btn wide" data-act="saves">Your saves</button><button class="btn wide" data-act="code">Backup code</button><button class="btn wide" data-act="fb">Send feedback</button><button class="btn pri wide" data-act="ok">Done</button>`);
 }
 function rivalModal(id){
  const r=(S.rivals||[]).find(x=>x.id===id);if(!r)return sheet('<h2>They’re gone</h2><p>That location already closed.</p><button class="btn pri wide" data-act="ok">Love that</button>');
@@ -878,7 +905,7 @@ function savesModal(note){
  sheet(`<h2>Your saves</h2>${note?`<p class="quote">${esc(note)}</p>`:'<p>Three saves, three empires. A save’s mode is locked in, so start a new one to try another. The ones you’re not playing wait for you.</p>'}
  ${SLOTS.map(n=>{const i=slotInfo(n);return i?`<button class="slot ${n===SLOT?'on':''}" data-act="slot" data-n="${n}"><span class="e">${i.icon}</span><span class="lab"><b>${esc(i.name)}</b><small>${esc(i.line)}</small><small>${esc(i.money)}</small></span>${n===SLOT?'<span class="tag2">Playing</span>':''}</button>`
   :`<button class="slot empty" data-act="slotNew" data-n="${n}"><span class="e">＋</span><span class="lab"><b>New game</b><small>Save ${n} is empty</small></span></button>`}).join('')}
- ${S?'<button class="btn pri wide" data-act="ok">Back to the city</button>':''}`);
+ <button class="btn wide" data-act="codeIn">Restore from a backup code</button>${S?'<button class="btn pri wide" data-act="ok">Back to the city</button>':''}`);
 }
 function slotModal(n){
  const i=slotInfo(n);if(!i)return savesModal();
@@ -917,6 +944,8 @@ function buildingBox(s){
 
 /* taxes: filed at the county building */
 let FILE=null;
+// Finance Bro speaks accountant. Brain Rot and Normal never do.
+const fbro=()=>S.diff==='fb';
 const pct1=v=>(Math.round(v*1000)/10)+'%';
 const taxOwed=()=>S.bills.reduce((a,b)=>a+W.taxDue(S,b),0),daysLeft=b=>Math.max(0,Math.ceil((b.due-S.t)/24));
 function taxLine(){return S.L.lien>.5?`Lien: ${$m(S.L.lien)}. No loans, no new shops`:S.bills.length?`${$m(taxOwed())} due in ${daysLeft(S.bills[0])} days`:'All caught up'}
@@ -996,19 +1025,19 @@ document.addEventListener('click',e=>{
   case 'hire':{const r=W.hire(S,shopSel,+b.dataset.c);fail(r);if(r.ok)tip('hire');if(r.ok)toast(`${r.e.name} starts tomorrow.`,'good');renderPanel(true);break}
   case 'postJob':fail(W.postJob(S));renderPanel(true);hud();break;
   case 'plan':{const p=PLAN[+b.dataset.id],f=b.dataset.f;p[f]=Math.max(f==='price'?1:0,p[f]+ +b.dataset.d);renderPanel(true);break}
-  case 'lockBudget':{const bg=W.lockBudget(S,W.forecast(S,PLAN));toast(`Budget locked for Month ${bg.month}.`,'err');renderPanel(true);break}
+  case 'lockBudget':{const bg=W.lockBudget(S,W.forecast(S,PLAN));toast(fbro()?`Budget locked for Month ${bg.month}.`:`Guess locked for Month ${bg.month}. No take-backs. Okay, some take-backs.`,'err');renderPanel(true);break}
   case 'network':{const r=W.network(S);if(r.ok)toast(r.msg,'err');else fail(r);renderPanel(true);hud();break}
   case 'pitch':tip('pitch');PITCH={k:b.dataset.k,qs:W.pitchQuestions(S,b.dataset.k),i:0,score:0};queueModal(pitchModal);break;
   case 'pitchAns':{PITCH.score+=PITCH.qs[PITCH.i].o[+b.dataset.i][1];PITCH.i++;if(PITCH.i<PITCH.qs.length){pitchModal();break}
    const r=W.makeOffer(S,PITCH.k,PITCH.score);if(!r.ok){sheet(`<h2>Not yet</h2><p>${esc(r.msg)}</p><button class="btn pri wide" data-act="ok">OK</button>`);break}
-   if(r.pass){sheet(`<h2>They passed</h2><p class="quote">${esc(r.msg)}</p><p class="note">Better margins, growth and an accurate budget all help. You can try them again in 30 days.</p><button class="btn pri wide" data-act="ok">OK</button>`);break}
+   if(r.pass){sheet(`<h2>They passed</h2><p class="quote">${esc(r.msg)}</p><p class="note">${fbro()?'Better margins, growth and an accurate budget all help.':'Making money, growing and guessing your months right all help.'} You can try them again in 30 days.</p><button class="btn pri wide" data-act="ok">OK</button>`);break}
    OFFER=r.offer;termModal(`${W.INVESTORS[OFFER.k].name}: "I like what I’m hearing. Here’s what I can do."`);break}
   case 'termCounter':{const r=W.counter(S,OFFER,b.dataset.k);if(OFFER.dead){sheet(`<h2>Deal’s off</h2><p class="quote">${esc(r.msg)}</p><button class="btn pri wide" data-act="ok">OK</button>`);OFFER=null;break}termModal(r.msg);break}
-  case 'termAccept':{const r=W.acceptOffer(S,OFFER);const I=W.INVESTORS[OFFER.k];OFFER=null;save();hud();sheet(`<h2>Deal closed 🤝</h2><p>${esc(I.name)} wired ${$m(r.post-(r.post*(1-r.pct)))}. They own ${(r.pct*100).toFixed(1)}% and you own ${(S.cap[0].pct*100).toFixed(1)}%.</p><p class="note">On Finance Bro, it shows as investor capital on the balance sheet and as financing on the cash flow statement.</p><button class="btn pri wide" data-act="ok">Let’s spend it wisely</button>`);break}
+  case 'termAccept':{const r=W.acceptOffer(S,OFFER);const I=W.INVESTORS[OFFER.k];OFFER=null;save();hud();sheet(`<h2>Deal closed 🤝</h2><p>${esc(I.name)} wired ${$m(r.post-(r.post*(1-r.pct)))}. They own ${(r.pct*100).toFixed(1)}% and you own ${(S.cap[0].pct*100).toFixed(1)}%.</p>${fbro()?'<p class="note">It shows as investor capital on the balance sheet and as financing on the cash flow statement.</p>':''}<button class="btn pri wide" data-act="ok">Let’s spend it wisely</button>`);break}
   case 'termWalk':OFFER=null;doneModal();break;
   case 'openType':OPENTYPE=b.dataset.k;openAskModal(W.tile(S,+b.dataset.x,+b.dataset.y));break;
   case 'renameShop':queueModal(()=>nameModal('shop',shopSel));break;
-  case 'closeAsk':queueModal(()=>sheet(`<h2>Close ${esc(s.name)}?</h2><p>You’ll sell the ovens for about 40% of their value and get your deposit back. The loss on the equipment hits this month’s books. This can’t be undone.</p><button class="btn danger wide" data-act="closeDo" data-id="${s.id}">Close it</button><button class="btn wide" data-act="ok">Keep it open</button>`));break;
+  case 'closeAsk':queueModal(()=>sheet(`<h2>Close ${esc(s.name)}?</h2><p>You’ll sell the equipment for about 40% of their value and get your deposit back. ${fbro()?'The loss on the equipment hits this month’s P&L.':'The rest of what you spent on equipment is gone.'} This can’t be undone.</p><button class="btn danger wide" data-act="closeDo" data-id="${s.id}">Close it</button><button class="btn wide" data-act="ok">Keep it open</button>`));break;
   case 'closeDo':W.closeShop(S,id,'you closed it');shopSel=null;doneModal();save();break;
   case 'rush':startRush(id);break;
   case 'openAsk':{const t=W.tile(S,+b.dataset.x,+b.dataset.y);queueModal(()=>openAskModal(t));break}
@@ -1018,10 +1047,23 @@ document.addEventListener('click',e=>{
   case 'nameSave':{const v=($('nameIn').value||'').trim();if(v){if(b.dataset.kind==='co'){const old=S.name;S.name=v;S.shops.forEach(x=>{if(x.name===old)x.name=v;else if(x.name.startsWith(old+' #'))x.name=v+x.name.slice(old.length)})}else{const x=S.shops.find(x=>x.id===+b.dataset.id);if(x)x.name=v}save()}doneModal();break}
   case 'iv':{if(!canInterview())break;const v=W.interview(S,+b.dataset.c);if(!v||v.done)break;IV={id:+b.dataset.c,m:v.qs.map(()=>null)};queueModal(ivModal);break}
   case 'ivMark':IV.m[+b.dataset.i]=+b.dataset.v;{const y=$('sheet').scrollTop;ivModal();$('sheet').scrollTop=y}break;
-  case 'ivEnd':{const v=W.endInterview(S,IV.id,IV.m),c=S.board.find(c=>c.id===IV.id);save();sheet(`<h2>You read ${v.right} of ${v.qs.length} right</h2><p class="quote">${esc(v.verdict)}</p>${(no=>`<button class="btn ${no?'':'pri'} wide" data-act="ivHire" data-c="${c.id}" style="order:${no?2:1}">Hire ${esc(c.name)}${no?' anyway':''}</button><button class="btn ${no?'pri':''} wide" data-act="ok" style="order:${no?1:2}">Pass</button>`)(/Hard pass/.test(v.verdict))}`);break}
+  case 'ivEnd':{const v=W.endInterview(S,IV.id,IV.m),c=S.board.find(c=>c.id===IV.id);save();sheet(`<h2>You read ${v.right} of ${v.qs.length} right</h2><p class="quote">${esc(v.verdict)}</p>${v.qs.filter(q=>q.bad||!q.got).map(q=>`<p style="font-size:14px"><b style="color:${q.got?'var(--money)':'var(--bad)'}">${q.bad?q.got?'Caught it':'You missed it':'That one was honest'}:</b> “${esc(q.a)}” ${esc(q.why||'')}</p>`).join('')}${(no=>`<button class="btn ${no?'':'pri'} wide" data-act="ivHire" data-c="${c.id}" style="order:${no?2:1}">Hire ${esc(c.name)}${no?' anyway':''}</button><button class="btn ${no?'pri':''} wide" data-act="ok" style="order:${no?1:2}">Pass</button>`)(/Hard pass/.test(v.verdict))}`);break}
   case 'ivHire':{const x=W.hire(S,shopSel,+b.dataset.c);fail(x);if(x.ok)toast(`${x.e.name} starts tomorrow.`,'good');doneModal();break}
   case 'buyBldg':{const sh=S.shops.find(x=>x.id===id),q=W.buildingTerms(S,sh);queueModal(()=>sheet(`<h2>Buy the building?</h2><p>${$m(q.down)} today, then ${$m(q.pmt)} a month for 20 years. No more rent at ${esc(sh.name)}, and you get your ${$m(sh.deposit)} deposit back.</p>${S.cash-q.down<8000?'<p class="note" style="color:var(--gold)">That leaves you light on cash. Payroll doesn’t accept bricks.</p>':''}<button class="btn pri wide" data-act="buyDo" data-id="${id}">Sign the papers</button><button class="btn wide" data-act="ok">Not yet</button>`));break}
   case 'buyDo':{const x=W.buyBuilding(S,id);save();sheet(x.ok?'<h2>You’re a property owner 🔑</h2><p class="quote">No landlord. No rent. If the toilet breaks at 2 AM, that’s you, babe.</p><button class="btn pri wide" data-act="ok">Worth it</button>':`<h2>Not yet</h2><p class="quote">${esc(x.msg)}</p><button class="btn pri wide" data-act="ok">OK</button>`);hud();break}
+  case 'mkTab':{const y=$('mkS').querySelector('.say');if(y)y.classList.add('off')}makerTab(b.dataset.k);break;
+  case 'mkCol':MK.m[b.dataset.f]=+b.dataset.i;markOn();makerShow();makerThumbs();break;
+  case 'mkPick':if(MK.tab==='acc')MINI.toggle(MK.m,b.dataset.k);else MK.m[MK.tab]=b.dataset.k;markOn();makerShow();if(MK.tab==='acc')makerThumbs();break;
+  case 'mkRand':MK.m=MINI.random();makerTab(MK.tab);break;
+  case 'mkDone':{const {m,done}=MK;MK=null;$('maker').classList.remove('on');$('maker').innerHTML='';rushOn=false;done(m);break}
+  case 'look':doneModal();openMaker(S.mini||MINI.messy(),'New era? New look. Go off.',m=>{S.mini=m;save();refreshMe()});break;
+  case 'upFix':$('modal').classList.remove('on');openMaker(MINI.messy(),'Give me face. Give me body. Give me CEO.',m=>{S.mini=m;save();refreshMe();doneModal()});break;
+  case 'code':codeModal();break;
+  case 'codeCopy':copy($('codeT').value).then(ok=>toast(ok?'Copied. Put it somewhere safe.':'Copying is blocked. Press and hold the code instead.',ok?'good':'err'));break;
+  case 'codeIn':restoreModal();break;
+  case 'codeDo':restoreCode();break;
+  case 'fb':sheet('<h2>Tell me everything</h2><p>What’s fun, what’s broken, what made you scream. Your mode, game day and cash get added so I know what you were up to.</p><textarea class="code" id="fbT" style="font:16px system-ui" placeholder="Be honest, babe"></textarea><button class="btn pri wide" data-act="fbGo">Send it</button><button class="btn wide" data-act="ok">Never mind</button>');break;
+  case 'fbGo':feedback();break;
   case 'help':queueModal(helpModal);break;
   case 'howWin':winCard();break;
   case 'tourAgain':S.tour=S.shops.length?1:0;TOUR[0].seen=null;closePanel();doneModal();break;
@@ -1030,7 +1072,7 @@ document.addEventListener('click',e=>{
   case 'tipOk':tipNow=null;lastTip=performance.now();hideBubble();save();break;
   case 'feedNext':feedNext();break;
   case 'feedSkip':feedDone();break;
-  case 'goInv':doneModal();offMain='inv';openPanel('office');break;
+  case 'goInv':S.more=true;doneModal();offMain='inv';openPanel('office');break;
   case 'tapeGo':doneModal();startTape();break;
   case 'tapeQuit':endTape();break;
   case 'county':countyModal();break;
@@ -1045,7 +1087,7 @@ document.addEventListener('click',e=>{
   case 'lienPay':fail(W.payLien(S));save();hud();countyModal();break;
   case 'ctl':fail(W.buyControl(S,S.shops.find(x=>x.id===shopSel)||S.shops[0],b.dataset.k));renderPanel(true);hud();break;
   case 'bg':S.bg=!S.bg;renderPanel(true);break;
-  case 'shave':S.shave=!S.shave;renderPanel(true);save();if(S.shave&&!S.flags.shaveTold){S.flags.shaveTold=1;queueModal(()=>sheet(`<h2>Rounding timecards down?</h2><p class="quote">Bold. Your crew isn’t dumb, and the Department of Labor definitely isn’t.</p><button class="btn danger wide" data-act="ok">I’ll risk it</button><button class="btn pri wide" data-act="unshave">Turn it off</button>`))}break;
+  case 'shave':S.shave=!S.shave;renderPanel(true);save();if(S.shave&&!S.flags.shaveTold){S.flags.shaveTold=1;queueModal(()=>sheet(`<h2>Quick question</h2><p class="quote">Rounding timecards down? Bold. Your crew isn’t dumb, and the Department of Labor definitely isn’t.</p><button class="btn danger wide" data-act="ok">I’ll risk it</button><button class="btn pri wide" data-act="unshave">Turn it off</button>`))}break;
   case 'unshave':S.shave=false;doneModal();break;
   case 'askEmp':queueModal(()=>askModal(+b.dataset.e));break;
   case 'confront':{const x=W.confront(S,shopSel,+b.dataset.e);if(x.caught){if(S.queue.length)eventModal();else doneModal();save();break}sheet(`<h2>${x.ok?'That was awkward':'Not again'}</h2><p class="quote">${esc(x.text||x.msg)}</p><button class="btn pri wide" data-act="ok">Okay</button>`);break}
@@ -1154,13 +1196,15 @@ function startFeed(){feedAt=0;rushOn=true;$('feed').innerHTML=FEED.map((c,i)=>`<
 function feedNext(){feedAt++;if(feedAt>=FEED.length)return feedDone();[...$('feed').querySelectorAll('.fc')].forEach((c,i)=>{c.style.transform=`translateY(${(i-feedAt)*100}%)`});$('feedGo').textContent=feedAt===FEED.length-1?'Quit my job':feedAt===3?'...go on':'Keep scrolling'}
 function feedDone(){$('feed').classList.remove('on');$('feed').innerHTML='';rushOn=false;queueModal(introModal)}
 
+// Chris's own lines (from UPDATE-1-PLAN.md) play word for word in every mode. A mode may add a short practical note after, never change the line.
+const his=(line,add)=>{const o={};for(const m of ['br','n','fb'])o[m]=line+(add&&add[m]?` <span class="add">${add[m]}</span>`:'');return o};
 const byMode=x=>typeof x==='string'?x:(x[S.diff]||x.n);
 // One pointer at a time, one tap per step, skippable. S.tour is the step number, or gone once finished.
 const TOUR=[
  {at:()=>'#card .go',pos:'top',say:{br:'Hi, I’m Tax Mamí Chris! Tap <i>Open here</i>. That’s it. That’s the step.',n:'Hi, I’m Tax Mamí Chris! Every empire needs a storefront. Tap <i>Open here</i>, or pick another red FOR LEASE pin.',fb:'I’m Tax Mamí Chris. Rent is a fixed cost: you owe it even on a slow day. Busy corners cost more. Tap <i>Open here</i> or compare other FOR LEASE pins.'},done:()=>S.shops.length>0},
- {at:()=>panelTab==='shop'?'[data-act=price][data-d="1"]':'[data-tab=shop]',pos:()=>panelTab==='shop'?'bot':'top',say:()=>panelTab==='shop'?byMode({br:'This is your price. Too low? Broke. Too high? Lonely. Leave it, it’s fine.',n:'This is your price. Babe… if it’s too low, you’re fueling the economy for free. Know your worth. Too high and people walk.',fb:'Price drives everything. Each sale leaves you price minus cost: that’s your contribution margin, and it pays the rent. Know your worth.'}):'You’re OPEN! Now tap <i>Shop</i> so we can talk about money.',next:()=>panelTab==='shop'},
- {at:()=>null,pos:'top',enter:()=>closePanel(),say:'When you see a 🔥 on your shop, that’s a rush. If money’s tight, play it! You get extra tips. If not, that’s okay, the work continues. It’s always optional.',next:()=>true},
- {at:()=>panelTab==='office'?null:'[data-tab=office]',pos:()=>panelTab==='office'?'bot':'top',say:()=>panelTab==='office'?byMode({br:'Your money lives here. If the line goes up, we’re happy.',n:'Being a CEO starts with: what do we do next, and where does the money go? This is where you find out. Your team lives here too.',fb:'Being a CEO starts with: what do we do next, and where does the money go? P&L says if you’re profitable. Cash flow says if you’re alive. They are not the same.'}):'Last stop. Tap <i>Office</i>.',next:()=>panelTab==='office'} ];
+ {at:()=>panelTab==='shop'?'[data-act=price][data-d="1"]':'[data-tab=shop]',pos:()=>panelTab==='shop'?'bot':'top',say:()=>panelTab==='shop'?byMode(his('Babe… you’re fueling the economy. Know your worth.',{br:'This is your price. It’s fine where it is.',n:'This is your price. Too high and people walk, too low and you work for free.',fb:'Price minus cost is your contribution margin. It pays the rent.'})):'You’re OPEN! Now tap <i>Shop</i> so we can talk about money.',next:()=>panelTab==='shop'},
+ {at:()=>null,pos:'top',enter:()=>closePanel(),say:his('If money’s tight, play the rush! You get extra tips. If not, that’s okay, the work continues.',{br:'Look for the 🔥 on your shop. Always optional.',n:'Look for the 🔥 on your shop. Rushes are always optional.',fb:'Look for the 🔥 on your shop. Always optional, and worth less if you play them back to back.'}),next:()=>true},
+ {at:()=>panelTab==='office'?null:'[data-tab=office]',pos:()=>panelTab==='office'?'bot':'top',say:()=>panelTab==='office'?byMode(his('Being a CEO starts with: what do we do next, and where does the money go?',{br:'Your money lives here. Line go up, good.',n:'This is where you find out. Your team lives here too.',fb:'The P&L says if you’re profitable. Cash flow says if you’re alive.'})):'Last stop. Tap <i>Office</i>.',next:()=>panelTab==='office'} ];
 const WIN={br:['Open a shop. The auto-manager runs it.','Tap a 🔥 rush when you feel like it.','Watch the number go up. Open another one.'],n:['Keep people from walking out: hire when the line gets long.','Charge what you’re worth, and keep the stars up.','Save cash for taxes and rent. Then open shop number two.'],fb:['Protect your cash. Profit on paper doesn’t make payroll.','Watch wages against sales. Your team is your biggest cost.','Lock a budget, beat it, and use good books to raise or borrow for growth.']};
 const winCard=()=>sheet(`<div class="said"><span class="tm">TM</span><span><b>How to win</b></span></div><ul class="steps">${WIN[S.diff].map((t,i)=>`<li><span class="ck">${i+1}</span><div>${esc(t)}</div></li>`).join('')}</ul><p class="note">Lost? The <b style="color:#fff">?</b> next to your cash is always there.</p><button class="btn pri wide" data-act="ok">Let’s get this hustle on</button>`);
 
@@ -1168,15 +1212,15 @@ const inv0=()=>S.months[S.months.length-1];
 // Each tip shows once per save, the first time it matters.
 const TIPS={
  open:{when:()=>false},
- walk:{when:()=>S.stats.lost>=3,say:{br:'People are leaving. Rude. The auto-manager will hire someone.',n:'Service sucks! Either pay for help, upgrade your life, or get it together STAT. Office, then Team.',fb:'Service sucks! Every walkout is margin you already paid rent to earn. Hire if one more person’s wage is less than the sales you’re losing.'}},
- profit:{when:()=>inv0()&&inv0().pl.ni>0,say:{br:'PROFIT! Birkin bags otw!',n:'BIRKIN BAGS OTW! But we have to make it last first.',fb:'BIRKIN BAGS OTW! But we have to make it last first. Net income isn’t cash: loan principal and deposits don’t show up on the P&L.'}},
- loss:{when:()=>inv0()&&inv0().pl.ni<=0,say:{br:'Lost some money. It happens to the prettiest of us.',n:'Every rose has its thorn. Either we get it together or ask ChadGPT if we can pay employees and bills with MasterCharge.',fb:'Every rose has its thorn. Open the P&L and find the biggest number after sales. It’s wages, isn’t it? Or ask ChadGPT if we can pay everyone with MasterCharge.'}},
- hire:{say:{br:'You hired a human! Cute.',n:'Your first employee! Pay them right, treat them right, and check those timecards… for reasons.',fb:'Your first employee! Their real cost is wage plus 7.65% payroll tax. Pay them right, treat them right, and check those timecards… for reasons.'}},
- pitch:{say:'It’s a dog-eat-dog world. Know the numbers, or know how to improv your way through.'},
- broke:{when:()=>S.flags.lateMo!=null,say:{br:'You hit zero. The bank fixed it. Don’t make it a habit.',n:'Girl, your account went NEGATIVE. Profit on paper doesn’t pay rent. Cash is queen. Cut costs, run a rush, or call the bank before it calls you.',fb:'Girl, your account went NEGATIVE. Profit on paper doesn’t pay rent. Cash is queen. That emergency loan also raised your rate for six months.'}},
- skim:{when:()=>S.diff==='br'?S.log.some(l=>/Cat cam/.test(l.text)):S.diff==='n'?S.log.some(l=>/Register’s short/.test(l.text)):S.shops.some(s=>s.emps.some(e=>(e.os||0)<-60)),say:{br:'The cat cam is not a joke. The cat WILL press charges.',n:'The register’s short again 👀 Money doesn’t just walk out the door… unless somebody’s walking it out. Office, then Team.',fb:'The register’s short 👀 Check over/short by closer in Office, Team. When one person counts AND deposits, that’s how big theft happens. Split it.'}},
- tax:{when:()=>S.bills.length>0||(S.diff==='br'&&S.log.some(l=>/Auto-filer paid/.test(l.text))),say:{br:'Taxes happened. The auto-filer handled it. Go back to your show.',n:'Uncle Sam got me! I owe him 10K in taxes and they don’t take Pay in 4! I’m letting you know TODAY, start thinking about yours. Tap the county building.',fb:'Uncle Sam got me! I owe him 10K and they don’t take Pay in 4! Sales tax was never your money. It’s a liability from the second you ring it up. File at the county building.'}},
- year:{when:()=>S.diff==='fb'&&S.tax.ask&&S.months.length>=9,say:'New year, new tax strategy! Cheap preparer or fancy CPA? Pay quarterly or one big bill at year end? Choose wisely, at the county building.'},
+ walk:{when:()=>S.stats.lost>=3,say:his('Service sucks! Either pay for help, upgrade your life, or get it together STAT.',{br:'The auto-manager is on it.',n:'Hire in Office, Team.',fb:'Hire when one more wage costs less than the sales walking out.'})},
+ profit:{when:()=>inv0()&&inv0().pl.ni>0,say:his('BIRKIN BAGS OTW! But we have to make it last first.',{fb:'Net income isn’t cash: loan principal and deposits never show up on the P&L.'})},
+ loss:{when:()=>inv0()&&inv0().pl.ni<=0,say:his('Every rose has its thorn. Either we get it together or ask ChadGPT if we can pay employees and bills with MasterCharge.',{n:'See where it went in the Office.',fb:'Start with the biggest cost on the P&L. It’s usually wages.'})},
+ hire:{say:his('Your first employee! Pay them right, treat them right, and check those timecards… for reasons.',{fb:'Their real cost is wage plus 7.65% payroll tax.'})},
+ pitch:{say:his('It’s a dog-eat-dog world. Know the numbers, or know how to improv your way through.')},
+ broke:{when:()=>S.flags.lateMo!=null,say:his('Girl, your account is NEGATIVE. Profit on paper doesn’t pay rent. Cash is queen. Cut costs, run a rush, or call the bank.',{br:'The bank covered it this time.',n:'The bank covered it, but your loan rate goes up for a while.',fb:'The bank covered it, and your loan rate is 3 points higher for six months.'})},
+ skim:{when:()=>S.diff==='br'?S.log.some(l=>/Cat cam/.test(l.text)):S.diff==='n'?S.log.some(l=>/Register’s short again/.test(l.text)):S.shops.some(s=>s.emps.some(e=>(e.os||0)<-60)),say:his('The register’s short again 👀 Money doesn’t just walk out the door… unless somebody’s walking it out.',{br:'The cat cam handled it.',n:'Look in Office, Team.',fb:'Check over/short by closer in Office, Team. One person should never both count and deposit.'})},
+ tax:{when:()=>S.bills.length>0||(S.diff==='br'&&S.log.some(l=>/Auto-filer paid/.test(l.text))),say:his('Uncle Sam got me! I owe him 10K in taxes and they don’t take Pay in 4! I’m letting you know TODAY, you gotta start thinking about your taxes.',{br:'Your auto-filer has you covered.',n:'File at the county building.',fb:'Sales tax was never your money. File at the county building.'})},
+ year:{when:()=>S.diff==='fb'&&S.tax.ask&&S.months.length>=9,say:his('New year, new tax strategy! Cheap preparer or fancy CPA? Pay quarterly or one big bill at year end? Choose wisely.',{fb:'Set it at the county building.'})},
  rival:{when:()=>S.rivals.length>0,say:{br:'A rival opened! They will embarrass themselves. Watch.',n:'Competition, babe. They take customers within a few blocks. Out-star them, or tap their building if you’re feeling… creative.',fb:'A real competitor. They take share within a few blocks. Quality defends better than a price war, because cutting price cuts your margin too.'}},
  vote:{when:()=>!!S.prop,say:'The county is up to something. Go to the county building and fight it with paperwork. You only get one shot per vote.'},
  season:{when:()=>S.shops.some(s=>W.prepFor(S,s)),say:{br:'Busy season soon! The auto-manager’s on it.',n:'Busy season is coming. Book temps in the Shop tab or watch people walk out with their wallets.',fb:'Seasonal demand is coming. Temps are a variable cost: you pay for the busy weeks, not the slow ones. Book them in the Shop tab.'}},
@@ -1217,9 +1261,60 @@ const HELP={
  news:['News','Everything that happened, newest first. Red is bad, green is good, gold is shady.']};
 function helpModal(){const h=HELP[panelTab||'city'];sheet(`<div class="said"><span class="tm">TM</span><span><b>${h[0]}</b><br>${h[1]}</span></div><button class="btn wide" data-act="tourAgain">Show me around again</button><button class="btn wide" data-act="howWin">How do I win?</button><button class="btn pri wide" data-act="ok">Got it</button>`)}
 
+/* ---------------- your mini ---------------- */
+let MK=null,ME={};
+const MKT=[['body','Body'],['face','Face'],['hair','Hair'],['fit','Outfit'],['acc','Extras']];
+function openMaker(m,say,done){MK={m:JSON.parse(JSON.stringify(m)),tab:'body',say,done,n:0};rushOn=true;
+ $('maker').innerHTML=`<div id="mkS"><div class="said say"><span class="tm">TM</span><span>${say}</span></div><button id="mkR" data-act="mkRand" aria-label="Surprise me">🎲</button></div>
+ <div id="mkP"><div class="seg" id="mkT"></div><div class="sws" id="mkC"></div><div id="mkO"></div><button class="btn pri wide" id="mkDone" data-act="mkDone" style="font-size:17px;padding:13px;flex:none">That’s me</button></div>`;
+ $('maker').classList.add('on');makerTab('body');setTimeout(()=>{const y=$('mkS')&&$('mkS').querySelector('.say');if(y)y.classList.add('off')},4000)}
+async function makerShow(){const k=++MK.n,mk=MK;try{const c=await MINI.draw(MK.m,{scale:2});if(MK!==mk||k!==MK.n)return;const o=$('mkS').querySelector('canvas');if(o)o.remove();$('mkS').appendChild(c)}catch(e){toast('The art is still loading. Check your connection.','err')}}
+function makerTab(t){MK.tab=t;const m=MK.m,close=['face','hair','acc'].includes(t);$('mkS').classList.toggle('close',close);
+ $('mkT').innerHTML=MKT.map(([k,l])=>`<button class="${k===t?'on':''}" data-act="mkTab" data-k="${k}">${l}</button>`).join('');
+ const [f,L]=t==='hair'?['hc',MINI.HAIRC]:t==='fit'?['fc',MINI.FITC]:t==='acc'?[null,[]]:['skin',MINI.SKIN];
+ $('mkC').innerHTML=L.map((c,i)=>`<button style="background:${c}" class="${m[f]===i?'on':''}" data-act="mkCol" data-f="${f}" data-i="${i}" aria-label="Color ${i+1}"></button>`).join('');$('mkC').style.display=f?'':'none';
+ const O={body:MINI.BODY,face:MINI.FACE,hair:MINI.HAIR,fit:MINI.FIT,acc:MINI.ACC}[t];
+ $('mkO').className=close?'':'tall';$('mkO').innerHTML=Object.entries(O).map(([k,l])=>`<button class="${t==='acc'?m.acc.includes(k)?'on':'':m[t]===k?'on':''}" data-act="mkPick" data-k="${k}"><span class="th"></span>${l}</button>`).join('');$('mkO').scrollTop=0;
+ makerShow();makerThumbs()}
+// little previews of you wearing each choice, drawn one at a time so the screen stays smooth
+async function makerThumbs(){const mk=MK,run=MK.run=(MK.run||0)+1,t=MK.tab,head=['face','hair','acc'].includes(t);
+ for(const b of [...$('mkO').children]){const m=JSON.parse(JSON.stringify(MK.m)),k=b.dataset.k;if(t==='acc'){const g=MINI.GROUPS.find(g=>g.includes(k));m.acc=m.acc.filter(a=>!g.includes(a)).concat(k)}else m[t]=k;
+  try{const c=await MINI.draw(m,head?{scale:1.3,head:150}:{scale:.55});if(MK!==mk||mk.run!==run)return;b.querySelector('.th').replaceChildren(c)}catch(e){}
+  await new Promise(r=>setTimeout(r,0));if(MK!==mk||mk.run!==run)return}}
+const markOn=()=>{const m=MK.m,t=MK.tab;[...$('mkO').children].forEach(b=>b.classList.toggle('on',t==='acc'?m.acc.includes(b.dataset.k):m[t]===b.dataset.k));[...$('mkC').children].forEach(b=>b.classList.toggle('on',m[b.dataset.f]===+b.dataset.i))};
+async function refreshMe(){const s=S;if(!s||!MINI.ok(s.mini)){ME={};return}const k=MINI.key(s.mini);if(ME.k===k)return;
+ try{const [full,head]=[await MINI.draw(s.mini,{scale:1}),await MINI.draw(s.mini,{scale:1.4,head:168})];if(S!==s)return;full.mips=halves(full);ME={k,full,url:head.toDataURL()};if(S)hud()}catch(e){}}
+const youRow=()=>ME.url?`<div class="you"><img src="${ME.url}" alt=""><span>${esc(S.founder)}, what’s the move?</span></div>`:'';
+// your mini stands on the sidewalk outside your first shop
+function drawMe(q,now){const c=ME.full;if(!c)return;const p=iso(q.x,q.y),h=50,w=h*c.width/c.height;ctx.fillStyle='rgba(20,20,30,.28)';ctx.beginPath();ctx.ellipse(p.X,p.Y-1,7,3,0,0,7);ctx.fill();ctx.drawImage(fit(c,w),p.X-w/2,p.Y-h*.985+Math.sin(now/500)*.35,w,h)}
+/* friends coming back after the update */
+function updateHello(){S.flags.told1=1;S.mini=MINI.messy();refreshMe();
+ modalQ.unshift(()=>sheet(`<div class="said"><span class="tm">TM</span><span><b>Now that you got your lace laid down, here’s the tea you missed ☕</b></span></div><p style="color:#fff;font-weight:700">Hey girl hey! Here’s the tea on Update 1</p>
+  <ul class="steps">${[['Taxes','Uncle Sam got me! They start today, and nobody owes for the past. File at the county building.'],['Rivals','Every business type has one now. Tap their building to scheme.'],['Fraud and skimming','Some new hires have sticky fingers. Watch the register in Office, Team.'],['Upgrades and seasons','Better signs, patios, busy weeks and slow ones. All in the Shop tab.'],['Daily challenges','One small goal a day for a little cash, in Goals.'],['Chapter 2','New goals, and you can buy your building.'],['The ? button','Next to your cash. I’m always there.']].map(([a,b])=>`<li><div><b>${a}</b><small>${b}</small></div></li>`).join('')}</ul><button class="btn pri wide" data-act="ok">Let’s get back to it</button>`));
+ sheet(`<div class="said"><span class="tm" style="width:64px;height:64px;font-size:24px">TM</span><span style="font-size:18px"><b>Girl! You look a mess… let’s get you fixed up.</b></span></div><button class="btn pri wide" data-act="upFix">Fix me up</button><button class="btn wide" data-act="ok">Later</button>`)}
+
+/* ---------------- backup codes and feedback ---------------- */
+const b64=u=>{let o='';for(let i=0;i<u.length;i+=8192)o+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(o)},unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+const pipe=async(u,k)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(k)).arrayBuffer());
+async function makeCode(){save();const u=new TextEncoder().encode(store.get(keyOf(SLOT)));return typeof CompressionStream==='function'?'WSM1.'+b64(await pipe(u,new CompressionStream('gzip'))):'WSM0.'+b64(u)}
+async function readCode(t){t=t.replace(/\s+/g,'');const m=/^WSM([01])\.(.+)$/.exec(t);if(!m)throw new Error('That doesn’t look like a backup code. It starts with WSM.');
+ let raw;try{let u=unb64(m[2]);if(m[1]==='1')u=await pipe(u,new DecompressionStream('gzip'));raw=new TextDecoder().decode(u);const s=JSON.parse(raw);if(!s||s.v!==1||!s.city||!Array.isArray(s.shops)||(s.up||0)>W.UP)throw 0;W.migrate(s);W.testDrive(s)}catch(e){throw new Error('That code is damaged or cut off. Copy the whole thing and try again.')}
+ return raw}
+function codeModal(){sheet('<h2>Backup code</h2><p>Paste this somewhere safe. It brings this save back on any phone.</p><textarea class="code" id="codeT" readonly>One second…</textarea><button class="btn pri wide" data-act="codeCopy">Copy the code</button><button class="btn wide" data-act="ok">Done</button>');makeCode().then(c=>{if($('codeT'))$('codeT').value=c})}
+function restoreModal(note){sheet(`<h2>Restore a save</h2><p>${note?esc(note):'Paste your backup code. It goes into an empty save, so nothing you have now gets replaced.'}</p><textarea class="code" id="codeIn" placeholder="WSM1…"></textarea><button class="btn pri wide" data-act="codeDo">Restore it</button><button class="btn wide" data-act="${S?'saves':'ok'}">Cancel</button>`)}
+async function restoreCode(){const t=$('codeIn').value;const n=SLOTS.find(slotEmpty);if(!n)return restoreModal('All three saves are full. Delete one first, then come back.');
+ let raw;try{raw=await readCode(t)}catch(e){restoreModal(e.message);$('codeIn').value=t;return}
+ if(!store.set(keyOf(n),raw))return restoreModal('This phone is out of space for saves.');$('setup').classList.remove('on');if(!playSlot(n))return savesModal('It’s in there, but it won’t open right now.');toast('Welcome back. Everything’s here.','good')}
+const copy=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();return ok}};
+async function feedback(){const t=($('fbT').value||'').trim();if(!t)return $('fbT').focus();const msg=`Wall Street Mogul feedback: ${t}\n(${W.DIFF[S.diff].label}, ${S.style}, day ${Math.floor(S.t/24)+1}, ${$m(S.cash)}, ${S.shops.length} shop${S.shops.length===1?'':'s'}, Update 1)`;
+ try{if(navigator.share){await navigator.share({text:msg});return doneModal()}}catch(e){if(e.name==='AbortError')return}
+ const ok=await copy(msg);sheet(`<h2>${ok?'Copied!':'Almost'}</h2><p>${ok?'Paste it in a text to Chris. He reads all of it, and he will have opinions.':'Your phone blocked copying. Take a screenshot and send it to Chris.'}</p><button class="btn pri wide" data-act="ok">Done</button>`)}
+
 /* ---------------- Red Tape ---------------- */
 // Drag stacks of county paperwork onto the desk. Fill a row or column and it goes through the shredder.
 const STACKS=[[[0,0]],[[0,0],[1,0]],[[0,0],[0,1]],[[0,0],[1,0],[2,0]],[[0,0],[0,1],[0,2]],[[0,0],[1,0],[0,1]],[[0,0],[1,0],[1,1]],[[0,0],[1,0],[0,1],[1,1]],[[0,0],[1,0],[2,0],[3,0]],[[0,0],[0,1],[0,2],[0,3]],[[0,0],[1,0],[2,0],[1,1]],[[0,0],[0,1],[0,2],[1,2]],[[0,0],[1,0],[2,0],[0,1]],[[0,0],[1,0],[1,1],[2,1]],[[0,0],[1,0],[2,0],[0,1],[1,1],[2,1]]];
+const EASY=STACKS.filter(s=>s.length<4),HARD=STACKS.concat([[[0,0],[1,0],[2,0],[0,1],[0,2]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[1,0],[0,1],[1,1],[2,1],[1,2]],[[0,0],[1,0],[2,0],[0,1],[1,1],[2,1],[0,2],[1,2],[2,2]]]);
+const pieces=()=>S.diff==='br'?EASY:S.diff==='fb'?HARD:STACKS;
 let TP=null;
 function startTape(){
  if(!S.prop||S.prop.played)return;const n={br:0,n:5,fb:10}[S.diff];
@@ -1228,7 +1323,7 @@ function startTape(){
 }
 const fits=(sh,x,y)=>sh.every(([a,b])=>x+a<8&&y+b<8&&x+a>=0&&y+b>=0&&TP.g[(y+b)*8+x+a]==null);
 const canGo=sh=>{for(let i=0;i<64;i++)if(fits(sh,i%8,i>>3))return true;return false};
-function deal(){TP.hand=[0,1,2].map(()=>({s:STACKS[Math.floor(Math.random()*STACKS.length)],c:Math.floor(Math.random()*4)}));if(!TP.hand.some(h=>canGo(h.s)))TP.hand[0].s=STACKS[0]}
+function deal(){TP.hand=[0,1,2].map(()=>({s:(P=>P[Math.floor(Math.random()*P.length)])(pieces()),c:Math.floor(Math.random()*4)}));if(!TP.hand.some(h=>canGo(h.s)))TP.hand[0].s=STACKS[0]}
 function pieceHTML(h,px){const w=Math.max(...h.s.map(c=>c[0]))+1,k=Math.max(...h.s.map(c=>c[1]))+1;return{style:`grid-template-columns:repeat(${w},${px}px);grid-template-rows:repeat(${k},${px}px)`,html:h.s.map(([a,b])=>`<i class="pp p${h.c}" style="grid-area:${b+1}/${a+1}"></i>`).join('')}}
 function drawTape(){
  $('tG').innerHTML=TP.g.map(c=>c==null?'<i></i>':`<i class="pp p${c}"></i>`).join('');$('tS').textContent=`${num(TP.score)} / ${num(TP.goal)}`;$('tBar').style.width=Math.min(100,100*TP.score/TP.goal)+'%';
@@ -1267,7 +1362,7 @@ function showSetup(at){
  const step=[()=>`<div><p class="tag">A business tycoon game</p><h1>Wall Street<br>Mogul</h1></div>
   ${said(any?'Another empire? I love a serial entrepreneur. How do you want to play this one?':'Hey! Welcome to FinanceTok with Tax Mamí Chris! First question: do you want a story, or do you want to be left alone with a city and a bank account?')}
   <div class="pick">${opt('style','story','📖','Story','Chapters, goals, rivals and rewards. Best for your first game.')}
-  ${opt('style','sandbox','🏙️','Sandbox','No script. Just you, the city and your bank account.')}</div>${next}`,
+  ${opt('style','sandbox','🏙️','Sandbox','No script. Just you, the city and your bank account.')}</div>${next}<button class="btn wide" id="suCode">I have a backup code</button>`,
  ()=>`<h1 style="font-size:27px">Pick your mode</h1>${said('Never played these? Brain Rot. Want a challenge? Finance Bro. Can’t decide? Normal, like the rest of us. It’s locked in for this save, so choose with your chest.')}
   <div class="pick">${opt('diff','br','🧠','Brain Rot','Play with one thumb while your show is on. Most things run themselves, and mistakes are cheap and funny.')}
   ${opt('diff','n','🍕','Normal','Just play. Real choices with friendly numbers, and you can recover from a bad month.')}
@@ -1276,7 +1371,7 @@ function showSetup(at){
   <label class="f">Your name<input id="suF" maxlength="20" placeholder="Founder name" value="${esc(SU.founder)}"></label>
   <label class="f">Your business<input id="suN" maxlength="24" value="${esc(SU.name)}"></label>
   <p class="tag" style="font-size:14px">You’ll pick pizza, a bar or a boutique when you sign your first lease.</p>
-  <button class="btn pri wide" id="suGo" style="font-size:18px;padding:15px;margin-top:6px">Open for business</button>`][SU.at]();
+  <button class="btn pri wide" id="suGo" style="font-size:18px;padding:15px;margin-top:6px">Next: your look</button>`][SU.at]();
  const back=SU.at?'<button class="btn" id="suPrev" style="justify-self:start">← Back</button>':any?'<button class="btn" id="suBack" style="justify-self:start">← Your saves</button>':'';
  $('su').innerHTML=back+step+`<div class="dots">${[0,1,2].map(i=>`<i class="${i===SU.at?'on':''}"></i>`).join('')}</div>`;
  $('setup').classList.add('on');$('setup').scrollTop=0;$('load').style.display='none';
@@ -1288,21 +1383,23 @@ $('su').addEventListener('click',e=>{
  if(e.target.id==='suNext')return showSetup(SU.at+1);
  if(e.target.id==='suPrev')return showSetup(SU.at-1);
  if(e.target.id==='suBack'){$('setup').classList.remove('on');modalQ.unshift(()=>savesModal());nextModal();return}
- if(e.target.id==='suGo'){
+ if(e.target.id==='suGo')return openMaker(SU.mini||MINI.random(),'Give me face. Give me body. Give me CEO.',m=>{SU.mini=m;startGame(m)});
+ if(e.target.id==='suCode'){modalQ.unshift(()=>restoreModal());$('modal').style.zIndex=34;nextModal()}
+});
+function startGame(mini){
   // only ever start in an empty slot
   const n=[SU.slot,...SLOTS].find(x=>x&&slotEmpty(x));
   if(!n){$('setup').classList.remove('on');modalQ.unshift(()=>savesModal('All three saves are full. Delete one to make room.'));nextModal();return}
   const name=($('suN').value||'').trim()||'Slice of Me',founder=($('suF').value||'').trim()||'You';
-  save();resetUI();S=W.newGame({diff:SU.diff,style:SU.style,name,founder});S.speed=1;S.tour=0;S.tips={};SLOT=n;SU.slot=null;SU.at=0;
-  boot();$('setup').classList.remove('on');if(save())store.set(ACTIVE,String(n));
+  save();resetUI();S=W.newGame({diff:SU.diff,style:SU.style,name,founder});S.speed=1;S.tour=0;S.tips={};S.mini=mini;S.flags.told1=1;SU.mini=null;SLOT=n;SU.slot=null;SU.at=0;
+  boot();refreshMe();$('setup').classList.remove('on');if(save())store.set(ACTIVE,String(n));
   if(S.style==='story')startFeed();else queueModal(introModal);
- }
-});
+}
 
 /* ---------------- boot ---------------- */
 // Clears everything on screen that belongs to one game, so nothing leaks into the next save.
 function resetUI(){
- tipNow=null;hideBubble();$('feed').classList.remove('on');
+ tipNow=null;hideBubble();$('feed').classList.remove('on');MK=null;$('maker').classList.remove('on');
  modalQ.length=0;modalOpen=false;$('modal').classList.remove('on');R=null;rushOn=false;$('rush').classList.remove('on');
  PLAN={};PITCH=null;OFFER=null;shopSel=null;sel=null;floats=[];acc=0;offMain='money';offTab='pl';OPENTYPE='pizza';$('sheet').innerHTML='';
  panelTab=null;$('panel').classList.remove('on');$('card').classList.remove('on');$('toasts').innerHTML='';$('dotNews').classList.remove('on');
@@ -1330,7 +1427,7 @@ if('serviceWorker' in navigator&&/vercel\.app$|^mogul/.test(location.hostname)){
 loadArt(()=>{
  $('load').style.display='none';
  const n=activeSlot(),any=SLOTS.some(x=>!slotEmpty(x));
- if(!W.UP){$('load').style.display='grid';$('load').textContent='The update is still downloading. Close the game and open it again.';return}
+ if(!W.UP||!window.MINI){$('load').style.display='grid';$('load').textContent='The update is still downloading. Close the game and open it again.';return}
  if(!any)showSetup();
  else if(slotEmpty(n))queueModal(()=>savesModal('Pick a save to play.'));
  else if(!playSlot(n,true))queueModal(()=>savesModal('Your last game wouldn’t open. Nothing was erased, it’s kept safe below. You can start a new game in an empty slot while we fix it.'));

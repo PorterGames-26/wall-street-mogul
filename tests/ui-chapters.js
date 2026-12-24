@@ -18,7 +18,7 @@ module.exports = ({ test, fixture, assert }) => {
     const m = f.split('-')[2]; await boot(p, f, n => { n.story = { ch: 2, step: 0, done: false, got: [], from: 1 }; n.board.forEach(c => { c.sk = true; }); });
     await p.page.click('[data-tab=office]'); await p.page.click('[data-act=offMain][data-k=team]'); await p.page.locator('[data-act=iv]').first().click(); await p.shot('iv-' + m);
     const n = await p.page.locator('[data-act=ivMark][data-v="1"]').count(); for (let i = 0; i < n; i++) await p.page.locator('[data-act=ivMark][data-v="1"]').nth(i).click();
-    await p.page.click('[data-act=ivEnd]'); assert(/Hard pass/.test(await p.page.textContent('#sheet'))); await p.shot('iv-end-' + m); await p.page.click('#sheet [data-act=ok]'); await p.shot('iv-board-' + m);
+    await p.page.click('[data-act=ivEnd]'); assert(/Caught it/.test(await p.page.textContent('#sheet'))); await p.shot('iv-end-' + m); await p.page.click('#sheet [data-act=ok]'); await p.shot('iv-board-' + m);
   });
   test('chapters: old saves move into Chapter 2, goals finish in any order', async p => {
     await boot(p, 'live-1-n-pizza', n => { n.style = 'story'; n.speed = 3; n.story = { ch: 1, step: 3, done: false, got: [] }; n.lastClose = n.months[n.months.length - 1]; n.t = n.t - n.t % 24 + 22; });

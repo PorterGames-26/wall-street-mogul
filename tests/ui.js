@@ -68,7 +68,7 @@ if (require.main === module) (async () => {
       get: k => page.evaluate(k => localStorage.getItem(k), k),
       start: async o => { await page.goto(url + 'manifest.webmanifest'); await page.evaluate(o => { localStorage.clear(); for (const k in o) localStorage.setItem(k, o[k]); }, o); await page.goto(url); await p.ready(); },
       dismiss: async () => { for (let i = 0; i < 12 && await page.isVisible('#modal.on'); i++) { const b = page.locator('#sheet [data-act=ok], #sheet [data-act=evPick]').last(); if (!await b.count()) break; await b.click(); } },
-      begin: async () => { await page.click('#suNext'); await page.click('#suNext'); await page.click('#suGo'); if (await page.isVisible('#feedSkip')) await page.click('#feedSkip'); },
+      begin: async () => { await page.click('#suNext'); await page.click('#suNext'); await page.click('#suGo'); await page.click('#mkDone'); if (await page.isVisible('#feedSkip')) await page.click('#feedSkip'); },
       saves: async () => { await p.dismiss(); await page.click('[data-tab=office]'); await page.click('[data-act=settings]'); await page.click('[data-act=saves]'); },
       shot: async n => { if (out) { await page.waitForTimeout(350); await page.screenshot({ path: path.join(out, n + '.png') }); } } };
     try { await fn(p); if (errs.length) throw new Error('page errors: ' + errs.join(' | ')); console.log('ok   ' + name); }
