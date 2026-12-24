@@ -3,9 +3,9 @@
 'use strict';
 
 const DIFF = {
-  br: { label: 'Brain Rot',   cash: 150000, demand: 1.25, salesTax: 0,     payrollTax: 0,      incomeTax: 0,    simpleTax: 0.05, events: 0.20, loanRate: 0.06,  wage: 16 },
-  n:  { label: 'Normal',      cash: 105000, demand: 0.92,  salesTax: 0.06,  payrollTax: 0,      incomeTax: 0,    simpleTax: 0.10, events: 0.25, loanRate: 0.08,  wage: 18 },
-  fb: { label: 'Finance Bro', cash: 98000, demand: 0.82, salesTax: 0.095, payrollTax: 0.0765, incomeTax: 0.21, simpleTax: 0,    events: 0.30, loanRate: 0.095, wage: 20 }
+  br: { label: 'Brain Rot',   cash: 150000, nest: 9000, demand: 1.25, salesTax: 0,     payrollTax: 0,      incomeTax: 0,    simpleTax: 0.05, events: 0.20, loanRate: 0.06,  wage: 16 },
+  n:  { label: 'Normal',      cash: 105000, nest: 17000, demand: 0.92,  salesTax: 0.06,  payrollTax: 0,      incomeTax: 0,    simpleTax: 0.10, events: 0.25, loanRate: 0.08,  wage: 18 },
+  fb: { label: 'Finance Bro', cash: 98000, nest: 24000, demand: 0.82, salesTax: 0.095, payrollTax: 0.0765, incomeTax: 0.21, simpleTax: 0,    events: 0.30, loanRate: 0.095, wage: 20 }
 };
 const QUAL = [
   { name: 'Basic',   cogs: 4.5, f: 0.85 },
@@ -204,6 +204,8 @@ function migrate(S) {
   S.L.inv = S.L.inv || 0; S.L.ap = S.L.ap || 0; S.inv = S.inv || { met: ['gail'], cool: {} }; if (!S.board) refreshBoard(S);
   if (!S.rivals) { S.rivals = []; if (S.rival) { S.rivals.push({ id: S.nextId++, type: 'pizza', x: S.rival.x, y: S.rival.y, str: .8, rent: 8500, since: S.t, cash: 40000, last: 0 }); S.flags.rivalAt = S.t; } }
   if (!S.tax) { S.tax = { plan: 'q', prep: 'prep', fudge: false, ask: S.diff === 'fb' }; S.bills = []; S.hush = []; S.L.hid = 0; S.L.lien = 0; } // taxes start from today: nobody gets a surprise bill for the past
+  S.L.nest = S.L.nest || 0; // saves from before this never owe it
+  for (const r of S.rivals) if (r.boss === 'Edda Cheddar') r.boss = 'Dominic Crust'; for (const c of S.board || []) if (c.name === 'Edda' || c.name === 'Erica') c.name = c.name === 'Edda' ? 'Renee' : 'Monet';
   if (!S.rates) S.rates = { sales: 0, income: 0, permit: 0 };
   if (!S.L.bldg) { S.L.bldg = 0; S.L.bad = 0; }
   if (!S.story.got) { S.story.ch = S.story.done ? 2 : 1; S.story.got = []; if (S.story.done) S.story.step = 0; S.story.done = false; } // finished Chapter 1 before the update? Chapter 2 starts now
@@ -300,7 +302,7 @@ function newGame(o) {
     path: 'bootstrap', industry: 'pizza', econ: 2,
     popups: true, autoMgr: o.diff === 'br', speed: 1, t: 9, lastReal: Date.now(),
     cash: D.cash,
-    L: { equip: 0, ad: 0, dep: 0, stp: 0, itp: 0, ap: 0, cap: D.cash, re: 0 }, evLast: {},
+    L: { equip: 0, ad: 0, dep: 0, stp: 0, itp: 0, ap: 0, nest: D.nest, /* tax on cashing out the 401(k), plus the estate lawyer: owed after the first December */ cap: D.cash - D.nest, re: 0 }, evLast: {},
     loans: [], shops: [], rival: null, flags: {}, mods: { cogsMul: 1, cogsDays: 0, wageAdj: 0 },
     m: blankMonth(), months: [], today: blankDay(), days: [],
     stats: { pizzas: 0, lost: 0, rev: 0 },
@@ -591,13 +593,13 @@ function closeMonth(S) {
   S.L.re += ni;
   const loansBal = S.loans.reduce((a, l) => a + l.bal, 0);
   const assets = S.cash + (S.L.equip - S.L.ad) + S.L.dep + (S.L.bldg || 0) - (S.L.bad || 0);
-  const liab = loansBal + S.L.stp + S.L.itp + (S.L.ap || 0) + (S.L.hid || 0) + (S.L.lien || 0);
+  const liab = loansBal + S.L.stp + S.L.itp + (S.L.ap || 0) + (S.L.hid || 0) + (S.L.lien || 0) + (S.L.nest || 0);
   const eq = S.L.cap + S.L.re + (S.L.inv || 0);
   const st = {
     month: monthNo,
     pl: { rev: r2(m.rev), cogs: r2(m.cogs), gross: r2(m.rev - m.cogs), wages: r2(m.wages), ptax: r2(m.ptax), rent: r2(m.rent), util: r2(m.util), mkt: r2(m.mkt), other: r2(m.other), dep: r2(m.dep), int: r2(m.int), ebt: r2(ebt), tax: r2(tax), ni: r2(ni), pizzas: m.pizzas, lost: m.lost },
-    bs: { cash: r2(S.cash), equipNet: r2(S.L.equip - S.L.ad), deposits: r2(S.L.dep), bldg: r2((S.L.bldg || 0) - (S.L.bad || 0)), assets: r2(assets), loans: r2(loansBal), stp: r2(S.L.stp), itp: r2(S.L.itp), ap: r2(S.L.ap || 0), hid: r2(S.L.hid || 0), lien: r2(S.L.lien || 0), liab: r2(liab), cap: r2(S.L.cap), inv: r2(S.L.inv || 0), re: r2(S.L.re), equity: r2(eq), check: r2(assets - liab - eq) },
-    cf: { op: r2(m.cf.op), inv: r2(m.cf.inv), fin: r2(m.cf.fin), net: r2(m.cf.op + m.cf.inv + m.cf.fin), begin: r2(m.begin == null ? S.L.cap : m.begin), end: r2(S.cash) }
+    bs: { cash: r2(S.cash), equipNet: r2(S.L.equip - S.L.ad), deposits: r2(S.L.dep), bldg: r2((S.L.bldg || 0) - (S.L.bad || 0)), assets: r2(assets), loans: r2(loansBal), stp: r2(S.L.stp), itp: r2(S.L.itp), ap: r2(S.L.ap || 0), hid: r2(S.L.hid || 0), lien: r2(S.L.lien || 0), nest: r2(S.L.nest || 0), liab: r2(liab), cap: r2(S.L.cap), inv: r2(S.L.inv || 0), re: r2(S.L.re), equity: r2(eq), check: r2(assets - liab - eq) },
+    cf: { op: r2(m.cf.op), inv: r2(m.cf.inv), fin: r2(m.cf.fin), net: r2(m.cf.op + m.cf.inv + m.cf.fin), begin: r2(m.begin == null ? S.L.cap + (S.L.nest || 0) : m.begin), end: r2(S.cash) }
   };
   if (S.budget && S.budget.month === monthNo) { st.budget = S.budget; S.accuracy = st.pl.rev ? clamp(1 - Math.abs(st.pl.rev - S.budget.rev) / Math.max(1, S.budget.rev), 0, 1) : 0; S.budget = null; }
   S.months.push(st);
@@ -722,7 +724,7 @@ const PREP = {
   prep: { name: 'Skip\u2019s Taxes & Vapes', fee: 150, risk: .03, note: 'Cheap, fast, and will sign anything. A little more likely to get you audited.' },
   cpa:  { name: 'Linda Okafor, CPA', fee: 600, risk: -.05, off: .06, note: 'Finds about 6% in deductions on income tax. Will not fudge a thing.' } };
 const PERIOD = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const TAXKEY = { sales: 'stp', income: 'itp' };
+const TAXKEY = { sales: 'stp', income: 'itp', nest: 'nest' };
 // The honest number for a bill, after whatever your CPA finds.
 function taxDue(S, b) { return r2(b.amt - (S.diff === 'fb' && S.tax.prep === 'cpa' && b.kind === 'income' ? b.amt * PREP.cpa.off : 0)); }
 function auditRisk(S, b, pay) {
@@ -742,6 +744,7 @@ function billTaxes(S, monthNo) {
     if (b) S.tax.ask = false;
     made.push(b);
   }
+  if (yEnd) made.push(add('nest', 'Taxes on your 401(k) and Grandma\u2019s money'));
   const due = made.filter(Boolean); if (!due.length) { if (yEnd && fb) S.tax.ask = true; return; }
   if (S.diff === 'br') { for (const b of due) { const r = fileTax(S, b.id, S.tax.fudge ? b.amt * .7 : b.amt, true); log(S, S.tax.fudge ? `The auto-filer got creative and saved you ${money(b.amt - r.paid)}. We don\u2019t talk about it.` : `Auto-filer paid ${money(r.paid)} in taxes. You didn\u2019t even have to put pants on.`, S.tax.fudge ? 'shady' : 'info'); } return; }
   log(S, `Tax time: ${money(due.reduce((a, b) => a + taxDue(S, b), 0))} due in 20 days. File at the county building.`, 'bad');
@@ -763,8 +766,8 @@ function fileTax(S, id, pay, force) {
 }
 // Can't cover a Finance Bro income tax bill? The IRS will take payments, with interest.
 function taxPlan(S, id) {
-  const i = S.bills.findIndex(b => b.id === id), b = S.bills[i]; if (!b || b.kind !== 'income' || S.diff !== 'fb') return { ok: false, msg: 'Payment plans are only for income tax.' };
-  S.bills.splice(i, 1); S.L.itp -= b.amt; S.loans.push({ id: S.nextId++, orig: b.amt, bal: b.amt, rate: .09, months: 12, left: 12, pmt: r2(loanPay(b.amt, .09, 12)), irs: true });
+  const i = S.bills.findIndex(b => b.id === id), b = S.bills[i]; if (!b || b.kind === 'sales' || S.diff !== 'fb') return { ok: false, msg: 'Payment plans are only for income tax.' };
+  S.bills.splice(i, 1); S.L[TAXKEY[b.kind]] -= b.amt; S.loans.push({ id: S.nextId++, orig: b.amt, bal: b.amt, rate: .09, months: 12, left: 12, pmt: r2(loanPay(b.amt, .09, 12)), irs: true });
   log(S, `The IRS put you on a 12-month payment plan for ${money(b.amt)} at 9%. Miss one and they file a lien.`, 'bad'); return { ok: true };
 }
 function payLien(S) {
@@ -789,7 +792,7 @@ function taxDay(S) {
   }
   for (const b of S.bills.filter(b => b.due <= S.t)) {
     const due = taxDue(S, b), fee = S.diff === 'fb' ? PREP[S.tax.prep].fee : 0;
-    if (S.diff === 'fb' && b.kind === 'income' && S.cash < due + fee) { taxPlan(S, b.id); continue; }
+    if (S.diff === 'fb' && b.kind !== 'sales' && S.cash < due + fee) { taxPlan(S, b.id); continue; }
     fileTax(S, b.id, due, true);
     if (S.popups) { const late = r2(due * (S.diff === 'fb' ? .1 : .05)); taxPost(S, late); log(S, `You forgot to file, so the county took ${money(due)} plus a ${money(late)} late fee. ${b.label}.`, 'bad'); }
     else log(S, `Your taxes got filed on time: ${money(due)}, ${b.label.toLowerCase()}.`, 'info');
@@ -840,7 +843,7 @@ function shaveDay(S) {
 }
 
 /* ---------- team ---------- */
-const FIRST = ['Edda', 'Erica', 'Giselle', 'Tara', 'Benj', 'Marisol', 'Deshawn', 'Kayleigh', 'Tom\u00e1s', 'Bree', 'Jamal', 'Priyanka', 'Colt', 'Ximena', 'Trevor', 'Aaliyah', 'Hunter', 'Gio', 'Mackenzie', 'Darnell', 'Sofia', 'Brayden', 'Imani', 'Luis', 'Taylor', 'Nguyen', 'Shay', 'Ruthie', 'Dante'];
+const FIRST = ['Renee', 'Monet', 'Giselle', 'Tara', 'Benj', 'Marisol', 'Deshawn', 'Kayleigh', 'Tom\u00e1s', 'Bree', 'Jamal', 'Priyanka', 'Colt', 'Ximena', 'Trevor', 'Aaliyah', 'Hunter', 'Gio', 'Mackenzie', 'Darnell', 'Sofia', 'Brayden', 'Imani', 'Luis', 'Taylor', 'Nguyen', 'Shay', 'Ruthie', 'Dante'];
 const QUIRKS = {
   late: 'Always 10 minutes late, but the regulars love them', snack: 'Eats the inventory. Costs up 3%', networker: 'Former Hill intern who knows everyone. Brings in customers',
   moody: 'Cries in the walk-in weekly. Mood swings', fast: 'Fastest hands in Arlington', charm: 'Sings while working. Customers leave happier', podcast: 'Has a podcast nobody listens to', genz: 'Speaks fluent Gen Z. No cap'
@@ -1004,7 +1007,7 @@ const RIVALS = {
   boutique: { name: 'Fad Factory', short: 'FF', boss: 'Blaire Sutton', who: 'blaire', bio: '$9 tops that last one brunch.' }
 };
 // who runs each rival location: a familiar face or a random founder
-const BOSSES = { pizza: ['Edda Cheddar', 'Brett Kessler', 'Benj Pepperoni'], bar: ['Erica Martini', 'Tanner Cole', 'Tara Ble'], boutique: ['Giselle Couture', 'Blaire Sutton', 'Edda Vogue'] };
+const BOSSES = { pizza: ['Dominic Crust', 'Brett Kessler', 'Benj Pepperoni'], bar: ['Erica Martini', 'Tanner Cole', 'Tara Ble'], boutique: ['Giselle Couture', 'Blaire Sutton', 'Edda Vogue'] };
 const bossOf = r => (r && r.boss) || RIVALS[(r && r.type) || 'pizza'].boss;
 const rivalsNear = (S, s) => (S.rivals || []).filter(r => r.type === (s.type || 'pizza') && Math.abs(r.x - s.x) + Math.abs(r.y - s.y) <= 3);
 const RIVAL_BITE = { br: .06, n: .16, fb: .2 };
@@ -1075,6 +1078,7 @@ function sabotage(S, rivalId, k) {
     caught = true; expense(S, 'other', O.fine); S.shops.forEach(x => { x.rep = clamp(x.rep - O.rep, 0, 100); });
     text += S.diff === 'br' ? ` ${bossOf(r)} found out and sent you a ${money(O.fine)} glitter bomb. You paid for it. Somehow.` : ` Then it got traced back to you. ${R.name}\u2019s lawyers settled for ${money(O.fine)}, and everybody read about it.`;
   }
+  if (bossOf(r) === 'Erica Martini' && A.shady && s) { S.later = (S.later || []).concat({ at: S.t + 72, s: s.id, text: 'Erica knew it was you. She ALWAYS knows. She bought every one of your regulars a round and sent you the receipt.', fx: { c: -.5, b: [.8, 5, 'Erica got you back'] } }); text += ' Erica saw the whole thing. Erica said nothing. That\u2019s worse.'; }
   log(S, text, caught ? 'bad' : A.shady ? 'shady' : win ? 'good' : 'info'); return { ok: true, win, caught, text };
 }
 function rivalDay(S) {
@@ -1232,7 +1236,8 @@ function impact(S, s, fx) {
   if (e && fx.em) { e.mood = clamp(e.mood + soft(fx.em), 0, 100); say(`${e.name} is ${fx.em > 0 ? 'happier' : 'over it'}`, fx.em > 0); }
   if (e && fx.w) { e.wage += fx.w; say(`${e.name} now makes ${money(e.wage)}/hr`, false); }
   if (e && fx.sk && e.skill < 5) { e.skill++; say(`${e.name} got better: ${e.skill} of 5`, true); }
-  if (e && fx.quit) { removeEmp(S, s, e); say(`${e.name} is gone`, false); }
+  if (fx.r < 0 && s.rep < 60) S.flags.badrev = 1;
+  if (e && fx.quit) { out.quit = true; removeEmp(S, s, e); say(`${e.name} is gone`, false); }
   if (fx.rv) { const r = rivalsNear(S, s)[0]; if (r) { r.str = clamp(r.str + fx.rv, .1, 1.2); say(`${RIVALS[r.type].name} got ${fx.rv > 0 ? 'stronger' : 'weaker'}`, fx.rv < 0); } }
   if (fx.later) { const [d, p, text, f] = fx.later; if (rng(S) < (br ? p / 2 : p)) S.later = (S.later || []).concat({ at: S.t + d * 24, s: s.id, text, fx: f }); if (!fx.sure) say(fb ? 'This one could follow you' : 'You might hear about this again', null); }
   return out;

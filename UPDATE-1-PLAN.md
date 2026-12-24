@@ -74,6 +74,25 @@ He/him. A gay FinanceTok influencer, also "Finance for Clicks Chris." Base his c
 - He also explains each optional feature the first time it appears: rushes, marketing, team, Plan, investors, taxes, controls, upgrades, seasons, daily challenges.
 - Home Screen reminder for new players, with steps for iPhone (Safari → Share → Add to Home Screen) and Android (Chrome ⋮ → Add to Home screen): *"Add me to your Home Screen, babe, or Safari might delete your empire."*
 
+**More of Chris's own lines** (word for word, from his voice notes):
+- Customer acting up, and the start of the chase: *"GIRL! You acting a fool in MY place of business on THIS DAY"*
+- The choice to chase: *"GET UR MONEY GURL!"*
+- Employee quits: *"girl bye🤣"*
+- Friend asks for money: *"chyy I'm down to my last dabloons but I'll spare for you"*
+- Ex walks in: *"Need to spin the block one more time for good measure"*
+- Huge sales day: *"YASSS"*
+- Being broke: *"We have to lock IN"*
+- Somebody brags about crypto: *"🙄"*
+- Bad review: *"Every rose has its thorn. How are we going to keep reviews good forward"*
+- Taxes due: *"Uncle Sam acts like im big daddy!"*
+- Friend buys something dumb: *"chy you can come spend some money here!"*
+
+## The chase
+A customer sees the bill and runs. Let them leave and eat the cost, or chase them: three lanes, swipe to switch, jump and slide. VERY hard but always winnable (`node tests/chase.js` proves it). Jail breaks in Update 2 reuse it (`CHASE.start`).
+
+## Startup money has a cost
+New games start with savings, a 401(k) and Grandma's money. Cashing out costs $9K (Brain Rot), $17K (Normal) or $24K (Finance Bro), billed after the first December. Older saves never owe it.
+
 ## Taxes
 
 You pay at the **county building** on the map (tap the dome). The Office shows the status too.

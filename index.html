@@ -188,6 +188,9 @@ input[type=range]{width:100%;height:32px}
 .msg{display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.07);border-radius:16px;padding:11px;margin-bottom:9px}.msg>div{flex:1}.msg small{color:var(--dim);font-size:12px}.msg p{margin:3px 0 0;font-size:15px}.msg .rp{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.msg .rp button{border:0;border-radius:13px;background:#2f7de1;font-weight:600;font-size:13px;padding:8px 11px;text-align:left}.msg .did{margin-top:7px;font-size:13px;color:#ffd9a0}
 .gseg{flex:none}
 .fx{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}.did .fx{margin-top:7px}.fx span{border-radius:10px;padding:6px 10px;font-size:13px;font-weight:700;background:rgba(255,255,255,.1)}.fx .up{background:rgba(126,226,143,.2);color:var(--money)}.fx .dn{background:rgba(255,138,122,.2);color:var(--bad)}.fx .hm{color:var(--gold)}
+#chase{position:fixed;inset:0;z-index:26;display:none;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden;background:#574b57}#chase.on{display:block}#chase canvas{position:absolute;inset:0;width:100%;height:100%}#chase>div{position:absolute;left:16px;right:16px;pointer-events:none;text-align:center}
+#chase .ct{top:calc(14px + env(safe-area-inset-top));font-weight:800;font-size:17px;line-height:1.25;background:rgba(28,20,32,.86);border-radius:14px;padding:9px 12px}#chase .cb{top:calc(76px + env(safe-area-inset-top));display:flex;align-items:center;gap:9px;background:rgba(28,20,32,.86);border-radius:14px;padding:8px 12px}#chase .cg{flex:1;height:10px;border-radius:6px;background:rgba(255,255,255,.2);overflow:hidden}#chase .cg i,#chase .cw i{display:block;height:100%;width:0;border-radius:6px;background:#ffd166}#chase .cl{min-width:46px;font-size:14px;white-space:nowrap}#chase .ch{display:flex;gap:4px}#chase .ch i{width:12px;height:12px;border-radius:50%;background:#7ee28f}#chase .ch .x{background:rgba(255,255,255,.2)}
+#chase .cn{top:38%;font-size:88px;font-weight:900;color:#fff;-webkit-text-stroke:5px #2b1d16;paint-order:stroke fill}#chase .cm{top:29%;font-weight:900;font-size:25px;line-height:1.2;color:#fff;-webkit-text-stroke:6px #2b1d16;paint-order:stroke fill}#chase .cw{bottom:calc(22px + env(safe-area-inset-bottom));height:14px;border-radius:8px;background:rgba(28,20,32,.75);overflow:hidden}#chase .cw i{background:#7ee28f}
 #tape{position:fixed;inset:0;z-index:25;background:radial-gradient(circle at 50% 0%,#3d4d63,#171d27 70%);display:none;flex-direction:column;gap:10px;padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));touch-action:none;user-select:none;-webkit-user-select:none}
 #tape.on{display:flex}
 #tG{align-self:center;width:min(100%,56vh,420px);aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);gap:3px;background:#2a2119;border:6px solid #6b4a2f;border-radius:16px;padding:5px;box-shadow:0 8px 0 #46301e}
@@ -282,6 +285,7 @@ textarea.code{width:100%;height:110px;border-radius:12px;border:1px solid var(--
 <div id="mami"></div>
 <div id="feed"></div>
 <div id="maker"></div>
+<div id="chase"><canvas></canvas><div class="ct"></div><div class="cb"><div class="cg"><i></i></div><b class="cl"></b><span class="ch"></span></div><div class="cn"></div><div class="cm"></div><div class="cw"><i class="cr"></i></div></div>
 <div id="tape">
   <div class="rh"><h2>Red Tape</h2><b id="tS">0</b><button class="icon" data-act="tapeQuit" aria-label="Give up">✕</button></div>
   <div class="rt"><i id="tBar"></i></div>
@@ -293,6 +297,7 @@ textarea.code{width:100%;height:110px;border-radius:12px;border:1px solid var(--
 <script src="engine.js"></script>
 <script src="mini.js"></script>
 <script src="moments.js"></script>
+<script src="chase.js"></script>
 <script>
 (function(){
 'use strict';
@@ -544,7 +549,7 @@ function step(dt){
 /* ---------------- never a dull minute ---------------- */
 // something small every 60 to 90 real seconds at any speed: drama, a thing to tap, or a buzzing phone
 const MO={t:0,next:24,tap:null};
-function moVars(s,e){const p=they(),cap=x=>x[0].toUpperCase()+x.slice(1),r=(S.rivals||[]).find(r=>r.type===s.type),mine=S.shops.flatMap(s=>s.emps.map(e=>e.name)),A=MOMENTS.NAMES.filter(n=>!mine.includes(n));return{n:any(A),e:e?esc(e.name):'Someone',shop:esc(s.name),me:esc(S.founder),they:p[0],them:p[1],their:p[2],They:cap(p[0]),boss:esc(r?W.bossOf(r):any(W.BOSSES[s.type||'pizza']))}}
+function moVars(s,e){const p=they(),cap=x=>x[0].toUpperCase()+x.slice(1),r=(S.rivals||[]).find(r=>r.type===s.type),mine=S.shops.flatMap(s=>s.emps.map(e=>e.name)),A=MOMENTS.guests(s.type||'pizza',mine);return{n:any(A),e:e?esc(e.name):'Someone',shop:esc(s.name),me:esc(S.founder),they:p[0],them:p[1],their:p[2],They:cap(p[0]),boss:esc(r?W.bossOf(r):any(W.BOSSES[s.type||'pizza']))}}
 function fresh(list,tag,ok){S.seen=S.seen||{};const a=list.map((x,i)=>i).filter(i=>ok(list[i]));if(!a.length)return -1;const u=S.seen[tag]=(S.seen[tag]||[]).filter(i=>a.includes(i)),left=a.filter(i=>!u.includes(i)),i=any(left.length?left:a);if(!left.length)S.seen[tag]=[];S.seen[tag].push(i);return i}
 function momentTick(dt){
  if(!S.shops.length||S.tour!=null||tipNow)return;
@@ -560,7 +565,15 @@ function tapNew(s,fits){const m=MOMENTS.TAPS[fresh(MOMENTS.TAPS,'tap',fits)];if(
 function hideTapme(){MO.tap=null;$('tapme').classList.remove('on')}
 function tapDone(hit){const {m,s}=MO.tap;hideTapme();const x=W.impact(S,s,hit?m.fx:S.diff==='br'?null:m.nf),c=x.c;toast([hit?m.y:m.no,c?`${c>0?'+':'−'}${$m(Math.abs(c))}.`:'',...x.n.map(n=>n[0]+'.')].filter(Boolean).join(' '),hit?'good':'bad');if(hit&&c>0){const t=W.tile(S,s.x,s.y),r=blockRect(t);floats.push({X:r.cx,Y:pinY(r)-60,s:'+'+$m(c),t:performance.now()})}hud()}
 function phoneNew(s,fits){const i=fresh(MOMENTS.PHONE,'phone',fits);if(i<0)return;const D=MOMENTS.PHONE[i],p=person(D.w),v=moVars(s);S.feed=(S.feed||[]).concat({id:S.nextId++,i,t:S.t,v,s:s.id}).slice(-24);$('dotNews').classList.add('on');const el=$('ping');el.innerHTML=`<span class="av" style="background:${p[2]};color:#fff">${p[1]}</span><span><b>${esc(p[0])}${D.k==='post'?' posted':''}</b>${MOMENTS.fill(D.x,v)}</span>`;el.classList.add('on');clearTimeout(MO.pt);MO.pt=setTimeout(()=>el.classList.remove('on'),9000)}
-function dramaNew(s,fits){const staff=s.emps.length&&Math.random()<.45,list=staff?MOMENTS.STAFF:MOMENTS.DRAMA,m=list[fresh(list,staff?'staff':'drama',fits)];if(!m)return;const e=s.emps.length?any(s.emps):null,v=moVars(s,e);MO.d={m,v,s,e};
+// dine and dash: eat the cost or chase them down the street (chase.js)
+function dashDue(s){return S.t-(S.dashAt==null?-999:S.dashAt)>=24*8&&S.t>24*3&&Math.random()<(S.dashAt==null?.5:.3)}
+function dashNew(s){S.dashAt=S.t;const ty=s.type||'pizza',D=MOMENTS.DASH[ty],c=$m(W.momentCash(S,s,.35));CHASE.load();MO.ds=s;
+ queueModal(()=>sheet(`<h2>${D.h}</h2><p class="quote">${D.x.replace('{c}',c)}</p><button class="opt" data-act="dashGo"><b>GET UR MONEY GURL!</b><small style="display:block;color:var(--dim);font-weight:500">Chase them. It’s hard. Catch them and you get the ${c} back, plus a tip they did NOT want to leave</small></button><button class="opt" data-act="dashNo">Let them leave<small style="display:block;color:var(--dim);font-weight:500">They might have a gun. You eat the ${c}</small></button>`))}
+function dashEnd(s,won,g){rushOn=false;const picked=g?g.cash:0,x=W.impact(S,s,won?{c:.35+.02*Math.min(10,picked),r:1.5,a:5,b:[1.12,3,'Everybody saw you catch them']}:{c:-.35,a:g?2:0});
+ S.stats.dash=(S.stats.dash||0)+1;if(won)S.stats.caught=(S.stats.caught||0)+1;
+ const txt=won?any(['You got them in front of a whole tour bus. They clapped. The bus DRIVER clapped.','They tried to say it was a prank. You held out the card reader. Their hands were shaking.','They paid. They tipped. They apologized to your MOTHER.']):g?any(['They got away. You’re bent over by a hot dog cart, and the hot dog man is judging you.','Gone. You pulled something. You don’t know what. It’s in the back.','They waved at you from the Metro. They WAVED.']):'You let it go. It’s money, not your life. It’s still YOUR money though.';
+ W.note(S,`${won?'Caught a runner':'Somebody ran out on the bill'}: ${txt}`,won?'good':'bad');save();hud();queueModal(()=>sheet(`<h2>${won?'GOT YOUR MONEY':g?'They got away':'You ate the cost'}</h2><p class="quote">${txt}</p>${chips(x.c,x.n)}<button class="btn pri wide" data-act="ok">${won?'Don’t play with me':'Next time'}</button>`))}
+function dramaNew(s,fits){if(dashDue(s))return dashNew(s);const staff=s.emps.length&&Math.random()<.45,list=staff?MOMENTS.STAFF:MOMENTS.DRAMA,m=list[fresh(list,staff?'staff':'drama',fits)];if(!m)return;const e=s.emps.length?any(s.emps):null,v=moVars(s,e);MO.d={m,v,s,e};
  queueModal(()=>sheet(`<h2>${MOMENTS.fill(m.h,v)}</h2><p class="quote">${MOMENTS.fill(m.x,v)}</p>${m.o.map((o,i)=>`<button class="opt" data-act="dramaPick" data-i="${i}">${MOMENTS.fill(o[0],v)}${o[3]?'<span class="sh">🤫 SHADY</span>':''}</button>`).join('')}`))}
 $('ping').onclick=()=>{$('ping').classList.remove('on');openPanel('news')};
 function oneHour(){
@@ -801,7 +814,7 @@ function moneyPanel(){
   if(!last)body=`<div class="sec"><p style="margin:0">The first balance sheet posts when Month 1 closes. Cash right now: <b>${$m(S.cash)}</b>.</p></div>`;
   else{const b=last.bs;body=`<div class="sec"><h4>Balance sheet · end of Month ${last.month}</h4><table class="fs">
   ${R('Assets','','','h')}${R('Cash',f(b.cash),undefined,'ind')}${R('Equipment, net of depreciation',f(b.equipNet),undefined,'ind')}${b.bldg>.5?R('Buildings, net of depreciation',f(b.bldg),undefined,'ind'):''}${R('Security deposits',f(b.deposits),undefined,'ind')}${R('Total assets',f(b.assets),undefined,'t')}
-  ${R('Liabilities','','','h')}${R(S.loans.some(l=>l.mort)?'Loans and mortgages':'Loans payable',f(b.loans),undefined,'ind')}${R('Sales tax payable',f(b.stp),undefined,'ind')}${R('Income tax payable',f(b.itp),undefined,'ind')}${b.hid>.5?R('Taxes you “forgot” to pay',f(b.hid),undefined,'ind'):''}${b.lien>.5?R('IRS lien',f(b.lien),undefined,'ind'):''}${R('Owed to ad agency',f(b.ap||0),undefined,'ind')}${R('Total liabilities',f(b.liab),undefined,'t')}
+  ${R('Liabilities','','','h')}${R(S.loans.some(l=>l.mort)?'Loans and mortgages':'Loans payable',f(b.loans),undefined,'ind')}${R('Sales tax payable',f(b.stp),undefined,'ind')}${R('Income tax payable',f(b.itp),undefined,'ind')}${b.nest>.5?R('Owed on your 401(k) and inheritance',f(b.nest),undefined,'ind'):''}${b.hid>.5?R('Taxes you “forgot” to pay',f(b.hid),undefined,'ind'):''}${b.lien>.5?R('IRS lien',f(b.lien),undefined,'ind'):''}${R('Owed to ad agency',f(b.ap||0),undefined,'ind')}${R('Total liabilities',f(b.liab),undefined,'t')}
   ${R('Equity','','','h')}${R('Owner’s capital',f(b.cap),undefined,'ind')}${b.inv?R('Investor capital',f(b.inv),undefined,'ind'):''}${R('Retained earnings',f(b.re),undefined,'ind')}${R('Total equity',f(b.equity),undefined,'t')}
   ${R('Liabilities + equity',f(b.liab+b.equity),undefined,'t')}</table><p class="note" style="color:${Math.abs(b.check)<1?'var(--money)':'var(--bad)'}">${Math.abs(b.check)<1?'✓ Assets = liabilities + equity. The books balance.':'Out of balance by '+$m(b.check)}</p></div>`}
  }else if(offTab==='cf'){
@@ -889,7 +902,7 @@ function storyModal(){
 const STORY_TIPS={1:'Your busiest hours are the rushes. Jump in when the 🔥 shows up on your shop.',2:'Stars come from good quality at a fair price, and from not making people wait.',3:'A month is 30 days. Keep an eye on staff and rent in the Office.'};
 function introModal(){
  const D=W.DIFF[S.diff];
- sheet(`<h2>Day 1</h2><p class="quote">You just quit your job. You have ${$m(S.cash)}, a business name, and a dream. That’s your savings, your 401(k), and what Grandma left you. No pressure.</p>
+ sheet(`<h2>Day 1</h2><p class="quote">You just quit your job. You have ${$m(S.cash)}, a business name, and a dream. That’s your savings, your 401(k), and what Grandma left you. No pressure.</p><div class="fx"><span class="dn">You owe ${$m(S.L.nest||0)} on it after December</span></div><p class="note">${S.diff==='br'?'Cashing out a 401(k) early costs money. Your auto-filer pays it after December. Just don’t be broke in January.':S.diff==='fb'?'Early 401(k) withdrawal: income tax plus the 10% penalty, and the estate lawyer took a cut. It’s on your balance sheet as a liability from day one.':'Cashing out a 401(k) early isn’t free, and neither is Grandma’s lawyer. The bill comes at the end of your first year. Save for it.'}</p>
   <p class="note">${S.diff==='br'?'Brain Rot: an auto-manager handles staff and flyers, and an auto-filer does your taxes. Just vibe.':S.diff==='fb'?'Finance Bro: sales tax, payroll tax and 21% income tax are on, and money is tight.':'Normal: sales tax every quarter and one 10% income tax bill a year. You file at the county building.'} Time runs while you play. Pause before you leave and nothing happens while you’re gone.</p>
  ${S.diff!=='br'?`<p class="note">It’s enough to open any business, barely. If you want a cushion, the bank offers a $25,000 startup loan at ${(W.loanRate(S)*100).toFixed(1)}% over 3 years. That’s steep because you have no credit history yet. You can also borrow later from the Office.</p><button class="btn wide" data-act="sbaLoan">Apply for the startup loan</button>`:''}<button class="btn pri wide" data-act="ok">Find a spot</button>`);
 }
@@ -994,7 +1007,7 @@ function countyModal(){
  ${lien>.5?`<div class="sec" style="margin:0"><b style="color:var(--bad)">IRS lien: ${$m(lien)}</b><p class="note">No loans and no new locations until it’s paid. It grows 1% a month.</p><button class="btn danger wide" style="margin-top:8px" data-act="lienPay" ${S.cash<lien?'disabled':''}>Pay ${$m(lien)}</button></div>`:''}
  ${propBox()}
  ${S.bills.map(b=>`<button class="opt" data-act="taxBill" data-id="${b.id}">${esc(b.label)} · ${$m(W.taxDue(S,b))}<small style="display:block;color:var(--dim);font-weight:500">Due in ${daysLeft(b)} days. Tap to file</small></button>`).join('')||(lien>.5?'':'<p>Nothing due right now. Look at you, functioning adult.</p>')}
- <div class="lines">${W.DIFF[S.diff].salesTax?`<div><span>Sales tax you’re holding</span><span>${$m(S.L.stp)}</span></div>`:''}<div><span>Income tax building up</span><span>${$m(S.L.itp)}</span></div></div>
+ <div class="lines">${W.DIFF[S.diff].salesTax?`<div><span>Sales tax you’re holding</span><span>${$m(S.L.stp)}</span></div>`:''}<div><span>Income tax building up</span><span>${$m(S.L.itp)}</span></div>${S.L.nest>.5?`<div><span>Your 401(k) and Grandma’s money, due after December</span><span>${$m(S.L.nest)}</span></div>`:''}</div>
  <p class="note">${fb?'Sales tax was collected from customers. It was never your money. It’s due every quarter.':'Sales tax is due every quarter. Income tax is one bill at the end of the year. Keep some cash aside.'}</p>
  ${fb?`<h4 style="margin:4px 0 0">Who does your taxes?</h4><div class="seg">${Object.entries(W.PREP).map(([k,x])=>`<button class="${S.tax.prep===k?'on':''}" data-act="taxPrep" data-k="${k}">${esc(x.name)}<small>${$m(x.fee)} per filing</small></button>`).join('')}</div><p class="note" style="margin:0">${esc(W.PREP[S.tax.prep].note)}</p>
  <h4 style="margin:4px 0 0">Pay income tax</h4><div class="seg">${[['q','Quarterly','Smaller bills, four fees'],['y','Yearly','Keep the cash, 4% penalty']].map(([k,a,c])=>`<button class="${S.tax.plan===k?'on':''}" data-act="taxWhen" data-k="${k}" ${S.tax.ask||S.tax.plan===k?'':'disabled'}>${a}<small>${c}</small></button>`).join('')}</div>${S.tax.ask?'<p class="note" style="margin:0">You can change this until your next income tax bill. Then it’s locked for the year.</p>':'<p class="note" style="margin:0">Locked in until the new year.</p>'}`:''}
@@ -1004,14 +1017,14 @@ function fileModal(id){
  const b=S.bills.find(x=>x.id===id);if(!b)return countyModal();const due=W.taxDue(S,b);FILE={id,pct:100};
  sheet(`<h2>${esc(b.label)}</h2><div class="lines"><div><span>The correct amount</span><b>${$m(due)}</b></div>${S.diff==='fb'?`<div><span>${esc(W.PREP[S.tax.prep].name)}</span><span>${$m(W.PREP[S.tax.prep].fee)}</span></div>`:''}<div class="t"><span>You’re paying</span><span id="taxPay"></span></div></div>
  <input type="range" id="taxR" min="50" max="110" step="5" value="100" aria-label="How much to pay"><p class="note" id="taxNote" style="margin:0;min-height:34px"></p>
- <button class="btn pri wide" data-act="taxFile" id="taxGo">File</button>${S.diff==='fb'&&b.kind==='income'?'<button class="btn wide" data-act="taxPlan">Ask for a 12-month payment plan at 9%</button>':''}<button class="btn wide" data-act="county">Back</button>`);
+ <button class="btn pri wide" data-act="taxFile" id="taxGo">File</button>${S.diff==='fb'&&b.kind!=='sales'?'<button class="btn wide" data-act="taxPlan">Ask for a 12-month payment plan at 9%</button>':''}<button class="btn wide" data-act="county">Back</button>`);
  const upd=()=>{const pct=+$('taxR').value,pay=due*pct/100,risk=W.auditRisk(S,b,pay),col=pct<100?'var(--bad)':'var(--money)';FILE.pct=pct;$('taxR').style.accentColor=col;$('taxPay').textContent=$m(pay);$('taxPay').style.color=col;
   $('taxNote').textContent=pct===100?'Paid in full. Sleep like a baby.':pct>100?'More than you owe. Generous. Weird, but generous.':`You’re keeping ${$m(due-pay)} that isn’t yours. ${S.diff==='fb'?`About a ${Math.round(risk*100)}% chance of an audit. Rare, but brutal: penalties up to 75% and a lien.`:'About a 1 in 4 chance they notice. Then it’s back taxes, penalties and a very public scolding.'}`;$('taxGo').textContent=pct<100?`File it for ${$m(pay)} 🤫`:`File and pay ${$m(pay)}`};
  $('taxR').oninput=upd;upd();
 }
 function taxBox(){
  const br=S.diff==='br';
- return `<div class="sec"><h4>Taxes</h4><div class="row"><div class="lab"><b class="${S.L.lien>.5?'neg':''}">${br?'Auto-filer is on it':taxLine()}</b><small>${br?(S.tax.fudge?'Getting creative with the numbers':'Pays every quarter so you don’t have to'):`Set aside so far: ${$m(S.L.stp+S.L.itp)}. File at the county building`}</small></div><button class="btn" data-act="countyGo">${S.bills.length||S.L.lien>.5?'File':'Open'}</button></div></div>`;
+ return `<div class="sec"><h4>Taxes</h4><div class="row"><div class="lab"><b class="${S.L.lien>.5?'neg':''}">${br?'Auto-filer is on it':taxLine()}</b><small>${br?(S.tax.fudge?'Getting creative with the numbers':'Pays every quarter so you don’t have to'):`Set aside so far: ${$m(S.L.stp+S.L.itp)}. File at the county building`}</small>${S.L.nest>.5?`<small style="color:var(--gold)">Plus ${$m(S.L.nest)} for cashing out your 401(k) and Grandma’s money, due after December</small>`:''}</div><button class="btn" data-act="countyGo">${S.bills.length||S.L.lien>.5?'File':'Open'}</button></div></div>`;
 }
 function fraudBox(s){
  const ctl=s.ctl||{},br=S.diff==='br',fb=S.diff==='fb';
@@ -1101,7 +1114,9 @@ document.addEventListener('click',e=>{
   case 'fb':sheet('<h2>Tell me everything</h2><p>What’s fun, what’s broken, what made you scream. Your mode, game day and cash get added so I know what you were up to.</p><textarea class="code" id="fbT" style="font:16px system-ui" placeholder="Be honest. Like, really honest"></textarea><button class="btn pri wide" data-act="fbGo">Send it</button><button class="btn wide" data-act="ok">Never mind</button>');break;
   case 'fbGo':feedback();break;
   case 'tapme':if(MO.tap)tapDone(true);break;
-  case 'dramaPick':{const {m,v,s:sh,e:em}=MO.d,x=choose(sh,m.o[+b.dataset.i],em);W.note(S,`${MOMENTS.fill(m.h,v)}: ${MOMENTS.fill(x.text,v)}`,x.c<0?'bad':'info');save();hud();sheet(`<h2>${MOMENTS.fill(m.h,v)}</h2><p class="quote">${MOMENTS.fill(x.text,v)}</p>${chips(x.c,x.n)}<button class="btn pri wide" data-act="ok">${any(['Next','Okay THEN','Back to it','Moving on'])}</button>`);break}
+  case 'dashNo':{const s=MO.ds;doneModal();dashEnd(s,false,null);break}
+  case 'dashGo':{const s=MO.ds;doneModal();closePanel();sel=null;$('card').classList.remove('on');hideTapme();hideBubble();$('ping').classList.remove('on');rushOn=true;CHASE.start({look:s.type||'pizza',mode:S.diff,title:'GIRL! You acting a fool in MY place of business on THIS DAY',done:(won,g)=>dashEnd(s,won,g)});break}
+  case 'dramaPick':{const {m,v,s:sh,e:em}=MO.d,x=choose(sh,m.o[+b.dataset.i],em);W.note(S,`${MOMENTS.fill(m.h,v)}: ${MOMENTS.fill(x.text,v)}`,x.c<0?'bad':'info');save();hud();sheet(`<h2>${MOMENTS.fill(m.h,v)}</h2><p class="quote">${MOMENTS.fill(x.text,v)}</p>${chips(x.c,x.n)}<button class="btn pri wide" data-act="ok">${x.quit?'girl bye🤣':any(['Next','Okay THEN','Back to it','Moving on'])}</button>`);break}
   case 'phoneR':{const f=(S.feed||[]).find(f=>f.id===+b.dataset.f);if(!f||f.d!=null)break;const sh=S.shops.find(x=>x.id===f.s)||S.shops[0];f.d=+b.dataset.i;if(sh){const x=choose(sh,MOMENTS.PHONE[f.i].o[f.d]);f.c=x.c;f.n=x.n;f.r=x.text}save();hud();renderPanel(true);break}
   case 'shareGame':shareGame();break;
   case 'home':homeModal();break;
@@ -1175,7 +1190,7 @@ const HOW={bar:['Tap a ticket. That’s who you’re serving','Tap what goes in 
 let R=null;
 const any=a=>a[Math.floor(Math.random()*a.length)],shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
 const GROUPS=['A bachelorette party','Some lawyers','The softball team','A birthday party','An entire office','A film crew','Somebody’s family reunion','A Hill staffer’s whole team'];
-const customer=big=>{if(big)return any(GROUPS);const mine=S.shops.flatMap(s=>s.emps.map(e=>e.name));return any(Math.random()<.5?MOMENTS.NAMES.filter(n=>!mine.includes(n)):WHO)};
+const customer=big=>{if(big)return any(GROUPS);const mine=S.shops.flatMap(s=>s.emps.map(e=>e.name));return any(Math.random()<.5?MOMENTS.guests(R.type,mine):WHO)};
 function tonight(M,br,fb){const cap=br?8:12,want=br?5:fb?8:6,L=[],ing=new Set();let grabs=0;
  for(const k of shuffle(br?M.easy:Object.keys(M.items))){if(L.length>=want)break;const g=M.grab.includes(k);if(g&&grabs>=(br?1:2))continue;const n=M.items[k][1].split(' ').filter(x=>!ing.has(x));if(ing.size+n.length>cap)continue;n.forEach(x=>ing.add(x));L.push(k);if(g)grabs++}
  return{menu:L,shelf:Object.keys(M.ing).filter(k=>ing.has(k))}}
@@ -1294,6 +1309,10 @@ const TIPS={
  skim:{when:()=>S.diff==='br'?S.log.some(l=>/Cat cam/.test(l.text)):S.diff==='n'?S.log.some(l=>/Register’s short again/.test(l.text)):S.shops.some(s=>s.emps.some(e=>(e.os||0)<-60)),say:his('The register’s short again 👀 Money doesn’t just walk out the door… unless somebody’s walking it out.',{br:'The cat cam handled it.',n:'Look in Office, Team.',fb:'Check over/short by closer in Office, Team. One person should never both count and deposit.'})},
  tax:{when:()=>S.bills.length>0||(S.diff==='br'&&S.log.some(l=>/Auto-filer paid/.test(l.text))),say:his('Uncle Sam got me! I owe him 10K in taxes and they don’t take Pay in 4! I’m letting you know TODAY, you gotta start thinking about your taxes.',{br:'Your auto-filer has you covered.',n:'File at the county building.',fb:'Sales tax was never your money. File at the county building.'})},
  year:{when:()=>S.diff==='fb'&&S.tax.ask&&S.months.length>=9,say:his('New year, new tax strategy! Cheap preparer or fancy CPA? Pay quarterly or one big bill at year end? Choose wisely.',{fb:'Set it at the county building.'})},
+ nest:{when:()=>S.bills.some(b=>b.kind==='nest')||(S.months.length>=9&&S.L.nest>.5),say:his('Uncle Sam acts like im big daddy!',{br:'That’s the tax for cashing out your 401(k). Your auto-filer pays it after December.',n:'He wants his cut of the 401(k) you cashed out. It’s due after December, so keep that cash aside.',fb:'Early withdrawal: income tax plus a 10% penalty. It’s been sitting in your liabilities since day one.'})},
+ lockin:{when:()=>S.shops.length&&S.t>24*10&&S.cash>=0&&S.cash<4000,say:his('We have to lock IN',{br:'Tap a 🔥 rush for quick cash.',n:'Cash is getting low. Play a rush or two before rent.',fb:'Under $4,000 and rent is still coming. Rushes pay today.'})},
+ yasss:{when:()=>S.days.length>12&&S.days[S.days.length-1].rev>1.25*Math.max(...S.days.slice(0,-1).map(d=>d.rev)),say:his('YASSS',{br:'Best day EVER.',n:'Your best day ever! Keep some of it for a slow week.',fb:'Record day. One day isn’t a run rate, but enjoy it.'})},
+ badrev:{when:()=>!!S.flags.badrev,say:his('Every rose has its thorn. How are we going to keep reviews good forward',{br:'It’ll climb back by itself.',n:'Short lines, fair prices and a happy crew bring the stars back.',fb:'Stars drift toward quality, price, upgrades and crew mood. Fix the weakest one.'})},
  rival:{when:()=>S.rivals.length>0,say:{br:'A rival opened! They will embarrass themselves. Watch.',n:'Competition. They take customers within a few blocks. Out-star them, or tap their building if you’re feeling… creative.',fb:'A real competitor. They take share within a few blocks. Quality defends better than a price war, because cutting price cuts your margin too.'}},
  vote:{when:()=>!!S.prop,say:'The county is up to something. Go to the county building and fight it with paperwork. You only get one shot per vote.'},
  season:{when:()=>S.shops.some(s=>W.prepFor(S,s)),say:{br:'Busy season soon! The auto-manager’s on it.',n:'Busy season is coming. Book temps in the Shop tab or watch people walk out with their wallets.',fb:'Seasonal demand is coming. Temps are a variable cost: you pay for the busy weeks, not the slow ones. Book them in the Shop tab.'}},
@@ -1488,7 +1507,7 @@ function startGame(mini){
 // Clears everything on screen that belongs to one game, so nothing leaks into the next save.
 function resetUI(){
  tipNow=null;hideTapme();MO.t=0;MO.next=24;$('ping').classList.remove('on');hideBubble();$('feed').classList.remove('on');MK=null;$('maker').classList.remove('on');
- modalQ.length=0;modalOpen=false;$('modal').classList.remove('on');R=null;rushOn=false;$('rush').classList.remove('on');
+ modalQ.length=0;modalOpen=false;$('modal').classList.remove('on');R=null;rushOn=false;$('rush').classList.remove('on');CHASE.stop();
  PLAN={};PITCH=null;OFFER=null;shopSel=null;sel=null;floats=[];acc=0;offMain='money';offTab='pl';OPENTYPE='pizza';$('sheet').innerHTML='';
  panelTab=null;$('panel').classList.remove('on');$('card').classList.remove('on');$('toasts').innerHTML='';$('dotNews').classList.remove('on');
  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab==='city'));
