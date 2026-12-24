@@ -59,7 +59,8 @@ if (require.main === module) (async () => {
   const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html')); fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': MIME[f.split('.').pop()] || 'text/plain' }); r.end(d); }); }).listen(0);
   const url = `http://localhost:${srv.address().port}/`, br = await chromium.launch(); let bad = 0;
   if (out) fs.mkdirSync(out, { recursive: true });
-  for (const [name, fn] of tests.filter(t => !process.env.ONLY || t[0].includes(process.env.ONLY))) {
+  const todo = tests.filter(t => !process.env.ONLY || t[0].includes(process.env.ONLY));
+  const one = async ([name, fn]) => {
     const cx = await br.newContext({ viewport: { width: 420, height: 860 } }), page = await cx.newPage(), errs = [];
     page.setDefaultTimeout(8000); page.on('pageerror', e => errs.push(e.message));
     const p = { page, url, ready: () => page.waitForFunction(() => document.getElementById('load').style.display === 'none'),
@@ -69,8 +70,10 @@ if (require.main === module) (async () => {
       saves: async () => { await p.dismiss(); await page.click('[data-tab=office]'); await page.click('[data-act=settings]'); await page.click('[data-act=saves]'); },
       shot: async n => { if (out) { await page.waitForTimeout(350); await page.screenshot({ path: path.join(out, n + '.png') }); } } };
     try { await fn(p); if (errs.length) throw new Error('page errors: ' + errs.join(' | ')); console.log('ok   ' + name); }
-    catch (e) { bad++; console.log('FAIL ' + name + '\n     ' + e.message.split('\n').slice(0, 6).join('\n     ')); if (out) await page.screenshot({ path: path.join(out, 'FAIL.png') }).catch(() => {}); }
+    catch (e) { bad++; console.log('FAIL ' + name + '\n     ' + e.message.split('\n').slice(0, 6).join('\n     ')); if (out) await page.screenshot({ path: path.join(out, 'FAIL-' + name.replace(/\W+/g, '-') + '.png') }).catch(() => {}); }
     await cx.close();
-  }
+  };
+  // each check has its own browser storage, so a few can run side by side
+  await Promise.all([0, 1, 2, 3, 4, 5].map(async () => { while (todo.length) await one(todo.shift()); }));
   await br.close(); srv.close(); if (bad) process.exit(1); console.log('UI checks pass.');
 })();
