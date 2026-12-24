@@ -68,14 +68,20 @@ const r2 = v => Math.round(v * 100) / 100;
 const APT_V = ['condo', 'row', 'garden', 'town', 'pastel', 'highrise'], OFF_V = ['tower', 'stone', 'glass', 'hq'];
 function pick(S, a) { return a[Math.floor(rng(S) * a.length)]; }
 function zone(x, y) { const d = Math.max(Math.abs(x - 4.5), Math.abs(y - 4.5)); return d < 2 ? 'core' : d < 4 ? 'mid' : 'edge'; }
+// S.v stays 1 forever (older versions refuse anything else). S.up counts upgrades: missing = first playable version, 1 = Update 1.
+// Upgrades only fill in what's missing, so running this twice changes nothing.
+const UP = 1;
 function migrate(S) {
   for (const s of S.shops) {
     if (!s.type) s.type = 'pizza';
     if (!s.emps) { s.founder = s.id === S.shops[0].id; s.emps = []; const n = Math.max(0, s.staff - (s.founder ? 1 : 0)); for (let i = 0; i < n; i++) s.emps.push(newEmp(S, 'worker', 3)); syncStaff(S, s); }
   }
   S.L.inv = S.L.inv || 0; S.L.ap = S.L.ap || 0; S.inv = S.inv || { met: ['gail'], cool: {} }; if (!S.board) refreshBoard(S);
+  S.up = UP;
   return S;
 }
+// Plays two days on a throwaway copy. Throws if the save would crash the game, so the UI can refuse it before touching anything.
+function testDrive(S) { const c = JSON.parse(JSON.stringify(S)); simulate(c, 48, { autoEvents: true }); if (!Number.isFinite(c.cash)) throw new Error('bad cash'); }
 function makeCity(S) {
   const tiles = [];
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -753,5 +759,5 @@ function offline(S, realSec, secPerHour) {
 
 root.WSM = { POP, DIFF, QUAL, MKT, CAST, STORY, REF_PRICE, OPEN, CLOSE, W, H, EQUIP_COST,
   newGame, tick, simulate, offline, openShop, closeShop, openCost, upgradeOven, market, takeLoan, creditLimit,
-  rushServe, resolveEvent, eventView, TYPES, T_, isOpen, anyOpen, rushWin, qualOf, QUIRKS, INVESTORS, hire, fire, giveRaise, postJob, refreshBoard, forecast, lockBudget, avgUnits, network, pitchQuestions, makeOffer, counter, acceptOffer, pitchStats, migrate, empSpeed, capacity, sponsor, SPONSOR_COST, marketRent, blockPop, zone, openCostAt: (t, ty) => openCost(t, ty), HOUR_W, cityPop, localPop, tile, capacity, stars, clock, money, checkStory, closeMonth };
+  rushServe, resolveEvent, eventView, TYPES, T_, isOpen, anyOpen, rushWin, qualOf, QUIRKS, INVESTORS, hire, fire, giveRaise, postJob, refreshBoard, forecast, lockBudget, avgUnits, network, pitchQuestions, makeOffer, counter, acceptOffer, pitchStats, UP, migrate, testDrive, empSpeed, capacity, sponsor, SPONSOR_COST, marketRent, blockPop, zone, openCostAt: (t, ty) => openCost(t, ty), HOUR_W, cityPop, localPop, tile, capacity, stars, clock, money, checkStory, closeMonth };
 })(typeof window !== 'undefined' ? window : globalThis);

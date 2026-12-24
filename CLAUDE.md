@@ -38,9 +38,10 @@ Odds philosophy: Brain Rot = comedy and ease, Normal = board-game odds, Finance 
 ## Tech notes
 
 - Static site, no build step. `index.html` = UI, renderer, mini-games. `engine.js` = simulation and accounting engine, no DOM (`window.WSM`). `art/` = sprites. `sw.js` = offline cache (bump the cache name `C` on every release so phones pick up the update). `manifest.webmanifest` + icons = Home Screen app.
-- Save: `localStorage` key `wsm-save-v1`, state object `S` with `S.v`. On load the UI calls `W.migrate(S)`. If a save can't be upgraded, show a friendly message and open setup. Never crash.
+- Saves: 3 slots. Slot 1 is `localStorage` key `wsm-save-v1`, then `wsm-save-v1-s2` and `-s3`; `wsm-active` is the slot being played. `S.v` stays 1 forever; `S.up` counts upgrades (`UP` in `engine.js`). The untouched pre-upgrade text is kept at `wsm-backup-<slot>-u<version>`. A slot is only written by the game loaded from it, and only erased by Delete + confirm. On load the UI calls `W.migrate(S)`. If a save can't be upgraded, show a friendly message and open setup. Never crash.
 - Time: `BASE = 8` real seconds per open game hour at 1x; closed hours run 6x faster. A game month is 30 days.
 - Ledger: `S.L` (equip, ad, dep, stp, itp, ap, inv, cap, re) plus `S.loans`; cash-flow buckets op/inv/fin in `S.m.cf`. `closeMonth()` builds the P&L, balance sheet (with a `check` that must be 0) and cash flow into `S.months`.
 - Business types live in `TYPES` (pizza, bar, boutique), each with its own hours, prices, costs, rush windows and crime factor. Employees are named (`s.emps`) with skill, wage, mood and a quirk.
+- Tests: `node tests/sim.js` (books), `node tests/saves.js` (old saves in `tests/saves/` upgrade cleanly), `node tests/ui.js [screenshot folder]` (phone-size UI).
 - Testing: write Node scripts that load `engine.js` and simulate months per mode and business type, checking balance-sheet and cash-flow ties. For the UI, drive the page with Playwright at a phone-sized viewport (about 420×860) and look at screenshots.
 - Art: cartoon isometric blocks generated with Vercel AI Gateway (`bfl/flux-3.1-image`, about $0.02 per image) on a white background, then cut into sprites. Keep new art in the same cozy cartoon style. Tell Chris before spending money.

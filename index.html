@@ -118,6 +118,9 @@ table.fs{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric
 .lines{display:grid;gap:4px;font-size:15px;font-variant-numeric:tabular-nums}
 .lines div{display:flex;justify-content:space-between;gap:10px}
 .lines .t{font-weight:700;border-top:1px solid var(--line);padding-top:6px;margin-top:2px}
+.slot{text-align:left;border:2px solid transparent;background:var(--raise);border-radius:16px;padding:12px 14px;display:flex;gap:12px;align-items:center}
+.slot.on{border-color:var(--brand)}.slot.empty{background:none;border:2px dashed var(--line);color:var(--dim)}
+.slot .e{font-size:28px;flex:none;width:34px;text-align:center}.slot .lab{flex:1}.slot b{display:block;overflow:hidden;text-overflow:ellipsis}.slot small{display:block;color:var(--dim);font-size:13px}
 .toggle{display:flex;align-items:center;gap:10px;min-height:48px}
 .toggle .lab{flex:1}.toggle .lab small{display:block;color:var(--dim);font-size:12px}
 .sw{width:52px;height:32px;border-radius:16px;background:var(--raise);border:0;position:relative;flex:none}
@@ -228,16 +231,54 @@ table.fs{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric
 (function(){
 'use strict';
 const W=window.WSM, $=id=>document.getElementById(id);
-const SAVE='wsm-save-v1', BASE=8.0; // real seconds per game hour at 1x (closed hours fly by 6x faster)
+const BASE=8.0; // real seconds per game hour at 1x (closed hours fly by 6x faster)
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $m=v=>W.money(v), num=v=>Math.round(v).toLocaleString('en-US');
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 let S=null;
 
 /* ---------------- save / load ---------------- */
-function save(){if(!S)return;S.lastReal=Date.now();try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}}
-function loadSave(){try{const r=localStorage.getItem(SAVE);return r?JSON.parse(r):null}catch(e){return null}}
-function wipe(){try{localStorage.removeItem(SAVE)}catch(e){}}
+// Three save slots, each under its own key. Slot 1 is the original key, so games from before slots simply become Save 1.
+// Rules: a slot is only written by the game loaded from it (or started in it while empty), and only erased by Delete + confirm.
+const SLOTS=[1,2,3],keyOf=n=>n===1?'wsm-save-v1':'wsm-save-v1-s'+n,ACTIVE='wsm-active',BAK='wsm-backup-';
+let SLOT=null,saveWarned=false;
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+function save(){
+ if(!S||!SLOT)return true;S.lastReal=Date.now();
+ const ok=store.set(keyOf(SLOT),JSON.stringify(S));
+ if(!ok&&!saveWarned){saveWarned=true;toast('This phone won’t let the game save. Free up some space, or leave private browsing.','err')}
+ return ok;
+}
+const slotEmpty=n=>store.get(keyOf(n))===null;
+const activeSlot=()=>{const n=+store.get(ACTIVE);return SLOTS.includes(n)?n:1};
+// Keeps the exact text of a save from before its upgrade. Never replaces a different backup.
+function backup(n,raw,up){
+ for(let i=0;i<20;i++){const k=`${BAK}${n}-u${up}${i?'-'+i:''}`,old=store.get(k);if(old===raw)return;if(old===null){if(store.set(k,raw))return;break}}
+ throw new Error('no room for a backup');
+}
+// Returns a ready-to-play game, or throws. Writes nothing to the slot itself.
+function openSave(n){
+ const raw=store.get(keyOf(n)),s=JSON.parse(raw);
+ if(!s||s.v!==1||!s.city||!Array.isArray(s.shops))throw new Error('unreadable');
+ if((s.up||0)>W.UP)throw new Error('newer');
+ if((s.up||0)<W.UP)backup(n,raw,s.up||0);
+ W.migrate(s);W.testDrive(s);return s;
+}
+// Makes slot n the game on screen. If it can't open, whatever was on screen stays and the slot is untouched.
+function playSlot(n,away){
+ let s;try{s=openSave(n)}catch(e){return false}
+ save();const old=[S,SLOT];
+ try{resetUI();S=s;SLOT=n;boot()}catch(e){[S,SLOT]=old;if(S)boot();return false}
+ store.set(ACTIVE,String(n));
+ if(away)try{catchUp((Date.now()-(S.lastReal||Date.now()))/1000)}catch(e){resetUI();S=openSave(n);boot()} // time away went wrong: skip it, keep the save
+ save();if(S.queue.length)queueModal(eventModal);
+ return true;
+}
+function deleteSlot(n){
+ if(n===SLOT){resetUI();S=null;SLOT=null}
+ store.del(keyOf(n));
+ try{Object.keys(localStorage).filter(k=>k.startsWith(`${BAK}${n}-`)).forEach(store.del)}catch(e){}
+}
 
 /* ---------------- art ---------------- */
 const ART=['row','town','condo','garden','pastel','highrise','house','tower','stone','glass','hq','gov','metro','park','garage','church','lot','lease','pizza','rival','bar','boutique','cafe','market'];
@@ -687,9 +728,29 @@ function nameModal(kind,id){
 function settingsModal(){
  sheet(`<h2>Settings</h2>
  <div class="toggle"><div class="lab">Pop-up events<small>When off, the game makes the safe choice for you</small></div><button class="sw ${S.popups?'on':''}" data-act="tgl" data-k="popups" aria-label="Pop-up events"></button></div>
- <div class="toggle"><div class="lab">Auto-manager<small>Hires and cuts cooks and buys flyers for you</small></div><button class="sw ${S.autoMgr?'on':''}" data-act="tgl" data-k="autoMgr" aria-label="Auto-manager"></button></div>
+ <div class="toggle"><div class="lab">Auto-manager<small>Hires, cuts shifts and buys flyers for you</small></div><button class="sw ${S.autoMgr?'on':''}" data-act="tgl" data-k="autoMgr" aria-label="Auto-manager"></button></div>
  <p class="note">Difficulty: ${W.DIFF[S.diff].label} · ${S.style==='story'?'Story':'Sandbox'} · founder ${esc(S.founder)}. Your game saves on this device.</p>
- <button class="btn danger wide" data-act="newAsk">Start a new game</button><button class="btn pri wide" data-act="ok">Done</button>`);
+ <button class="btn wide" data-act="saves">Your saves</button><button class="btn pri wide" data-act="ok">Done</button>`);
+}
+/* save picker */
+function slotInfo(n){
+ const raw=store.get(keyOf(n));if(raw===null)return null;
+ try{const s=n===SLOT&&S?S:JSON.parse(raw);if(s.v!==1||!s.city||(s.up||0)>W.UP)throw 0;const k=s.shops.length;
+  return{name:s.name,icon:k?W.T_(s.shops[0]).icon:'💼',line:`${W.DIFF[s.diff].label} · ${s.style==='story'?'Story':'Sandbox'} · Day ${num(Math.floor(s.t/24)+1)}`,money:`${$m(s.cash)} · ${k?k+(k>1?' shops':' shop'):'no shop yet'}`}}
+ catch(e){return{bad:1,name:'Save '+n,icon:'🔒',line:'This one won’t open right now',money:'It’s kept safe here'}}
+}
+function savesModal(note){
+ sheet(`<h2>Your saves</h2>${note?`<p class="quote">${esc(note)}</p>`:'<p>Three saves, three empires. A save’s mode is locked in, so start a new one to try another. The ones you’re not playing wait for you.</p>'}
+ ${SLOTS.map(n=>{const i=slotInfo(n);return i?`<button class="slot ${n===SLOT?'on':''}" data-act="slot" data-n="${n}"><span class="e">${i.icon}</span><span class="lab"><b>${esc(i.name)}</b><small>${esc(i.line)}</small><small>${esc(i.money)}</small></span>${n===SLOT?'<span class="tag2">Playing</span>':''}</button>`
+  :`<button class="slot empty" data-act="slotNew" data-n="${n}"><span class="e">＋</span><span class="lab"><b>New game</b><small>Save ${n} is empty</small></span></button>`}).join('')}
+ ${S?'<button class="btn pri wide" data-act="ok">Back to the city</button>':''}`);
+}
+function slotModal(n){
+ const i=slotInfo(n);if(!i)return savesModal();
+ sheet(`<div class="who"><span class="e" style="font-size:34px">${i.icon}</span><div><b style="font-size:19px">${esc(i.name)}</b><small>Save ${n} · ${esc(i.line)}</small></div></div>
+ <p>${i.bad?'This save won’t open right now. Nothing was erased. An update may fix it, so keep it if you can.':esc(i.money)}</p>
+ ${n===SLOT?'<button class="btn pri wide" data-act="ok">Keep playing</button>':`<button class="btn pri wide" data-act="slotPlay" data-n="${n}">${i.bad?'Try again':'Play this save'}</button>`}
+ <button class="btn danger wide" data-act="slotDel" data-n="${n}">Delete</button><button class="btn wide" data-act="saves">Back to saves</button>`);
 }
 function welcomeModal(r){
  const news=(r.news||[]).filter(l=>l.kind!=='info').slice(0,5);
@@ -751,8 +812,12 @@ document.addEventListener('click',e=>{
   case 'nameSave':{const v=($('nameIn').value||'').trim();if(v){if(b.dataset.kind==='co'){const old=S.name;S.name=v;S.shops.forEach(x=>{if(x.name===old)x.name=v;else if(x.name.startsWith(old+' #'))x.name=v+x.name.slice(old.length)})}else{const x=S.shops.find(x=>x.id===+b.dataset.id);if(x)x.name=v}save()}doneModal();break}
   case 'settings':queueModal(settingsModal);break;
   case 'tgl':S[b.dataset.k]=!S[b.dataset.k];b.classList.toggle('on',!!S[b.dataset.k]);save();break;
-  case 'newAsk':sheet(`<h2>Start over?</h2><p>This deletes your current game. ${esc(S.name)} and everything in it will be gone.</p><button class="btn danger wide" data-act="newDo">Delete and start over</button><button class="btn wide" data-act="ok">Keep playing</button>`);break;
-  case 'newDo':wipe();modalQ.length=0;modalOpen=false;$('modal').classList.remove('on');S=null;showSetup();break;
+  case 'saves':savesModal();break;
+  case 'slot':slotModal(+b.dataset.n);break;
+  case 'slotPlay':{const n=+b.dataset.n;if(!playSlot(n))savesModal('That save won’t open right now. It’s still here and nothing was erased. Try again after the next update, or start a new game in an empty slot.');break}
+  case 'slotNew':SU.slot=+b.dataset.n;showSetup();break;
+  case 'slotDel':{const n=+b.dataset.n,i=slotInfo(n);sheet(`<h2>Delete ${esc(i.name)}?</h2><p>Save ${n} and everything in it will be gone for good. Your other saves stay.</p><button class="btn danger wide" data-act="slotDelDo" data-n="${n}">Delete it forever</button><button class="btn wide" data-act="slot" data-n="${n}">Keep it</button>`);break}
+  case 'slotDelDo':deleteSlot(+b.dataset.n);if(S||SLOTS.some(n=>!slotEmpty(n))){if(!modalOpen)queueModal(()=>savesModal());else savesModal()}else showSetup();break;
   case 'seeBooks':doneModal();offTab='pl';openPanel('office');break;
   case 'ok':doneModal();break;
  }
@@ -846,10 +911,9 @@ function endRush(){
 
 /* ---------------- setup ---------------- */
 const SU={founder:'',name:'Slice of Me',diff:'n',style:'story'};
-let toastLater=null;
 function showSetup(){
  const opt=(k,v,e,t,d,soon)=>`<button class="${SU[k]===v?'on':''} ${soon?'soon':''}" ${soon?'disabled':''} data-su="${k}" data-v="${v}"><span class="e">${e}</span><span><b>${t}</b><small>${d}</small></span></button>`;
- $('su').innerHTML=`<div><p class="tag">A business tycoon game</p><h1>Wall Street<br>Mogul</h1></div>
+ $('su').innerHTML=`${SLOTS.some(n=>!slotEmpty(n))?'<button class="btn" id="suBack" style="justify-self:start">← Your saves</button>':''}<div><p class="tag">A business tycoon game</p><h1>Wall Street<br>Mogul</h1></div>
  <label class="f">Your name<input id="suF" maxlength="20" placeholder="Founder name" value="${esc(SU.founder)}"></label>
  <label class="f">Your business<input id="suN" maxlength="24" value="${esc(SU.name)}"></label>
  <div class="grp">Difficulty</div><div class="pick">
@@ -866,20 +930,30 @@ function showSetup(){
  <button class="btn pri wide" id="suGo" style="font-size:18px;padding:15px;margin-top:6px">Open for business</button>`;
  SU.path='boot';document.querySelector('[data-su="path"][data-v="boot"]').classList.add('on');
  $('setup').classList.add('on');$('load').style.display='none';
- if(toastLater){const n=document.createElement('p');n.className='tag';n.style.cssText='background:rgba(0,0,0,.3);padding:10px 12px;border-radius:12px';n.textContent=toastLater;$('su').prepend(n);toastLater=null}
 }
 $('su').addEventListener('click',e=>{
  const b=e.target.closest('[data-su]');
  if(b&&!b.disabled){SU.founder=$('suF').value;SU.name=$('suN').value;SU[b.dataset.su]=b.dataset.v;showSetup();return}
+ if(e.target.id==='suBack'){$('setup').classList.remove('on');modalQ.unshift(()=>savesModal());nextModal();return}
  if(e.target.id==='suGo'){
+  // only ever start in an empty slot
+  const n=[SU.slot,...SLOTS].find(x=>x&&slotEmpty(x));
+  if(!n){$('setup').classList.remove('on');modalQ.unshift(()=>savesModal('All three saves are full. Delete one to make room.'));nextModal();return}
   const name=($('suN').value||'').trim()||'Slice of Me',founder=($('suF').value||'').trim()||'You';
-  S=W.newGame({diff:SU.diff,style:SU.style,name,founder});S.speed=1;S.lastReal=Date.now();
-  boot();$('setup').classList.remove('on');save();
+  save();resetUI();S=W.newGame({diff:SU.diff,style:SU.style,name,founder});S.speed=1;SLOT=n;SU.slot=null;
+  boot();$('setup').classList.remove('on');if(save())store.set(ACTIVE,String(n));
   if(S.style==='story')queueModal(introModal);else toast('Tap a red FOR LEASE pin to open your first shop.','good');
  }
 });
 
 /* ---------------- boot ---------------- */
+// Clears everything on screen that belongs to one game, so nothing leaks into the next save.
+function resetUI(){
+ modalQ.length=0;modalOpen=false;$('modal').classList.remove('on');R=null;rushOn=false;$('rush').classList.remove('on');
+ PLAN={};PITCH=null;OFFER=null;shopSel=null;sel=null;floats=[];acc=0;offMain='money';offTab='pl';OPENTYPE='pizza';$('sheet').innerHTML='';
+ panelTab=null;$('panel').classList.remove('on');$('card').classList.remove('on');$('toasts').innerHTML='';$('dotNews').classList.remove('on');
+ document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab==='city'));
+}
 function boot(){
  GW=S.city.W;GH=S.city.H;buildGround();makeCars();resize();
  const z=Math.min(1.5,Math.max(1.0,innerWidth/400));
@@ -900,11 +974,12 @@ function catchUp(sec){
 if('serviceWorker' in navigator&&/vercel\.app$|^mogul/.test(location.hostname)){try{navigator.serviceWorker.register('sw.js')}catch(e){}}
 
 loadArt(()=>{
- const sv=loadSave();
  $('load').style.display='none';
- let loaded=false;
- if(sv&&sv.city&&sv.v===1){try{S=W.migrate(sv);boot();loaded=true;catchUp((Date.now()-(S.lastReal||Date.now()))/1000);if(S.queue.length)queueModal(eventModal)}catch(e){S=null;loaded=false}}
- if(!loaded){if(sv)toastLater='Your old save was from an earlier version, so it couldn’t load. Start a fresh game!';showSetup()}
+ const n=activeSlot(),any=SLOTS.some(x=>!slotEmpty(x));
+ if(!W.UP){$('load').style.display='grid';$('load').textContent='The update is still downloading. Close the game and open it again.';return}
+ if(!any)showSetup();
+ else if(slotEmpty(n))queueModal(()=>savesModal('Pick a save to play.'));
+ else if(!playSlot(n,true))queueModal(()=>savesModal('Your last game wouldn’t open. Nothing was erased, it’s kept safe below. You can start a new game in an empty slot while we fix it.'));
  requestAnimationFrame(draw);
 });
 })();
