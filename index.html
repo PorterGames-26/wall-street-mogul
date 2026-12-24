@@ -348,7 +348,7 @@ function pin(X,Y,o,z,now){
 }
 function pinFor(t,now){
  if(t.k==='shop'){const T=W.T_(shopAt(t));return{bg:{pizza:'#ff4f8b',bar:'#8b5cf6',boutique:'#14b8a6'}[shopAt(t).type]||'#ff4f8b',icon:T.icon,badge:rushOpen(shopAt(t))?'🔥':null,pulse:rushOpen(shopAt(t))}}
- if(t.k==='rival')return{bg:'#ff7a1a',icon:'BS',txt:1};
+ if(t.k==='rival'){const r=rivalAt(t);return{bg:'#ff7a1a',label:r?W.RIVALS[r.type].short:'BS'}}
  if(t.k==='lease')return{bg:'#d9483b',label:'FOR\nLEASE',pulse:S.shops.length===0};
  if(t.k==='transit')return{bg:'#5b4636',icon:'M',txt:1};
  if(t.k==='gov')return{bg:'#4a5568',icon:'🏛'};
@@ -478,6 +478,7 @@ function toast(text,kind){if(panelTab&&kind!=='err')return;const el=document.cre
 
 /* ---------------- shops helpers ---------------- */
 const shopAt=t=>S.shops.find(s=>s.x===t.x&&s.y===t.y);
+const rivalAt=t=>(S.rivals||[]).find(r=>r.x===t.x&&r.y===t.y);
 function rushWin(s){return s?W.rushWin(s,S.t%24):null}
 function rushDay(s){const T=W.T_(s);return Math.floor((S.t-(S.t%24<T.open?24:0))/24)}
 function rushOpen(s){if(!s)return false;const w=rushWin(s);return !!w&&s.rushKey!==rushDay(s)*2+w.k}
@@ -490,9 +491,9 @@ function renderCard(){
  const t=sel,el=$('card');if(!t){el.classList.remove('on');return}
  const n=art(t);let h='',b='';
  if(t.k==='shop'){const s=shopAt(t);h=`<h3>${esc(s.name)}</h3><p>${W.T_(s).label} · ${W.stars(s)}★ · ${num(s._d||0)} ${W.T_(s).units} today · ${$m(s.price)} each</p>`;b=rushOpen(s)?`<button class="go" data-act="rush" data-id="${s.id}">🔥 Rush!</button>`:`<button class="go alt" data-act="manage" data-id="${s.id}">Manage</button>`}
- else if(t.k==='lease'){const tags=[ZONE[W.zone(t.x,t.y)]];const metro=S.city.tiles.some(b=>b.k==='transit'&&Math.abs(b.x-t.x)+Math.abs(b.y-t.y)<=1);const rv=S.rival&&Math.abs(S.rival.x-t.x)+Math.abs(S.rival.y-t.y)<=3;
-  h=`<h3>For lease · ${$m(t.rent)}/mo</h3><p>About ${num(nearby(t))} people live or work nearby</p><div>${tags.map(x=>`<span class="tag">${x}</span>`).join('')}${metro?'<span class="tag">🚇 Metro next door</span>':''}${rv?'<span class="tag warn">Big Slice nearby</span>':''}${t.vac>=2?`<span class="tag">Empty ${t.vac} months · rent dropping</span>`:''}</div>`;b=`<button class="go" data-act="openAsk" data-x="${t.x}" data-y="${t.y}">Open here</button>`}
- else if(t.k==='rival')h=`<h3>Big Slice</h3><p>Brett Kessler’s VC-funded chain. Steals customers within 3 blocks.</p>`;
+ else if(t.k==='lease'){const tags=[ZONE[W.zone(t.x,t.y)]];const metro=S.city.tiles.some(b=>b.k==='transit'&&Math.abs(b.x-t.x)+Math.abs(b.y-t.y)<=1);const rv=(S.rivals||[]).filter(r=>Math.abs(r.x-t.x)+Math.abs(r.y-t.y)<=3).map(r=>W.RIVALS[r.type].name);
+  h=`<h3>For lease · ${$m(t.rent)}/mo</h3><p>About ${num(nearby(t))} people live or work nearby</p><div>${tags.map(x=>`<span class="tag">${x}</span>`).join('')}${metro?'<span class="tag">🚇 Metro next door</span>':''}${[...new Set(rv)].map(x=>`<span class="tag warn">${esc(x)} nearby</span>`).join('')}${t.vac>=2?`<span class="tag">Empty ${t.vac} months · rent dropping</span>`:''}</div>`;b=`<button class="go" data-act="openAsk" data-x="${t.x}" data-y="${t.y}">Open here</button>`}
+ else if(t.k==='rival'){const r=rivalAt(t);if(r){const R=W.RIVALS[r.type];h=`<h3>${esc(R.name)}</h3><p>${esc(R.bio)}</p>`;b=`<button class="go alt" data-act="rival" data-id="${r.id}">Scheme</button>`}}
  else if(t.k==='apt'||t.k==='house')h=`<h3>${NAME[n]}</h3><p>About ${num(W.blockPop(t))} residents</p>`;
  else if(t.k==='office'||t.k==='gov')h=`<h3>${NAME[n]}</h3><p>${num(W.blockPop(t))} hungry workers at lunch</p>`;
  else if(t.k==='transit')h=`<h3>Metro station</h3><p>Shops right next to it get 15% more foot traffic</p>`;
@@ -757,6 +758,15 @@ function settingsModal(){
  <p class="note">Difficulty: ${W.DIFF[S.diff].label} · ${S.style==='story'?'Story':'Sandbox'} · founder ${esc(S.founder)}. Your game saves on this device.</p>
  <button class="btn wide" data-act="saves">Your saves</button><button class="btn pri wide" data-act="ok">Done</button>`);
 }
+function rivalModal(id){
+ const r=(S.rivals||[]).find(x=>x.id===id);if(!r)return sheet('<h2>They’re gone</h2><p>That location already closed.</p><button class="btn pri wide" data-act="ok">Love that</button>');
+ const R=W.RIVALS[r.type],O=W.SAB_ODDS[S.diff],near=S.shops.filter(s=>W.rivalsNear(S,s).includes(r)),lost=near.length?Math.max(0,Math.round(100*(1-W.rivalCut(S,near[0])))):0;
+ sheet(`<div class="who"><span class="av" style="background:#ff7a1a">${esc(R.short)}</span><div><b>${esc(R.name)}</b><small>${esc(R.boss)}</small></div></div>
+ <div class="lines"><div><span>How strong they are</span><b>${r.str>.9?'Thriving':r.str>.6?'Solid':r.str>.35?'Struggling':'Barely open'}</b></div><div><span>Customers they take from you</span><b class="${lost?'neg':''}">${near.length?lost+'%':'None, too far away'}</b></div>${S.diff==='fb'&&r.rev?`<div><span>Their sales last month (estimate)</span><span>${$m(r.rev)}</span></div><div><span>Their profit (estimate)</span><span class="${r.last>=0?'pos':'neg'}">${$m(r.last)}</span></div>`:''}</div>
+ <div class="bar"><i style="width:${Math.round(Math.min(1,r.str)*100)}%;background:#ff7a1a"></i></div>
+ ${Object.entries(W.SABOTAGE).map(([k,a])=>{const w=W.sabWait(S,k);return `<button class="opt" data-act="sab" data-id="${r.id}" data-k="${k}" ${w>0?'disabled':''}>${esc(a.name)}${a.cost?` · ${$m(a.cost)}`:''}${a.shady?'<span class="sh">SHADY</span>':''}<small style="display:block;color:var(--dim);font-weight:500">${w>0?`Let it cool off for ${Math.ceil(w)} days`:S.diff==='br'?'What could go wrong':`Works about ${Math.round(O.win*100)}% of the time${a.shady?` · ${Math.round(O.caught*100)}% chance it’s traced to you`:''}`}</small></button>`}).join('')}
+ <button class="btn wide" data-act="ok">Rise above it</button>`);
+}
 /* save picker */
 function slotInfo(n){
  const raw=store.get(keyOf(n));if(raw===null)return null;
@@ -840,6 +850,8 @@ document.addEventListener('click',e=>{
   case 'settings':queueModal(settingsModal);break;
   case 'tgl':S[b.dataset.k]=!S[b.dataset.k];b.classList.toggle('on',!!S[b.dataset.k]);save();break;
   case 'saves':savesModal();break;
+  case 'rival':queueModal(()=>rivalModal(id));break;
+  case 'sab':{const r=W.sabotage(S,id,b.dataset.k);if(!r.ok){fail(r);break}save();hud();sheet(`<h2>${r.caught?'You got caught':r.win?'It worked':'It flopped'}</h2><p class="quote">${esc(r.text)}</p><button class="btn pri wide" data-act="ok">${r.caught?'Worth it?':'Okay'}</button>`);break}
   case 'slot':slotModal(+b.dataset.n);break;
   case 'slotPlay':{const n=+b.dataset.n;if(!playSlot(n))savesModal('That save won’t open right now. It’s still here and nothing was erased. Try again after the next update, or start a new game in an empty slot.');break}
   case 'slotNew':SU.slot=+b.dataset.n;showSetup();break;

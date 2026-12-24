@@ -23,7 +23,7 @@ test('old save upgrades in place with an untouched backup', async p => {
 test('unreadable saves are kept, never overwritten', async p => {
   for (const raw of ['{broken', '{"v":2,"city":{}}', '{"v":1,"city":{"tiles":[]},"shops":[{"id":1}]}']) {
     await p.start({ [K1]: raw }); await p.page.waitForSelector('.slot'); await p.shot('bad-save');
-    await p.page.click('[data-act=slotNew][data-n="2"]'); await p.page.click('#suGo'); await p.page.waitForTimeout(5500);
+    await p.page.click('[data-act=slotNew][data-n="2"]'); await p.page.click('#suGo'); await p.skip(5500);
     assert.strictEqual(await p.get(K1), raw); assert(await p.get(K2)); await p.page.reload(); await p.ready(); assert.strictEqual(await p.get(K1), raw);
   }
 });
@@ -34,7 +34,7 @@ test('switching freezes the other save', async p => {
   await p.saves(); await p.shot('picker'); await p.page.click('[data-n="2"]'); await p.shot('slot'); await p.page.click('[data-act=slotPlay]');
   assert.strictEqual(await p.page.textContent('#coName'), 'Old bar');
   assert(JSON.parse(await p.get(K2)).t - old.t <= 1, 'time passed in a frozen save');
-  const frozen = await p.get(K1); await p.page.waitForTimeout(6000); assert.strictEqual(await p.get(K1), frozen);
+  const frozen = await p.get(K1); await p.skip(6000); assert.strictEqual(await p.get(K1), frozen);
   // closing the app still catches up the save you were in, and only that one
   await p.page.evaluate(k => { const s = JSON.parse(localStorage.getItem(k)); s.queue = []; s.lastReal = Date.now() - 3600e3; Storage.prototype.setItem = () => {}; window.__s = JSON.stringify(s); }, K2);
   const s2 = await p.page.evaluate(() => window.__s); await p.start({ [K1]: frozen, [K2]: s2, 'wsm-active': '2' });
@@ -45,7 +45,7 @@ test('delete needs pick, delete, confirm, and only hits that save', async p => {
   await p.saves(); await p.page.click('[data-n="2"]'); await p.page.click('[data-act=slotDel]'); assert(await p.get(K2)); await p.shot('delete');
   await p.page.click('[data-act=slotDelDo]'); assert.strictEqual(await p.get(K2), null); assert(await p.get(K1));
   await p.page.click('[data-act=slot][data-n="1"]'); await p.page.click('[data-act=slotDel]'); await p.page.click('[data-act=slotDelDo]');
-  assert(await p.page.isVisible('#setup.on')); await p.page.waitForTimeout(5500); assert.strictEqual(await p.get(K1), null, 'deleted save came back');
+  assert(await p.page.isVisible('#setup.on')); await p.skip(5500); assert.strictEqual(await p.get(K1), null, 'deleted save came back');
 });
 test('three full saves: no room, and the way back works', async p => {
   await p.start({ [K1]: fixture('live-1-n-pizza'), [K2]: fixture('live-1-fb-bar') });
@@ -61,9 +61,10 @@ if (require.main === module) (async () => {
   if (out) fs.mkdirSync(out, { recursive: true });
   const todo = tests.filter(t => !process.env.ONLY || t[0].includes(process.env.ONLY));
   const one = async ([name, fn]) => {
-    const cx = await br.newContext({ viewport: { width: 420, height: 860 } }), page = await cx.newPage(), errs = [];
+    const cx = await br.newContext({ viewport: { width: 420, height: 860 } }), page = await cx.newPage(), errs = []; await page.clock.install();
     page.setDefaultTimeout(8000); page.on('pageerror', e => errs.push(e.message));
-    const p = { page, url, ready: () => page.waitForFunction(() => document.getElementById('load').style.display === 'none'),
+    const p = { page, url, skip: ms => page.clock.runFor(ms), // jump ahead without waiting in real time
+      ready: () => page.waitForFunction(() => document.getElementById('load').style.display === 'none'),
       get: k => page.evaluate(k => localStorage.getItem(k), k),
       start: async o => { await page.goto(url + 'manifest.webmanifest'); await page.evaluate(o => { localStorage.clear(); for (const k in o) localStorage.setItem(k, o[k]); }, o); await page.goto(url); await p.ready(); },
       dismiss: async () => { for (let i = 0; i < 12 && await page.isVisible('#modal.on'); i++) { const b = page.locator('#sheet [data-act=ok], #sheet [data-act=evPick]').last(); if (!await b.count()) break; await b.click(); } },
