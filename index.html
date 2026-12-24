@@ -459,11 +459,12 @@ function hud(){
  $('dotShop').classList.toggle('on',S.shops.some(rushOpen));
 }
 function goalProgress(){const i=S.story.step;if(i===1)return ` · ${num(Math.min(300,S.stats.pizzas))}/300`;if(i===2){const b=Math.max(0,...S.shops.map(W.stars));return ` · best ${b}★`}if(i===3)return ` · month to date ${S.m.rev-S.m.cogs-S.m.wages-S.m.ptax-S.m.rent-S.m.util-S.m.mkt-S.m.other>=0?'in the green':'in the red'}`;return ''}
+const unitWord=()=>{const k=[...new Set(S.shops.map(s=>W.T_(s).units))];return k.length===1&&k[0]!=='sales'?k[0]:'customers served'};
 function morning(){
  const y=S.days[S.days.length-1],wd=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][(Math.floor(S.t/24)+1)%7];
  const heads=S.log.filter(l=>l.t>=S.t-24&&l.kind!=='info').length;
  const el=$('date').parentElement;el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');
- if(!y)return;toast(`☀️ ${wd}, ${dateStr()}. Yesterday: ${num(y.pizzas)} pizzas, ${$m(y.rev)} in sales${y.lost?`, ${num(y.lost)} walked out`:''}.${heads?` ${heads} new headline${heads>1?'s':''} in News.`:''}`,'day');
+ if(!y)return;toast(`☀️ ${wd}, ${dateStr()}. Yesterday: ${num(y.pizzas)} ${unitWord()}, ${$m(y.rev)} in sales${y.lost?`, ${num(y.lost)} walked out`:''}.${heads?` ${heads} new headline${heads>1?'s':''} in News.`:''}`,'day');
 }
 let toastN=0;
 function toast(text,kind){if(panelTab&&kind!=='err')return;const el=document.createElement('div');el.className='glass toast '+(kind||'');el.textContent=text;const box=$('toasts');box.appendChild(el);while(box.children.length>2)box.firstChild.remove();setTimeout(()=>el.remove(),kind==='day'?6500:4200)}
@@ -536,11 +537,11 @@ function shopPanel(){
 function mtd(){const m=S.m,opex=m.wages+m.ptax+m.rent+m.util+m.mkt+m.other;return{rev:m.rev,cogs:m.cogs,gross:m.rev-m.cogs,opex,op:m.rev-m.cogs-opex,m}}
 function spark(vals){if(vals.length<2)return'';const mx=Math.max(...vals,1),w=300,h=60;const p=vals.map((v,i)=>`${(i/(vals.length-1)*w).toFixed(1)},${(h-v/mx*(h-6)-3).toFixed(1)}`).join(' ');return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:64px;display:block"><polyline points="${p}" fill="none" stroke="#7ee28f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>`}
 function bank(){
- const lim=W.creditLimit(S),rate=W.DIFF[S.diff].loanRate,pm=a=>a*rate/12/(1-Math.pow(1+rate/12,-36));
+ const lim=W.creditLimit(S),rate=W.loanRate(S),pm=a=>W.loanPay(a,rate,36),mo=W.monthsOpen(S),best=W.DIFF[S.diff].loanRate;
  const loans=S.loans.map(l=>`<div class="row"><div class="lab">${$m(l.orig)} loan${l.hardship?' (hardship)':''}<small>${(l.rate*100).toFixed(1)}% · ${l.left} payments left · ${$m(l.pmt)}/mo</small></div><b>${$m(l.bal)}</b></div>`).join('');
  return `<div class="sec" id="bank"><h4>Bank</h4>${loans||'<p class="note" style="margin:0 0 8px">No loans. Debt free!</p>'}
- <p class="note" style="margin:6px 0 10px">The bank will lend you up to <b>${$m(lim)}</b> at ${(rate*100).toFixed(1)}% over 36 months.</p>
- <div class="btns">${[5000,10000,25000].map(a=>`<button class="btn" data-act="loan" data-a="${a}" ${a>lim?'disabled':''}>Borrow ${$m(a)}<br><small style="font-weight:500;color:var(--dim)">${$m(pm(a))}/mo</small></button>`).join('')}</div></div>`;
+ <p class="note" style="margin:6px 0 10px">The bank will lend you up to <b>${$m(lim)}</b> at <b>${(rate*100).toFixed(1)}%</b> over 36 months. ${rate>best?(mo?`${mo} month${mo>1?'s':''} of history so far. `:'You have no credit history yet, so they charge you extra. ')+`Every month you stay open brings the rate down, as low as ${(best*100).toFixed(1)}%.`:'That’s their best rate. You earned it.'}</p>
+ <div class="btns">${[5000,10000,lim>=60000?50000:25000].map(a=>`<button class="btn" data-act="loan" data-a="${a}" ${a>lim?'disabled':''}>Borrow ${$m(a)}<br><small style="font-weight:500;color:var(--dim)">${$m(pm(a))}/mo</small></button>`).join('')}</div></div>`;
 }
 let offMain='money',PLAN={},PITCH=null,OFFER=null;
 function officePanel(){
@@ -705,18 +706,18 @@ function introModal(){
  sheet(`<h2>Day 1</h2><p class="quote">You just quit your job. You have ${$m(D.cash)} in savings, a business name, and a dream that smells like oregano.</p>
  <p>First, find a storefront. Tap a red <b style="color:#fff">FOR LEASE</b> pin. Downtown has the most foot traffic and the highest rent. A spot next to the Metro gets a bonus.</p>
  <p class="note">${S.diff==='br'?'Brain Rot: an auto-manager handles staff and flyers for you. Just vibe.':S.diff==='fb'?'Finance Bro: sales tax, payroll tax and 21% income tax are on, and money is tight. You may need a loan.':'Normal: a simple 10% tax at month-end.'} Time runs while you play. Pause before you leave and nothing happens while you’re gone.</p>
- ${S.diff!=='br'?`<p class="note">Short on cash? The bank offers a $15,000 startup loan at ${(W.DIFF[S.diff].loanRate*100).toFixed(1)}% over 3 years. You can also borrow later from the Office.</p><button class="btn wide" data-act="sbaLoan">Apply for the startup loan</button>`:''}<button class="btn pri wide" data-act="ok">Find a spot</button>`);
+ ${S.diff!=='br'?`<p class="note">Short on cash? The bank offers a $15,000 startup loan at ${(W.loanRate(S)*100).toFixed(1)}% over 3 years. That’s steep because you have no credit history yet. You can also borrow later from the Office.</p><button class="btn wide" data-act="sbaLoan">Apply for the startup loan</button>`:''}<button class="btn pri wide" data-act="ok">Find a spot</button>`);
 }
 let OPENTYPE='pizza';
 function openAskModal(t){
- const T=W.TYPES[OPENTYPE],cost=W.openCostAt(t,OPENTYPE),after=S.cash-cost,can=after>=0;
+ const T=W.TYPES[OPENTYPE],cost=W.openCostAt(S,t,OPENTYPE),build=W.buildout(S,OPENTYPE),after=S.cash-cost,can=after>=0;
  const def=S.shops.length?`${S.name} #${S.shops.length+1}`:S.name;
  const cur=$('shopName')?$('shopName').value:def;
  sheet(`<h2>Open here?</h2><p>${ZONE[W.zone(t.x,t.y)]} · about ${num(nearby(t))} people nearby</p>
- <div class="pickt">${Object.entries(W.TYPES).map(([k,x])=>`<button class="${k===OPENTYPE?'on':''}" data-act="openType" data-k="${k}" data-x="${t.x}" data-y="${t.y}"><span>${x.icon}</span>${x.label}<small>${$m(x.equip)} buildout</small></button>`).join('')}</div>
- <p class="note" style="margin:0">${T.blurb}</p>
+ <div class="pickt">${Object.entries(W.TYPES).map(([k,x])=>`<button class="${k===OPENTYPE?'on':''}" data-act="openType" data-k="${k}" data-x="${t.x}" data-y="${t.y}"><span>${x.icon}</span>${x.label}<small>${$m(W.buildout(S,k))} buildout</small></button>`).join('')}</div>
+ <p class="note" style="margin:0">${T.blurb}${S.shops.length?' Your first place got by on secondhand gear. This one gets the real buildout.':''}</p>
  <label style="display:grid;gap:6px;font-size:14px;color:var(--dim)">Name<input type="text" id="shopName" maxlength="24" value="${esc(cur)}"></label>
- <div class="lines"><div><span>Buildout and equipment</span><span>${$m(T.equip)}</span></div><div><span>Security deposit (2 months)</span><span>${$m(2*t.rent)}</span></div><div><span>First month’s rent</span><span>${$m(t.rent)}</span></div><div class="t"><span>Total</span><span>${$m(cost)}</span></div><div><span>Cash after</span><span class="${can?'':'neg'}">${$m(after)}</span></div></div>
+ <div class="lines"><div><span>${S.shops.length?'Full buildout and equipment':'Buildout and equipment'}</span><span>${$m(build)}</span></div><div><span>Security deposit (2 months)</span><span>${$m(2*t.rent)}</span></div><div><span>First month’s rent</span><span>${$m(t.rent)}</span></div><div class="t"><span>Total</span><span>${$m(cost)}</span></div><div><span>Cash after</span><span class="${can?'':'neg'}">${$m(after)}</span></div></div>
  ${can?(after<3000?'<p class="note" style="color:var(--gold)">That leaves very little cash for wages. Consider a cheaper spot or a small loan.</p>':''):`<p class="note" style="color:var(--bad)">You’re ${$m(-after)} short. The bank might help.</p>`}
  <button class="btn pri wide" data-act="openDo" data-x="${t.x}" data-y="${t.y}" ${can?'':'disabled'}>Sign the lease</button>${can?'':'<button class="btn wide" data-act="toBank">Visit the bank</button>'}<button class="btn wide" data-act="ok">Not yet</button>`);
 }
@@ -773,7 +774,7 @@ document.addEventListener('click',e=>{
   case 'closePanel':closePanel();break;
   case 'manage':shopSel=id;openPanel('shop');break;
   case 'pickShop':shopSel=id;renderPanel();break;
-  case 'findLease':{const L=S.city.tiles.filter(t=>t.k==='lease'),ok=L.filter(t=>S.cash-W.openCostAt(t)>=4000).sort((a,b)=>nearby(b)-nearby(a)),t=ok[0]||L.sort((a,b)=>a.rent-b.rent)[0];closePanel();if(t){centerOn(t.x,t.y);sel=t;renderCard()}break}
+  case 'findLease':{const L=S.city.tiles.filter(t=>t.k==='lease'),ok=L.filter(t=>S.cash-W.openCostAt(S,t)>=4000).sort((a,b)=>nearby(b)-nearby(a)),t=ok[0]||L.sort((a,b)=>a.rent-b.rent)[0];closePanel();if(t){centerOn(t.x,t.y);sel=t;renderCard()}break}
   case 'price':s.price=Math.max(8,Math.min(35,s.price+ +b.dataset.d));renderPanel(true);break;
   case 'qual':s.q=+b.dataset.q;renderPanel(true);break;
   case 'oven':fail(W.upgradeOven(S,s));renderPanel(true);hud();break;
@@ -828,12 +829,12 @@ $('goal').onclick=()=>openPanel('goals');
 function storyCheck(){if(S.style!=='story')return;const p=S.story.step,d=S.story.done;W.checkStory(S);if(S.story.step!==p||S.story.done!==d){queueModal(()=>storyModal(p));hud()}}
 /* ---------------- rush mini-game ---------------- */
 const RUSH={
- pizza:{verb:'🔥 Bake & serve',board:'pie',per:2,intro:'Build each order: tap the toppings, then bake.',wrong:'Nobody ordered that pizza 😅 Into the trash.',
+ pizza:{verb:'🔥 Bake & serve',oops:'Wrong pizzas tossed',board:'pie',per:2,intro:'Build each order: tap the toppings, then bake.',wrong:'Nobody ordered that pizza 😅 Into the trash.',
   items:[{k:'pep',n:'Pepperoni'},{k:'shroom',n:'Mushroom'},{k:'pepper',n:'Green pepper'},{k:'onion',n:'Red onion'},{k:'pine',n:'Pineapple'},{k:'olive',n:'Olives'}]},
- bar:{verb:'🍸 Shake & serve',board:'glassb',per:2,intro:'Mix each drink: tap what goes in, then shake.',wrong:'That’s not a real drink 😬 Poured it out.',
+ bar:{verb:'🍸 Shake & serve',oops:'Drinks poured out',board:'glassb',per:2,intro:'Mix each drink: tap what goes in, then shake.',wrong:'That’s not a real drink 😬 Poured it out.',
   items:[{k:'vodka',e:'🍸',n:'Vodka'},{k:'tequila',e:'🌵',n:'Tequila'},{k:'whiskey',e:'🥃',n:'Whiskey'},{k:'rum',e:'🏝️',n:'Rum'},{k:'soda',e:'🫧',n:'Soda'},{k:'cola',e:'🥤',n:'Cola'},{k:'lime',e:'🍋',n:'Lime'},{k:'salt',e:'🧂',n:'Salt rim'},{k:'orange',e:'🍊',n:'Orange'}],
   recipes:[['Vodka soda',['vodka','soda','lime']],['Margarita',['tequila','lime','salt']],['Rum and Coke',['rum','cola']],['Whiskey neat',['whiskey']],['Ranch water',['tequila','soda','lime']],['Old fashioned',['whiskey','orange']],['Cuba libre',['rum','cola','lime']],['Screwdriver',['vodka','orange']]]},
- boutique:{verb:'🛍️ Ring it up',board:'rack',per:1,intro:'Style each customer: pick the pieces for the look, then ring it up.',wrong:'They hated that look 💅 Back on the rack.',
+ boutique:{verb:'🛍️ Ring it up',oops:'Looks they hated',board:'rack',per:1,intro:'Style each customer: pick the pieces for the look, then ring it up.',wrong:'They hated that look 💅 Back on the rack.',
   items:[{k:'dress',e:'👗',n:'Dress'},{k:'top',e:'👚',n:'Top'},{k:'jeans',e:'👖',n:'Jeans'},{k:'jacket',e:'🧥',n:'Blazer'},{k:'heels',e:'👠',n:'Heels'},{k:'sneakers',e:'👟',n:'Sneakers'},{k:'bag',e:'👜',n:'Bag'},{k:'shades',e:'🕶️',n:'Shades'},{k:'ring',e:'💍',n:'Jewelry'}],
   recipes:[['Date night',['dress','heels','bag']],['Brunch',['top','jeans','sneakers']],['Job interview',['jacket','jeans','heels']],['Beach day',['dress','shades']],['Gala',['dress','heels','ring']],['Airport look',['jacket','sneakers','shades']],['Errands',['top','jeans']],['First day on the Hill',['jacket','top','bag']]]}
 };
@@ -843,7 +844,7 @@ function startRush(id){
  const s=S.shops.find(x=>x.id===id),w=rushWin(s);if(!s||!w||!rushOpen(s))return;
  s.rushKey=rushDay(s)*2+w.k;const C=RUSH[s.type]||RUSH.pizza;
  const d={br:[3.6,18,2],n:[2.9,14,3],fb:[2.4,11,3]}[S.diff];
- R={s,C,len:35,t:0,next:.2,every:d[0],pat:d[1],maxT:d[2],tk:[],cur:[],orders:0,pizzas:0,missed:0,wrong:0,id:0,last:performance.now()};
+ R={s,C,len:35,t:0,next:.2,every:d[0],pat:d[1],maxT:d[2],tk:[],cur:[],bonus:W.rushBonus(S),orders:0,pizzas:0,missed:0,wrong:0,id:0,last:performance.now()};
  $('rush').className='rz-'+(s.type||'pizza');$('rT').textContent=`${w.label} · ${s.name}`;$('rS').textContent='$0';msg(C.intro);
  $('rTops').innerHTML=C.items.map(p=>`<button data-top="${p.k}"><span>${icon(p.k,30)}</span>${p.n}</button>`).join('');
  $('rBake').textContent=C.verb;$('rPie').className=C.board;
@@ -902,11 +903,11 @@ $('rBake').addEventListener('click',()=>{if(!R)return;
  R.cur=[];drawPie();
  if(!k){R.wrong++;msg(R.C.wrong);if(navigator.vibrate)try{navigator.vibrate(40)}catch(_){};return}
  R.tk=R.tk.filter(x=>x!==k);R.orders++;R.pizzas+=k.q*R.C.per;msg(['Order up!','Chef’s kiss 🤌','Perfect!',`${k.who} loved it!`][R.orders%4]);
- $('rS').textContent=$m(R.pizzas*R.s.price);drawTickets()});
+ $('rS').textContent=$m(Math.max(1,Math.round(R.pizzas*R.bonus))*R.s.price);drawTickets()});
 function endRush(){
  const r=R;R=null;rushOn=false;$('rush').classList.remove('on');
  const rev=W.rushServe(S,r.s.id,r.pizzas,r.orders,r.missed);hud();save();storyCheck();
- queueModal(()=>sheet(`<h2>Rush over! ${r.missed===0&&r.orders>0?'🏆':'🍕'}</h2><div class="lines"><div><span>Orders served</span><b>${r.orders}</b></div><div><span>${W.T_(r.s).units[0].toUpperCase()+W.T_(r.s).units.slice(1)}</span><b>${r.pizzas}</b></div><div><span>Wrong pizzas tossed</span><span>${r.wrong}</span></div><div><span>Walked out</span><span class="${r.missed?'neg':''}">${r.missed}</span></div><div class="t"><span>Bonus sales</span><span class="pos">${$m(rev)}</span></div></div><p class="note">${r.missed===0&&r.orders>0?'Perfect rush. Reviews are going to be glowing.':'Every walkout hurts your stars a little. Every happy table helps.'}</p><button class="btn pri wide" data-act="ok">Back to the city</button>`));
+ queueModal(()=>sheet(`<h2>Rush over! ${r.missed===0&&r.orders>0?'🏆':W.T_(r.s).icon}</h2><div class="lines"><div><span>Orders served</span><b>${r.orders}</b></div><div><span>${W.T_(r.s).units[0].toUpperCase()+W.T_(r.s).units.slice(1)}</span><b>${r.pizzas}</b></div><div><span>${r.C.oops}</span><span>${r.wrong}</span></div><div><span>Walked out</span><span class="${r.missed?'neg':''}">${r.missed}</span></div><div class="t"><span>Bonus sales</span><span class="pos">${$m(rev)}</span></div></div><p class="note">${r.missed===0&&r.orders>0?'Perfect rush. Reviews are going to be glowing.':'Every walkout hurts your stars a little. Every happy customer helps.'} ${S.tired>4?'You’ve been working a lot of rushes, so each one pays less. Take a few days off and the bonus comes back.':'Your crew would have caught some of these. The bonus is the extra you brought in.'}</p><button class="btn pri wide" data-act="ok">Back to the city</button>`));
 }
 
 /* ---------------- setup ---------------- */

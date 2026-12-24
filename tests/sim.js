@@ -15,5 +15,10 @@ for (const type of ['pizza', 'bar', 'boutique']) for (const diff of ['br', 'n', 
   console.log(type.padEnd(8), diff.padEnd(2), seed, 'net income by month:', S.months.map(m => (m.pl.ni / 1000).toFixed(1) + 'k').join(' '),
     '| cash', Math.round(S.cash), '| books', ties.every(Boolean) ? 'balance' : 'OUT OF BALANCE');
 }
+// many small loans paid all the way off must leave no pennies behind
+{ const S = W.newGame({ diff: 'br', seed: 5, style: 'sandbox' }); S.popups = false; W.openShop(S, ...(t => [t.x, t.y])(S.city.tiles.find(t => t.k === 'lease')));
+  for (let i = 0; i < 12; i++) { W.takeLoan(S, 1000 + i * 137, 6 + i); W.simulate(S, 720, { autoEvents: true }); }
+  W.simulate(S, 720 * 24, { autoEvents: true }); const c = Math.max(...S.months.map(m => Math.abs(m.bs.check)));
+  console.log('12 loans paid off, largest mismatch', c, 'loans left', S.loans.length); if (c > 0.05 || S.loans.length) bad++; }
 if (bad) { console.error(bad + ' runs out of balance'); process.exit(1); }
 console.log('All books balance.');

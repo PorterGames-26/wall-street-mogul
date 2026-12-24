@@ -12,6 +12,12 @@ const QUAL = [
   { name: 'Classic', cogs: 6.0, f: 1.0 },
   { name: 'Premium', cogs: 8.5, f: 1.22 }
 ];
+/* ---------- balance knobs (tune with: node tests/pace.js) ---------- */
+const BAL = { // how busy each business type is, on top of DIFF.demand
+  br: { pizza: 1.05, bar: 1.2, boutique: 1 }, n: { pizza: 1.35, bar: 0.92, boutique: 1 }, fb: { pizza: 1.2, bar: 1.42, boutique: 1.32 } };
+const EXPAND = { br: 2.5, n: 4, fb: 3.5 };        // buildout multiplier once you already run a shop: no secondhand ovens this time
+const RUSH_PAY = { br: 0.5, n: 0.3, fb: 0.25 }; // share of a rush that is truly extra sales (the crew would have caught the rest)
+const CREDIT = { br: { extra: 0.03, months: 6, base: 60000 }, n: { extra: 0.08, months: 18, base: 25000 }, fb: { extra: 0.10, months: 24, base: 20000 } };
 const REF_PRICE = 16;
 const OPEN = 11, CLOSE = 23;                    // open 11:00 to 23:00
 const HOUR_W = { 11: .7, 12: 1.5, 13: 1.3, 14: .7, 15: .5, 16: .6, 17: 1.0, 18: 1.6, 19: 1.6, 20: 1.2, 21: .9, 22: .7 };
@@ -33,6 +39,7 @@ const TYPES = {
     worker: 'stylist', workers: 'stylists', gear: 'Fixtures', gearNote: 'more shoppers helped per hour', blurb: 'Fewer customers, bigger tickets. Daytime hours, calm nights.',
     rush: [[12, 15, 'Lunch shoppers'], [17, 19, 'After-work rush']], crime: 0.8 }
 };
+function busy(S, s) { return D_(S).demand * (BAL[S.diff] || BAL.n)[s.type || 'pizza']; }
 function T_(s) { return TYPES[(s && s.type) || 'pizza']; }
 function hh(T, h) { return h < T.open ? h + 24 : h; }
 function isOpen(s, h) { const T = T_(s), x = hh(T, h); return x >= T.open && x < T.close; }
@@ -122,6 +129,8 @@ function localPop(S, x, y) {
   for (const t of S.city.tiles) { const d = Math.abs(t.x - x) + Math.abs(t.y - y); if (d <= 2) p += RESK[t.k] ? (POP[t.v] || 0) : WORKK[t.k] ? 0.6 * (POP[t.v] || 0) : 0; }
   return DENS * (p + 0.02 * cityPop(S).total);
 }
+// a great spot is better than a weak one, but no spot is a jackpot or a death sentence
+function footTraffic(S, x, y) { return 600 * Math.pow(localPop(S, x, y) / 600, 0.4); }
 function nearKind(S, x, y, k, r) { return S.city.tiles.some(t => t.k === k && Math.abs(t.x - x) + Math.abs(t.y - y) <= r); }
 function growCity(S) {
   const parks = S.city.tiles.filter(t => t.k === 'park').length;
@@ -194,18 +203,19 @@ function sell(S, shop, n) {
 }
 
 /* ---------- shops ---------- */
-function openCost(t, type) { return TYPES[type || 'pizza'].equip + 3 * t.rent; }
+function buildout(S, type) { const n = S.shops.length, e = TYPES[type || 'pizza'].equip; return n ? Math.round(e * (EXPAND[S.diff] || 3) * (1 + 0.25 * Math.min(4, n - 1)) / 500) * 500 : e; }
+function openCost(S, t, type) { return buildout(S, type) + 3 * t.rent; }
 function openShop(S, x, y, name, type) {
   type = TYPES[type] ? type : 'pizza'; const T = TYPES[type];
   const t = tile(S, x, y);
   if (!t || t.k !== 'lease') return { ok: false, msg: 'That spot isn\u2019t for lease.' };
   if (S.flags.jail > S.t) return { ok: false, msg: 'Banks and landlords won\u2019t touch you right now.' };
-  const cost = openCost(t, type);
-  if (S.cash < cost) return { ok: false, msg: `You need ${money(cost)} to open here: ${money(T.equip)} for buildout, ${money(2 * t.rent)} deposit and ${money(t.rent)} first month\u2019s rent.` };
+  const cost = openCost(S, t, type), equip = buildout(S, type);
+  if (S.cash < cost) return { ok: false, msg: `You need ${money(cost)} to open here: ${money(equip)} for buildout, ${money(2 * t.rent)} deposit and ${money(t.rent)} first month\u2019s rent.` };
   const shop = { id: S.nextId++, x, y, name: name || (S.shops.length ? `${S.name} #${S.shops.length + 1}` : S.name),
-    type, price: T.price, q: 1, staff: 0, emps: [], founder: !S.shops.length, oven: 0, rep: 48, aw: 30, eq: T.equip, ad: 0, deposit: 2 * t.rent, rent: t.rent, base0: t.base || t.rent, pop0: t.pop0 || localPop(S, t.x, t.y), leaseMo: 0,
+    type, price: T.price, q: 1, staff: 0, emps: [], founder: !S.shops.length, oven: 0, rep: 48, aw: 30, eq: equip, ad: 0, deposit: 2 * t.rent, rent: t.rent, base0: t.base || t.rent, pop0: t.pop0 || localPop(S, t.x, t.y), leaseMo: 0,
     paidMonth: clock(S).month, broken: 0, life: { pizzas: 0, rev: 0 }, hour: { demand: 0, served: 0, lost: 0 } };
-  S.cash -= T.equip; S.L.equip += T.equip; S.m.cf.inv -= T.equip;
+  S.cash -= equip; S.L.equip += equip; S.m.cf.inv -= equip;
   S.cash -= shop.deposit; S.L.dep += shop.deposit; S.m.cf.inv -= shop.deposit;
   expense(S, 'rent', t.rent);
   t.k = 'shop'; t.v = T.art; t.shop = shop.id; delete t.rent;
@@ -257,19 +267,28 @@ function sponsor(S) {
 }
 
 /* ---------- loans ---------- */
+const monthsOpen = S => S.months.filter(m => m.pl.rev > 0).length; // credit history: months you closed with a business running
+function loanRate(S) {
+  const C = CREDIT[S.diff] || CREDIT.n, late = S.flags.lateMo != null && clock(S).month - S.flags.lateMo < 6 ? 0.03 : 0;
+  return Math.round((D_(S).loanRate + C.extra * Math.max(0, 1 - monthsOpen(S) / C.months) + late) * 1000) / 1000;
+}
+const loanPay = (amt, rate, n) => { const i = rate / 12; return amt * i / (1 - Math.pow(1 + i, -n)); };
+const owedAll = S => S.loans.reduce((a, l) => a + l.bal, 0);
 function creditLimit(S) {
-  const recent = S.months.slice(-3); const avgRev = recent.length ? recent.reduce((a, m) => a + m.pl.rev, 0) / recent.length : 0;
-  const owed = S.loans.reduce((a, l) => a + l.bal, 0);
-  const base = S.diff === 'br' ? 60000 : S.diff === 'n' ? 40000 : 25000;
-  return Math.max(0, Math.round((base + 1.5 * avgRev - owed) / 1000) * 1000);
+  const C = CREDIT[S.diff] || CREDIT.n, recent = S.months.slice(-3), n = Math.max(1, recent.length);
+  const avgRev = recent.reduce((a, m) => a + m.pl.rev, 0) / n, avgNi = recent.reduce((a, m) => a + m.pl.ni, 0) / n;
+  const books = avgNi >= 0 || S.diff === 'br' ? 1.5 : 0.5; // busy months help, but losing money doesn't
+  return Math.max(0, Math.round((C.base + books * avgRev - owedAll(S)) / 1000) * 1000);
+}
+function addLoan(S, amt, months, rate, extra) {
+  S.loans.push(Object.assign({ id: S.nextId++, orig: amt, bal: amt, rate, months, left: months, pmt: r2(loanPay(amt, rate, months)) }, extra || {}));
+  S.cash += amt; S.m.cf.fin += amt;
 }
 function takeLoan(S, amt, months) {
   amt = Math.round(amt); months = months || 36;
-  if (amt <= 0 || amt > creditLimit(S)) return { ok: false, msg: `The bank will lend you up to ${money(creditLimit(S))} right now.` };
-  const rate = D_(S).loanRate, i = rate / 12, pmt = amt * i / (1 - Math.pow(1 + i, -months));
-  S.loans.push({ id: S.nextId++, orig: amt, bal: amt, rate, months, left: months, pmt: r2(pmt) });
-  S.cash += amt; S.m.cf.fin += amt;
-  log(S, `Took a ${money(amt)} loan at ${(rate * 100).toFixed(1)}% for ${months} months (${money(pmt)}/month).`);
+  if (!(amt > 0) || amt > creditLimit(S)) return { ok: false, msg: `The bank will lend you up to ${money(creditLimit(S))} right now.` };
+  const rate = loanRate(S); addLoan(S, amt, months, rate);
+  log(S, `Took a ${money(amt)} loan at ${(rate * 100).toFixed(1)}% for ${months} months (${money(loanPay(amt, rate, months))}/month).`);
   return { ok: true };
 }
 
@@ -280,12 +299,12 @@ function simHour(S) {
   for (const s of S.shops) {
     if (!isOpen(s, h)) continue;
     const T = T_(s), q = qualOf(s);
-    const reach = localPop(S, s.x, s.y) * T.conv * (s.aw / 100 + 0.35);
+    const reach = footTraffic(S, s.x, s.y) * T.conv * (s.aw / 100 + 0.35);
     const priceF = clamp(Math.pow(T.ref / s.price, 1.6), 0.15, 1.9);
     const repF = 0.5 + s.rep / 100;
     const compF = rival && (s.type || 'pizza') === 'pizza' && Math.abs(rival.x - s.x) + Math.abs(rival.y - s.y) <= 3 ? 1 - 0.22 * rival.strength : 1;
     const transitF = nearKind(S, s.x, s.y, 'transit', 1) ? 1.15 : 1;
-    const demand = reach * T.w[hh(T, h)] * priceF * q.f * repF * compF * transitF * D.demand * (0.8 + 0.4 * rng(S));
+    const demand = reach * T.w[hh(T, h)] * priceF * q.f * repF * compF * transitF * busy(S, s) * (0.8 + 0.4 * rng(S));
     const cap = capacity(S, s);
     const served = Math.floor(Math.min(demand, cap) + rng(S));
     const lost = Math.max(0, Math.round(demand - served));
@@ -300,12 +319,16 @@ function simHour(S) {
     S.today.lost += lost; S.m.lost += lost; S.stats.lost += lost;
   }
 }
+// Rushes are a small boost, not a cash machine. S.tired counts recent rushes and fades about 20% a day.
+function rushBonus(S) { return (RUSH_PAY[S.diff] || 0.3) / (1 + 0.35 * Math.max(0, (S.tired || 0) - 1)); }
 function rushServe(S, id, pizzas, orders, missed) {
   const s = S.shops.find(x => x.id === id); if (!s) return 0;
-  const rev = sell(S, s, pizzas);
-  s.rep = clamp(s.rep + 0.6 * orders - 0.8 * missed, 0, 100);
-  s.aw = clamp(s.aw + 0.15 * orders, 0, 100);
-  log(S, `Rush at ${s.name}: you served ${orders} orders (${pizzas} pizzas)${missed ? `, ${missed} walked out` : ''}. ${money(rev)} in sales.`, missed > orders / 3 ? 'bad' : 'good');
+  const T = T_(s), full = RUSH_PAY[S.diff] || 0.3, b = rushBonus(S), k = b / full;
+  const extra = pizzas ? Math.max(1, Math.round(pizzas * b)) : 0, rev = sell(S, s, extra);
+  s.rep = clamp(s.rep + 0.12 * orders * k * (1 - s.rep / 100) - 0.4 * missed, 0, 100);
+  s.aw = clamp(s.aw + 0.12 * orders * k * (1 - s.aw / 100), 0, 100);
+  S.tired = (S.tired || 0) + 1;
+  log(S, `Rush at ${s.name}: you served ${orders} order${orders === 1 ? '' : 's'}${missed ? `, ${missed} walked out` : ''}. ${extra} extra ${extra === 1 ? T.unit : T.units}, ${money(rev)} in bonus sales.`, missed > orders / 3 ? 'bad' : 'good');
   return rev;
 }
 
@@ -322,6 +345,7 @@ function endDay(S) {
     if (cmp) { S.L.ap = (S.L.ap || 0) + cmp.perDay; S.m.mkt += cmp.perDay; if (s.aw < cmp.cap) s.aw = Math.min(cmp.cap, s.aw + cmp.gain * (1 - s.aw / cmp.cap) * 1.6); if (cmp.rep) s.rep = clamp(s.rep + cmp.rep, 0, 100); }
     s.aw = clamp(s.aw * 0.985, 0, 100); if (s.broken > 0) s.broken--;
   }
+  S.tired = (S.tired || 0) * 0.8;
   nightCrime(S);
   teamDay(S);
   if (S.mods.cogsDays > 0 && --S.mods.cogsDays === 0) { S.mods.cogsMul = 1; log(S, 'Cheese prices are back to normal.'); }
@@ -350,16 +374,18 @@ function autoManage(S) {
 function crunch(S) {
   if (S.cash >= 0) return;
   const need = Math.ceil(-S.cash / 1000) * 1000 + 2000;
-  if (creditLimit(S) >= need) { takeLoan(S, need, 24); log(S, `Your account went negative, so the bank fronted you ${money(need)} on a 24-month loan.`, 'bad'); return; }
+  // the bank bails you out more easily than it lends for growth, but it remembers
+  const recent = S.months.slice(-3), avg = recent.length ? recent.reduce((a, m) => a + m.pl.rev, 0) / recent.length : 0;
+  const room = (S.diff === 'br' ? 60000 : S.diff === 'n' ? 40000 : 25000) + 1.5 * avg - owedAll(S), rate = loanRate(S);
+  S.flags.lateMo = clock(S).month;
+  if (room >= need) { addLoan(S, need, 24, rate); log(S, `Your account went negative, so the bank fronted you ${money(need)} on a 24-month loan at ${(rate * 100).toFixed(1)}%. Your rate goes up for a while.`, 'bad'); return; }
   if (S.shops.length) {
     const worst = S.shops.slice().sort((a, b) => a.life.rev - b.life.rev)[0];
     closeShop(S, worst.id, 'ran out of cash');
   }
   if (S.cash < 0) { // still underwater: lender writes it into a long loan, life goes on
     const amt = Math.ceil(-S.cash / 1000) * 1000 + 1000;
-    const rate = D_(S).loanRate + 0.05, i = rate / 12, n = 60, pmt = amt * i / (1 - Math.pow(1 + i, -n));
-    S.loans.push({ id: S.nextId++, orig: amt, bal: amt, rate, months: n, left: n, pmt: r2(pmt), hardship: true });
-    S.cash += amt; S.m.cf.fin += amt;
+    addLoan(S, amt, 60, D_(S).loanRate + 0.05, { hardship: true });
     log(S, `Rock bottom. A hardship loan of ${money(amt)} keeps the lights on at home. Regroup and try again.`, 'bad');
   }
 }
@@ -373,11 +399,11 @@ function closeMonth(S) {
   for (const s of S.shops) expense(S, 'util', UTIL);
   // loans
   for (const l of S.loans) {
-    const interest = l.bal * l.rate / 12, principal = Math.min(l.bal, l.pmt - interest);
+    const interest = l.bal * l.rate / 12, last = l.left <= 1 || l.bal - (l.pmt - interest) < 1, principal = last ? l.bal : l.pmt - interest; // the last payment clears every penny
     S.cash -= interest + principal; m.int += interest; m.cf.op -= interest; m.cf.fin -= principal;
     l.bal = l.bal - principal; l.left--;
   }
-  S.loans = S.loans.filter(l => l.bal > 0.5);
+  S.loans = S.loans.filter(l => l.bal > 0);
   // ad agency bill
   if (S.L.ap > 0) {
     const pay = Math.min(S.L.ap, Math.max(0, S.cash)); S.cash -= pay; m.cf.op -= pay; S.L.ap -= pay;
@@ -502,7 +528,7 @@ function snackMul(s) { return (s.emps || []).some(e => e.q === 'snack') ? 1.03 :
 function openHours(s) { const T = T_(s); return T.close - T.open; }
 function estUnits(S, s) {
   const T = T_(s), q = qualOf(s), D = D_(S), cap = capacity(S, s); let u = 0;
-  for (const k in T.w) u += Math.min(cap, localPop(S, s.x, s.y) * T.conv * (s.aw / 100 + 0.35) * T.w[k] * clamp(Math.pow(T.ref / s.price, 1.6), 0.15, 1.9) * q.f * (0.5 + s.rep / 100) * D.demand);
+  for (const k in T.w) u += Math.min(cap, footTraffic(S, s.x, s.y) * T.conv * (s.aw / 100 + 0.35) * T.w[k] * clamp(Math.pow(T.ref / s.price, 1.6), 0.15, 1.9) * q.f * (0.5 + s.rep / 100) * busy(S, s));
   return Math.round(u);
 }
 function avgUnits(S, s) { const n = (s.dayLog || []).slice(-7); return n.length ? Math.round(n.reduce((a, b) => a + b, 0) / n.length) : estUnits(S, s); }
@@ -759,5 +785,5 @@ function offline(S, realSec, secPerHour) {
 
 root.WSM = { POP, DIFF, QUAL, MKT, CAST, STORY, REF_PRICE, OPEN, CLOSE, W, H, EQUIP_COST,
   newGame, tick, simulate, offline, openShop, closeShop, openCost, upgradeOven, market, takeLoan, creditLimit,
-  rushServe, resolveEvent, eventView, TYPES, T_, isOpen, anyOpen, rushWin, qualOf, QUIRKS, INVESTORS, hire, fire, giveRaise, postJob, refreshBoard, forecast, lockBudget, avgUnits, network, pitchQuestions, makeOffer, counter, acceptOffer, pitchStats, UP, migrate, testDrive, empSpeed, capacity, sponsor, SPONSOR_COST, marketRent, blockPop, zone, openCostAt: (t, ty) => openCost(t, ty), HOUR_W, cityPop, localPop, tile, capacity, stars, clock, money, checkStory, closeMonth };
+  rushServe, resolveEvent, eventView, TYPES, T_, isOpen, anyOpen, rushWin, qualOf, QUIRKS, INVESTORS, hire, fire, giveRaise, postJob, refreshBoard, forecast, lockBudget, avgUnits, network, pitchQuestions, makeOffer, counter, acceptOffer, pitchStats, UP, migrate, testDrive, empSpeed, capacity, sponsor, SPONSOR_COST, marketRent, blockPop, zone, openCostAt: openCost, buildout, loanRate, loanPay, monthsOpen, rushBonus, BAL, EXPAND, HOUR_W, cityPop, localPop, tile, capacity, stars, clock, money, checkStory, closeMonth };
 })(typeof window !== 'undefined' ? window : globalThis);
