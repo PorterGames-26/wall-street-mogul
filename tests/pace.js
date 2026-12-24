@@ -29,7 +29,7 @@ function play(type, diff, seed, share, start) {
     while (S.queue.length) W.resolveEvent(S, 0);
     const cheap = Math.min(...S.city.tiles.filter(t => t.k === 'lease').map(t => W.openCostAt(S, t, type)));
     const owed = S.loans.reduce((a, l) => a + l.bal, 0);
-    if (hit == null && S.months.length && S.cash - cheap >= 5000) hit = S.t / 720;
+    if (hit == null && S.months.length && S.cash - cheap - S.L.stp - S.L.itp >= 5000) hit = S.t / 720;
     if (hit != null && S.months.length >= 12) break;
   }
   const m = S.months.slice(1, 12), ni = m.reduce((a, x) => a + x.pl.ni, 0) / Math.max(1, m.length);

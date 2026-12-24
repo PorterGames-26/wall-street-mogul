@@ -14,7 +14,7 @@ const QUAL = [
 ];
 /* ---------- balance knobs (tune with: node tests/pace.js) ---------- */
 const BAL = { // how busy each business type is, on top of DIFF.demand
-  br: { pizza: 1.05, bar: 1.2, boutique: 1 }, n: { pizza: 1.35, bar: 0.92, boutique: 1 }, fb: { pizza: 1.2, bar: 1.42, boutique: 1.32 } };
+  br: { pizza: 0.75, bar: 1, boutique: 0.75 }, n: { pizza: 1, bar: 0.95, boutique: 1.2 }, fb: { pizza: 1.42, bar: 1.78, boutique: 1.85 } };
 const EXPAND = { br: 2.5, n: 4, fb: 3.5 };        // buildout multiplier once you already run a shop: no secondhand ovens this time
 const RUSH_PAY = { br: 0.5, n: 0.3, fb: 0.25 }; // share of a rush that is truly extra sales (the crew would have caught the rest)
 const CREDIT = { br: { extra: 0.03, months: 6, base: 60000 }, n: { extra: 0.08, months: 18, base: 25000 }, fb: { extra: 0.10, months: 24, base: 20000 } };
@@ -325,7 +325,7 @@ function sell(S, shop, n) {
 }
 
 /* ---------- shops ---------- */
-function buildout(S, type) { const n = S.shops.length, e = TYPES[type || 'pizza'].equip; return n ? Math.round(e * (EXPAND[S.diff] || 3) * (1 + 0.25 * Math.min(4, n - 1)) / 500) * 500 : e; }
+function buildout(S, type) { const n = S.shops.length, e = TYPES[type || 'pizza'].equip; return n ? Math.round(e * (EXPAND[S.diff] || 3) * (type === 'boutique' ? 1.6 : 1) * (1 + 0.25 * Math.min(4, n - 1)) / 500) * 500 : e; }
 function openCost(S, t, type) { return buildout(S, type) + 3 * t.rent; }
 function openShop(S, x, y, name, type) {
   type = TYPES[type] ? type : 'pizza'; const T = TYPES[type];
@@ -456,7 +456,7 @@ function simHour(S) {
 function rushBonus(S) { return (RUSH_PAY[S.diff] || 0.3) / (1 + 0.35 * Math.max(0, (S.tired || 0) - 1)); }
 function rushServe(S, id, pizzas, orders, missed, wrong) {
   const s = S.shops.find(x => x.id === id); if (!s) return 0;
-  const T = T_(s), full = RUSH_PAY[S.diff] || 0.3, b = rushBonus(S), k = b / full;
+  const T = T_(s), full = RUSH_PAY[S.diff] || 0.3, part = s.type === 'boutique' ? .5 : 1, b = rushBonus(S) * part, k = b / full; // boutique tickets are big, so each rush counts for less
   const extra = pizzas ? Math.max(1, Math.round(pizzas * b)) : 0, rev = sell(S, s, extra);
   s.rep = clamp(s.rep + 0.12 * orders * k * (1 - s.rep / 100) - 0.4 * missed, 0, 100);
   s.aw = clamp(s.aw + 0.12 * orders * k * (1 - s.aw / 100), 0, 100);
