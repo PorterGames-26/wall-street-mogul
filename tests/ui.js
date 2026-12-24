@@ -12,7 +12,7 @@ const K1 = 'wsm-save-v1', K2 = K1 + '-s2', K3 = K1 + '-s3';
 test('new player starts in save 1', async p => {
   await p.start({});
   assert(await p.page.isVisible('#setup.on')); assert(!await p.page.isVisible('#suBack'));
-  await p.page.click('#suGo'); await p.shot('new-game');
+  await p.begin(); await p.shot('new-game');
   assert.strictEqual(JSON.parse(await p.get(K1)).v, 1);
 });
 test('old save upgrades in place with an untouched backup', async p => {
@@ -23,7 +23,7 @@ test('old save upgrades in place with an untouched backup', async p => {
 test('unreadable saves are kept, never overwritten', async p => {
   for (const raw of ['{broken', '{"v":2,"city":{}}', '{"v":1,"city":{"tiles":[]},"shops":[{"id":1}]}']) {
     await p.start({ [K1]: raw }); await p.page.waitForSelector('.slot'); await p.shot('bad-save');
-    await p.page.click('[data-act=slotNew][data-n="2"]'); await p.page.click('#suGo'); await p.skip(5500);
+    await p.page.click('[data-act=slotNew][data-n="2"]'); await p.begin(); await p.skip(5500);
     assert.strictEqual(await p.get(K1), raw); assert(await p.get(K2)); await p.page.reload(); await p.ready(); assert.strictEqual(await p.get(K1), raw);
   }
 });
@@ -50,7 +50,7 @@ test('delete needs pick, delete, confirm, and only hits that save', async p => {
 test('three full saves: no room, and the way back works', async p => {
   await p.start({ [K1]: fixture('live-1-n-pizza'), [K2]: fixture('live-1-fb-bar') });
   await p.saves(); await p.page.click('[data-act=slotNew]'); await p.shot('setup-back'); await p.page.click('#suBack'); assert(await p.page.isVisible('.slot.on'));
-  await p.page.click('[data-act=slotNew]'); await p.page.click('#suGo'); assert(await p.get(K3)); assert.strictEqual(await p.get('wsm-active'), '3');
+  await p.page.click('[data-act=slotNew]'); await p.begin(); assert(await p.get(K3)); assert.strictEqual(await p.get('wsm-active'), '3');
   await p.page.click('#sheet [data-act=ok]'); await p.saves(); assert.strictEqual(await p.page.locator('[data-act=slotNew]').count(), 0); await p.shot('full');
 });
 
@@ -68,6 +68,7 @@ if (require.main === module) (async () => {
       get: k => page.evaluate(k => localStorage.getItem(k), k),
       start: async o => { await page.goto(url + 'manifest.webmanifest'); await page.evaluate(o => { localStorage.clear(); for (const k in o) localStorage.setItem(k, o[k]); }, o); await page.goto(url); await p.ready(); },
       dismiss: async () => { for (let i = 0; i < 12 && await page.isVisible('#modal.on'); i++) { const b = page.locator('#sheet [data-act=ok], #sheet [data-act=evPick]').last(); if (!await b.count()) break; await b.click(); } },
+      begin: async () => { await page.click('#suNext'); await page.click('#suNext'); await page.click('#suGo'); if (await page.isVisible('#feedSkip')) await page.click('#feedSkip'); },
       saves: async () => { await p.dismiss(); await page.click('[data-tab=office]'); await page.click('[data-act=settings]'); await page.click('[data-act=saves]'); },
       shot: async n => { if (out) { await page.waitForTimeout(350); await page.screenshot({ path: path.join(out, n + '.png') }); } } };
     try { await fn(p); if (errs.length) throw new Error('page errors: ' + errs.join(' | ')); console.log('ok   ' + name); }

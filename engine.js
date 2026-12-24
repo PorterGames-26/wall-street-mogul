@@ -240,6 +240,7 @@ function makeCity(S) {
   pool(t => (t.k === 'house' || t.k === 'apt') && !core(t)).map(t => [far(t) + 1.2 * rng(S) + (edge(t) ? .8 : 0), t]).sort((a, b) => b[0] - a[0]).slice(0, 36).forEach(([, t]) => { t.k = t.v = 'lot'; });
   tiles.forEach(t => delete t.fixed);
   S.city = { tiles, W, H };
+  for (const t of tiles) if (t.k === 'lease') t.rent = Math.max(1800, Math.round(t.rent * clamp(Math.pow(localPop(S, t.x, t.y) / 600, .3), .6, 1.15) / 100) * 100); // quiet corners are cheaper
 }
 function tile(S, x, y) { return (x < 0 || y < 0 || x >= W || y >= H) ? null : S.city.tiles[y * W + x]; }
 function blockPop(t) { return (RESK[t.k] || WORKK[t.k]) ? (POP[t.v] || 0) : 0; }

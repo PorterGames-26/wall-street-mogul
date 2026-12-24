@@ -207,6 +207,27 @@ input[type=range]{width:100%;height:32px}
 .pc{display:grid;gap:3px;padding:12px;touch-action:none;cursor:grab}.pc.no{opacity:.35}.pc.up{opacity:0}
 #tDrag{position:fixed;pointer-events:none;z-index:26;display:grid;gap:3px;filter:drop-shadow(0 10px 8px rgba(0,0,0,.4))}
 .mark{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mark button{border:2px solid var(--line);background:none;border-radius:12px;padding:9px;font-weight:700;font-size:14px}.mark button.on{border-color:#fff;background:#3a404a}.mark button.bad.on{border-color:var(--bad);color:var(--bad)}
+/* Tax Mamí Chris */
+.tm{width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:900;font-size:17px;color:#3b1030;background:linear-gradient(135deg,#ffd166,#ff7ab0);border:2px solid #fff}
+#mami{position:fixed;left:10px;right:10px;max-width:520px;margin:0 auto;z-index:15;display:none;gap:10px;align-items:flex-start;padding:12px;border-radius:20px;background:#fff;color:#2a1a2c;box-shadow:0 10px 30px rgba(0,0,0,.45);animation:up .25s}
+#mami.on{display:flex}#mami.top{top:calc(120px + env(safe-area-inset-top))}#mami.bot{bottom:calc(84px + env(safe-area-inset-bottom))}
+#mami .tx{flex:1;font-size:15px;line-height:1.35}#mami .tx b{display:block;font-size:12px;color:#b03a78;margin-bottom:2px}
+#mami .bt{display:flex;gap:8px;margin-top:9px}#mami button{border:0;border-radius:12px;padding:9px 14px;font-weight:700;font-size:14px;background:#efe3ec;color:#2a1a2c}#mami button.pri{background:var(--brand);color:#fff}
+.hl{animation:hl 1.1s infinite!important;position:relative;z-index:3}
+@keyframes hl{0%,100%{box-shadow:0 0 0 3px #ffd166,0 0 0 6px rgba(255,209,102,.35)}50%{box-shadow:0 0 0 5px #ffd166,0 0 0 13px rgba(255,209,102,.12)}}
+#help{position:absolute;right:8px;top:8px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-weight:800;font-size:15px}
+.cowrap{position:relative;min-width:0;display:grid;flex:1}.cowrap .co{padding-right:42px}
+.chips button{flex:none}.card .go{flex:none}
+#feed{position:fixed;inset:0;z-index:32;background:#000;display:none;overflow:hidden}
+#feed.on{display:block}
+.fc{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;padding:24px 20px calc(110px + env(safe-area-inset-bottom));transition:transform .35s ease;color:#fff}
+.fc h3{margin:0;font-size:16px}.fc p{margin:0;font-size:25px;font-weight:800;line-height:1.2;text-wrap:balance}.fc small{color:rgba(255,255,255,.75);font-size:14px}
+.fc .face{position:absolute;top:16%;left:50%;translate:-50% 0;width:min(46vw,200px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:64px;color:rgba(255,255,255,.95);background:rgba(255,255,255,.16);border:4px solid rgba(255,255,255,.35)}
+.fc .face.tmx{background:linear-gradient(135deg,#ffd166,#ff7ab0);color:#3b1030;border-color:#fff}
+#feedGo{position:absolute;left:20px;right:20px;bottom:calc(26px + env(safe-area-inset-bottom));z-index:2}
+#feedSkip{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top));z-index:2;background:rgba(0,0,0,.35)}
+.said{display:flex;gap:12px;align-items:center;background:#fff;color:#2a1a2c;border-radius:20px;padding:14px;font-size:16px;line-height:1.35}
+.dots{display:flex;gap:6px;justify-content:center}.dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.35)}.dots i.on{background:#fff}
 #load{position:fixed;inset:0;display:grid;place-items:center;font-size:18px;color:#fff;z-index:40;background:#13a3c4}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -214,7 +235,7 @@ input[type=range]{width:100%;height:32px}
 <canvas id="c"></canvas>
 
 <div class="top">
-  <button class="glass co" id="coBtn" aria-label="Rename your business"><span class="logo">🍕</span><span><b id="coName"></b><span class="cash" id="cash"></span></span></button>
+  <div class="cowrap"><button class="glass co" id="coBtn" aria-label="Rename your business"><span class="logo">🍕</span><span><b id="coName"></b><span class="cash" id="cash"></span></span></button><button id="help" data-act="help" aria-label="Help">?</button></div>
   <div class="side">
     <div class="glass date"><span id="date"></span><small id="clk"></small></div>
     <div class="glass spd" id="spd"><button data-spd="0" aria-label="Pause">II</button><button data-spd="1">1x</button><button data-spd="2">2x</button><button data-spd="3">3x</button></div>
@@ -244,6 +265,8 @@ input[type=range]{width:100%;height:32px}
   <div class="oven"><button id="rToss" class="toss">Toss</button><button id="rBake">Bake &amp; serve</button></div>
 </div>
 
+<div id="mami"></div>
+<div id="feed"></div>
 <div id="tape">
   <div class="rh"><h2>Red Tape</h2><b id="tS">0</b><button class="icon" data-act="tapeQuit" aria-label="Give up">✕</button></div>
   <div class="rt"><i id="tBar"></i></div>
@@ -552,6 +575,8 @@ function rushWin(s){return s?W.rushWin(s,S.t%24):null}
 function rushDay(s){const T=W.T_(s);return Math.floor((S.t-(S.t%24<T.open?24:0))/24)}
 function rushOpen(s){if(!s)return false;const w=rushWin(s);return !!w&&s.rushKey!==rushDay(s)*2+w.k}
 function nearby(t){let p=0;for(const b of S.city.tiles)if(Math.abs(b.x-t.x)+Math.abs(b.y-t.y)<=2)p+=W.blockPop(b);return p}
+// the busiest corner you can afford, keeping some cash back for wages if possible
+function bestSpot(){const L=S.city.tiles.filter(t=>t.k==='lease').sort((a,b)=>nearby(b)-nearby(a)),left=t=>S.cash-W.openCostAt(S,t);return L.find(t=>left(t)>=4000&&nearby(t)>3000)||L.find(t=>left(t)>=1500)||L.sort((a,b)=>a.rent-b.rent)[0]}
 const NAME={row:'Rowhouses',town:'Colonial townhouses',condo:'Condo building',garden:'Garden apartments',pastel:'Painted rowhouses',house:'Single-family homes',highrise:'Grand apartment house',
  tower:'Midtown offices',tower_tall:'Office tower',hq_tall:'Corporate skyscraper',highrise_tall:'Condo tower',stone:'Federal offices',glass:'Glass office',hq:'Corporate HQ',gov:'County building',metro:'Metro station',park:'Circle park',
  garage:'Parking garage',church:'Church',lot:'Vacant lot',bar:'Neighborhood bar',boutique:'Boutique',cafe:'Corner café',market:'Fruit market'};
@@ -804,9 +829,8 @@ function storyModal(){
 const STORY_TIPS={1:'Your busiest hours are the rushes. Jump in when the 🔥 shows up on your shop.',2:'Stars come from good quality at a fair price, and from not making people wait.',3:'A month closes every 30 days. Watch wages and rent in the Office.'};
 function introModal(){
  const D=W.DIFF[S.diff];
- sheet(`<h2>Day 1</h2><p class="quote">You just quit your job. You have ${$m(D.cash)} in savings, a business name, and a dream that smells like oregano.</p>
- <p>First, find a storefront. Tap a red <b style="color:#fff">FOR LEASE</b> pin. Downtown has the most foot traffic and the highest rent. A spot next to the Metro gets a bonus.</p>
- <p class="note">${S.diff==='br'?'Brain Rot: an auto-manager handles staff and flyers, and an auto-filer does your taxes. Just vibe.':S.diff==='fb'?'Finance Bro: sales tax, payroll tax and 21% income tax are on, and money is tight. You may need a loan.':'Normal: sales tax every quarter and one 10% income tax bill a year. You file at the county building.'} Time runs while you play. Pause before you leave and nothing happens while you’re gone.</p>
+ sheet(`<h2>Day 1</h2><p class="quote">You just quit your job. You have ${$m(D.cash)} in savings, a business name, and a dream.</p>
+  <p class="note">${S.diff==='br'?'Brain Rot: an auto-manager handles staff and flyers, and an auto-filer does your taxes. Just vibe.':S.diff==='fb'?'Finance Bro: sales tax, payroll tax and 21% income tax are on, and money is tight. You may need a loan.':'Normal: sales tax every quarter and one 10% income tax bill a year. You file at the county building.'} Time runs while you play. Pause before you leave and nothing happens while you’re gone.</p>
  ${S.diff!=='br'?`<p class="note">Short on cash? The bank offers a $15,000 startup loan at ${(W.loanRate(S)*100).toFixed(1)}% over 3 years. That’s steep because you have no credit history yet. You can also borrow later from the Office.</p><button class="btn wide" data-act="sbaLoan">Apply for the startup loan</button>`:''}<button class="btn pri wide" data-act="ok">Find a spot</button>`);
 }
 let OPENTYPE='pizza';
@@ -814,7 +838,7 @@ function openAskModal(t){
  const T=W.TYPES[OPENTYPE],cost=W.openCostAt(S,t,OPENTYPE),build=W.buildout(S,OPENTYPE),after=S.cash-cost,can=after>=0;
  const def=S.shops.length?`${S.name} #${S.shops.length+1}`:S.name;
  const cur=$('shopName')?$('shopName').value:def;
- sheet(`<h2>Open here?</h2><p>${ZONE[W.zone(t.x,t.y)]} · about ${num(nearby(t))} people nearby</p>
+ sheet(`<h2>Open here?</h2>${S.tour===0?'<div class="said"><span class="tm">TM</span><span>Phew! In this economy the landlord wants rent AND tenant improvements in one check… we gotta get this hustle on.</span></div>':''}<p>${ZONE[W.zone(t.x,t.y)]} · about ${num(nearby(t))} people nearby</p>
  <div class="pickt">${Object.entries(W.TYPES).map(([k,x])=>`<button class="${k===OPENTYPE?'on':''}" data-act="openType" data-k="${k}" data-x="${t.x}" data-y="${t.y}"><span>${x.icon}</span>${x.label}<small>${$m(W.buildout(S,k))} buildout</small></button>`).join('')}</div>
  <p class="note" style="margin:0">${T.blurb}${S.shops.length?' Your first place got by on secondhand gear. This one gets the real buildout.':''}</p>
  <label style="display:grid;gap:6px;font-size:14px;color:var(--dim)">Name<input type="text" id="shopName" maxlength="24" value="${esc(cur)}"></label>
@@ -953,7 +977,7 @@ document.addEventListener('click',e=>{
   case 'closePanel':closePanel();break;
   case 'manage':shopSel=id;openPanel('shop');break;
   case 'pickShop':shopSel=id;renderPanel();break;
-  case 'findLease':{const L=S.city.tiles.filter(t=>t.k==='lease'),ok=L.filter(t=>S.cash-W.openCostAt(S,t)>=4000).sort((a,b)=>nearby(b)-nearby(a)),t=ok[0]||L.sort((a,b)=>a.rent-b.rent)[0];closePanel();if(t){centerOn(t.x,t.y);sel=t;renderCard()}break}
+  case 'findLease':{const t=bestSpot();closePanel();if(t){centerOn(t.x,t.y);sel=t;renderCard()}break}
   case 'price':s.price=Math.max(8,Math.min(35,s.price+ +b.dataset.d));renderPanel(true);break;
   case 'qual':s.q=+b.dataset.q;renderPanel(true);break;
   case 'oven':fail(W.upgradeOven(S,s));renderPanel(true);hud();break;
@@ -964,17 +988,17 @@ document.addEventListener('click',e=>{
   case 'sbaLoan':{const r=W.takeLoan(S,15000,36);fail(r);doneModal();if(r.ok)toast('$15,000 startup loan approved. Now find a spot.','good');break}
   case 'loan':{const r=W.takeLoan(S,+b.dataset.a,36);fail(r);if(r.ok)toast(`${$m(+b.dataset.a)} deposited. Spend it wisely.`,'good');renderPanel(true);hud();if(modalOpen)doneModal();break}
   case 'offTab':offTab=b.dataset.k;renderPanel();break;
-  case 'offMain':offMain=b.dataset.k;renderPanel();$('pB').scrollTop=0;break;
+  case 'offMain':offMain=b.dataset.k;if(offMain==='team')tip('pTeam');if(offMain==='plan')tip('pPlan');if(offMain==='inv')tip('pInv');renderPanel();$('pB').scrollTop=0;break;
   case 'toTeam':offMain='team';openPanel('office');break;
   case 'raise':fail(W.giveRaise(S,shopSel,+b.dataset.e));renderPanel(true);break;
   case 'fireAsk':{const sh=S.shops.find(x=>x.id===shopSel),e=sh&&sh.emps.find(x=>x.id===+b.dataset.e);if(e)queueModal(()=>sheet(`<h2>Fire ${esc(e.name)}?</h2><p>You’ll pay ${$m(e.wage*24)} in severance, and the rest of the team’s mood drops a little.</p><button class="btn danger wide" data-act="fireDo" data-e="${e.id}">Let them go</button><button class="btn wide" data-act="ok">Keep them</button>`));break}
   case 'fireDo':W.fire(S,shopSel,+b.dataset.e);doneModal();break;
-  case 'hire':{const r=W.hire(S,shopSel,+b.dataset.c);fail(r);if(r.ok)toast(`${r.e.name} starts tomorrow.`,'good');renderPanel(true);break}
+  case 'hire':{const r=W.hire(S,shopSel,+b.dataset.c);fail(r);if(r.ok)tip('hire');if(r.ok)toast(`${r.e.name} starts tomorrow.`,'good');renderPanel(true);break}
   case 'postJob':fail(W.postJob(S));renderPanel(true);hud();break;
   case 'plan':{const p=PLAN[+b.dataset.id],f=b.dataset.f;p[f]=Math.max(f==='price'?1:0,p[f]+ +b.dataset.d);renderPanel(true);break}
   case 'lockBudget':{const bg=W.lockBudget(S,W.forecast(S,PLAN));toast(`Budget locked for Month ${bg.month}.`,'err');renderPanel(true);break}
   case 'network':{const r=W.network(S);if(r.ok)toast(r.msg,'err');else fail(r);renderPanel(true);hud();break}
-  case 'pitch':PITCH={k:b.dataset.k,qs:W.pitchQuestions(S,b.dataset.k),i:0,score:0};queueModal(pitchModal);break;
+  case 'pitch':tip('pitch');PITCH={k:b.dataset.k,qs:W.pitchQuestions(S,b.dataset.k),i:0,score:0};queueModal(pitchModal);break;
   case 'pitchAns':{PITCH.score+=PITCH.qs[PITCH.i].o[+b.dataset.i][1];PITCH.i++;if(PITCH.i<PITCH.qs.length){pitchModal();break}
    const r=W.makeOffer(S,PITCH.k,PITCH.score);if(!r.ok){sheet(`<h2>Not yet</h2><p>${esc(r.msg)}</p><button class="btn pri wide" data-act="ok">OK</button>`);break}
    if(r.pass){sheet(`<h2>They passed</h2><p class="quote">${esc(r.msg)}</p><p class="note">Better margins, growth and an accurate budget all help. You can try them again in 30 days.</p><button class="btn pri wide" data-act="ok">OK</button>`);break}
@@ -998,6 +1022,14 @@ document.addEventListener('click',e=>{
   case 'ivHire':{const x=W.hire(S,shopSel,+b.dataset.c);fail(x);if(x.ok)toast(`${x.e.name} starts tomorrow.`,'good');doneModal();break}
   case 'buyBldg':{const sh=S.shops.find(x=>x.id===id),q=W.buildingTerms(S,sh);queueModal(()=>sheet(`<h2>Buy the building?</h2><p>${$m(q.down)} today, then ${$m(q.pmt)} a month for 20 years. No more rent at ${esc(sh.name)}, and you get your ${$m(sh.deposit)} deposit back.</p>${S.cash-q.down<8000?'<p class="note" style="color:var(--gold)">That leaves you light on cash. Payroll doesn’t accept bricks.</p>':''}<button class="btn pri wide" data-act="buyDo" data-id="${id}">Sign the papers</button><button class="btn wide" data-act="ok">Not yet</button>`));break}
   case 'buyDo':{const x=W.buyBuilding(S,id);save();sheet(x.ok?'<h2>You’re a property owner 🔑</h2><p class="quote">No landlord. No rent. If the toilet breaks at 2 AM, that’s you, babe.</p><button class="btn pri wide" data-act="ok">Worth it</button>':`<h2>Not yet</h2><p class="quote">${esc(x.msg)}</p><button class="btn pri wide" data-act="ok">OK</button>`);hud();break}
+  case 'help':queueModal(helpModal);break;
+  case 'howWin':winCard();break;
+  case 'tourAgain':S.tour=S.shops.length?1:0;TOUR[0].seen=null;closePanel();doneModal();break;
+  case 'tourNext':tourNext();break;
+  case 'tourSkip':S.tour=null;lastTip=performance.now();hideBubble();save();break;
+  case 'tipOk':tipNow=null;lastTip=performance.now();hideBubble();save();break;
+  case 'feedNext':feedNext();break;
+  case 'feedSkip':feedDone();break;
   case 'goInv':doneModal();offMain='inv';openPanel('office');break;
   case 'tapeGo':doneModal();startTape();break;
   case 'tapeQuit':endTape();break;
@@ -1024,7 +1056,7 @@ document.addEventListener('click',e=>{
   case 'sab':{const r=W.sabotage(S,id,b.dataset.k);if(!r.ok){fail(r);break}save();hud();sheet(`<h2>${r.caught?'You got caught':r.win?'It worked':'It flopped'}</h2><p class="quote">${esc(r.text)}</p><button class="btn pri wide" data-act="ok">${r.caught?'Worth it?':'Okay'}</button>`);break}
   case 'slot':slotModal(+b.dataset.n);break;
   case 'slotPlay':{const n=+b.dataset.n;if(!playSlot(n))savesModal('That save won’t open right now. It’s still here and nothing was erased. Try again after the next update, or start a new game in an empty slot.');break}
-  case 'slotNew':SU.slot=+b.dataset.n;showSetup();break;
+  case 'slotNew':SU.slot=+b.dataset.n;showSetup(0);break;
   case 'slotDel':{const n=+b.dataset.n,i=slotInfo(n);sheet(`<h2>Delete ${esc(i.name)}?</h2><p>Save ${n} and everything in it will be gone for good. Your other saves stay.</p><button class="btn danger wide" data-act="slotDelDo" data-n="${n}">Delete it forever</button><button class="btn wide" data-act="slot" data-n="${n}">Keep it</button>`);break}
   case 'slotDelDo':deleteSlot(+b.dataset.n);if(S||SLOTS.some(n=>!slotEmpty(n))){if(!modalOpen)queueModal(()=>savesModal());else savesModal()}else showSetup();break;
   case 'seeBooks':doneModal();offTab='pl';openPanel('office');break;
@@ -1110,6 +1142,81 @@ function endRush(){
  queueModal(()=>sheet(`<h2>${r.missed===0&&r.orders>0?'Perfect rush!':'Rush over!'}</h2><div class="lines"><div><span>Orders served</span><b>${r.orders}</b></div><div><span>${W.T_(r.s).units[0].toUpperCase()+W.T_(r.s).units.slice(1)}</span><b>${r.pizzas}</b></div><div><span>${r.C.oops}</span><span>${r.wrong}</span></div><div><span>Walked out</span><span class="${r.missed?'neg':''}">${r.missed}</span></div><div class="t"><span>Bonus sales</span><span class="pos">${$m(rev)}</span></div></div><p class="note">${r.missed===0&&r.orders>0?'Nobody walked out. Reviews are going to be glowing.':'Every walkout hurts your stars a little. Every happy customer helps.'} ${S.tired>4?'You’ve been working a lot of rushes, so each one pays less. Take a few days off and the bonus comes back.':'Your crew would have caught some of these. The bonus is the extra you brought in.'}</p><button class="btn pri wide" data-act="ok">Back to the city</button>`));
 }
 
+/* ---------------- Tax Mamí Chris: opening, tour, tips, help ---------------- */
+const FEED=[
+ {bg:'linear-gradient(160deg,#5b2be0,#120636)',f:'CK',n:'@crypto.kyle',t:'“I made $40K before breakfast. Link in bio.”',c:'2.1M likes · he does not mention losing $41K at lunch'},
+ {bg:'linear-gradient(160deg,#e0562b,#360f06)',f:'HH',n:'@hustle.hannah',t:'“I quit my job to sell a course about quitting your job.”',c:'890K likes · the course is $997'},
+ {bg:'linear-gradient(160deg,#0f9b8e,#04302c)',f:'9F',n:'@ninefigurefinn',t:'“Step one: have your dad’s money. Step two: discipline.”',c:'3.4M likes · comments are off'},
+ {bg:'linear-gradient(160deg,#ff4f8b,#4a0d2c)',f:'TM',tm:1,n:'@taxmamichris · Finance for Clicks Chris',t:'“Put the phone down, babe. They’re selling courses. You could sell something REAL.”',c:'Hey! Welcome to FinanceTok with Tax Mamí Chris!'},
+ {bg:'linear-gradient(160deg,#2b3a55,#0b111d)',f:'',me:1,n:'You, 1:47 AM',t:'Honestly? Your business idea beats posting content.',c:'You put the phone down. You write the resignation email. You hit send.'}];
+let feedAt=0;
+function startFeed(){feedAt=0;rushOn=true;$('feed').innerHTML=FEED.map((c,i)=>`<div class="fc" style="background:${c.bg};transform:translateY(${i*100}%)"><span class="face ${c.tm?'tmx':''}">${c.me?esc((S.founder||'You')[0].toUpperCase()):c.f}</span><h3>${esc(c.n)}</h3><p>${esc(c.t)}</p><small>${esc(c.c)}</small></div>`).join('')+'<button class="btn" id="feedSkip" data-act="feedSkip">Skip</button><button class="btn pri" id="feedGo" data-act="feedNext">Keep scrolling</button>';$('feed').classList.add('on')}
+function feedNext(){feedAt++;if(feedAt>=FEED.length)return feedDone();[...$('feed').querySelectorAll('.fc')].forEach((c,i)=>{c.style.transform=`translateY(${(i-feedAt)*100}%)`});$('feedGo').textContent=feedAt===FEED.length-1?'Quit my job':feedAt===3?'...go on':'Keep scrolling'}
+function feedDone(){$('feed').classList.remove('on');$('feed').innerHTML='';rushOn=false;queueModal(introModal)}
+
+const byMode=x=>typeof x==='string'?x:(x[S.diff]||x.n);
+// One pointer at a time, one tap per step, skippable. S.tour is the step number, or gone once finished.
+const TOUR=[
+ {at:()=>'#card .go',pos:'top',say:{br:'Hi, I’m Tax Mamí Chris! Tap <i>Open here</i>. That’s it. That’s the step.',n:'Hi, I’m Tax Mamí Chris! Every empire needs a storefront. Tap <i>Open here</i>, or pick another red FOR LEASE pin.',fb:'I’m Tax Mamí Chris. Rent is a fixed cost: you owe it even on a slow day. Busy corners cost more. Tap <i>Open here</i> or compare other FOR LEASE pins.'},done:()=>S.shops.length>0},
+ {at:()=>panelTab==='shop'?'[data-act=price][data-d="1"]':'[data-tab=shop]',pos:()=>panelTab==='shop'?'bot':'top',say:()=>panelTab==='shop'?byMode({br:'This is your price. Too low? Broke. Too high? Lonely. Leave it, it’s fine.',n:'This is your price. Babe… if it’s too low, you’re fueling the economy for free. Know your worth. Too high and people walk.',fb:'Price drives everything. Each sale leaves you price minus cost: that’s your contribution margin, and it pays the rent. Know your worth.'}):'You’re OPEN! Now tap <i>Shop</i> so we can talk about money.',next:()=>panelTab==='shop'},
+ {at:()=>null,pos:'top',enter:()=>closePanel(),say:'When you see a 🔥 on your shop, that’s a rush. If money’s tight, play it! You get extra tips. If not, that’s okay, the work continues. It’s always optional.',next:()=>true},
+ {at:()=>panelTab==='office'?null:'[data-tab=office]',pos:()=>panelTab==='office'?'bot':'top',say:()=>panelTab==='office'?byMode({br:'Your money lives here. If the line goes up, we’re happy.',n:'Being a CEO starts with: what do we do next, and where does the money go? This is where you find out. Your team lives here too.',fb:'Being a CEO starts with: what do we do next, and where does the money go? P&L says if you’re profitable. Cash flow says if you’re alive. They are not the same.'}):'Last stop. Tap <i>Office</i>.',next:()=>panelTab==='office'} ];
+const WIN={br:['Open a shop. The auto-manager runs it.','Tap a 🔥 rush when you feel like it.','Watch the number go up. Open another one.'],n:['Keep people from walking out: hire when the line gets long.','Charge what you’re worth, and keep the stars up.','Save cash for taxes and rent. Then open shop number two.'],fb:['Protect your cash. Profit on paper doesn’t make payroll.','Watch wages against sales. Your team is your biggest cost.','Lock a budget, beat it, and use good books to raise or borrow for growth.']};
+const winCard=()=>sheet(`<div class="said"><span class="tm">TM</span><span><b>How to win</b></span></div><ul class="steps">${WIN[S.diff].map((t,i)=>`<li><span class="ck">${i+1}</span><div>${esc(t)}</div></li>`).join('')}</ul><p class="note">Lost? The <b style="color:#fff">?</b> next to your cash is always there.</p><button class="btn pri wide" data-act="ok">Let’s get this hustle on</button>`);
+
+const inv0=()=>S.months[S.months.length-1];
+// Each tip shows once per save, the first time it matters.
+const TIPS={
+ open:{when:()=>false},
+ walk:{when:()=>S.stats.lost>=3,say:{br:'People are leaving. Rude. The auto-manager will hire someone.',n:'Service sucks! Either pay for help, upgrade your life, or get it together STAT. Office, then Team.',fb:'Service sucks! Every walkout is margin you already paid rent to earn. Hire if one more person’s wage is less than the sales you’re losing.'}},
+ profit:{when:()=>inv0()&&inv0().pl.ni>0,say:{br:'PROFIT! Birkin bags otw!',n:'BIRKIN BAGS OTW! But we have to make it last first.',fb:'BIRKIN BAGS OTW! But we have to make it last first. Net income isn’t cash: loan principal and deposits don’t show up on the P&L.'}},
+ loss:{when:()=>inv0()&&inv0().pl.ni<=0,say:{br:'Lost some money. It happens to the prettiest of us.',n:'Every rose has its thorn. Either we get it together or ask ChadGPT if we can pay employees and bills with MasterCharge.',fb:'Every rose has its thorn. Open the P&L and find the biggest number after sales. It’s wages, isn’t it? Or ask ChadGPT if we can pay everyone with MasterCharge.'}},
+ hire:{say:{br:'You hired a human! Cute.',n:'Your first employee! Pay them right, treat them right, and check those timecards… for reasons.',fb:'Your first employee! Their real cost is wage plus 7.65% payroll tax. Pay them right, treat them right, and check those timecards… for reasons.'}},
+ pitch:{say:'It’s a dog-eat-dog world. Know the numbers, or know how to improv your way through.'},
+ broke:{when:()=>S.flags.lateMo!=null,say:{br:'You hit zero. The bank fixed it. Don’t make it a habit.',n:'Girl, your account went NEGATIVE. Profit on paper doesn’t pay rent. Cash is queen. Cut costs, run a rush, or call the bank before it calls you.',fb:'Girl, your account went NEGATIVE. Profit on paper doesn’t pay rent. Cash is queen. That emergency loan also raised your rate for six months.'}},
+ skim:{when:()=>S.diff==='br'?S.log.some(l=>/Cat cam/.test(l.text)):S.diff==='n'?S.log.some(l=>/Register’s short/.test(l.text)):S.shops.some(s=>s.emps.some(e=>(e.os||0)<-60)),say:{br:'The cat cam is not a joke. The cat WILL press charges.',n:'The register’s short again 👀 Money doesn’t just walk out the door… unless somebody’s walking it out. Office, then Team.',fb:'The register’s short 👀 Check over/short by closer in Office, Team. When one person counts AND deposits, that’s how big theft happens. Split it.'}},
+ tax:{when:()=>S.bills.length>0||(S.diff==='br'&&S.log.some(l=>/Auto-filer paid/.test(l.text))),say:{br:'Taxes happened. The auto-filer handled it. Go back to your show.',n:'Uncle Sam got me! I owe him 10K in taxes and they don’t take Pay in 4! I’m letting you know TODAY, start thinking about yours. Tap the county building.',fb:'Uncle Sam got me! I owe him 10K and they don’t take Pay in 4! Sales tax was never your money. It’s a liability from the second you ring it up. File at the county building.'}},
+ year:{when:()=>S.diff==='fb'&&S.tax.ask&&S.months.length>=9,say:'New year, new tax strategy! Cheap preparer or fancy CPA? Pay quarterly or one big bill at year end? Choose wisely, at the county building.'},
+ rival:{when:()=>S.rivals.length>0,say:{br:'A rival opened! They will embarrass themselves. Watch.',n:'Competition, babe. They take customers within a few blocks. Out-star them, or tap their building if you’re feeling… creative.',fb:'A real competitor. They take share within a few blocks. Quality defends better than a price war, because cutting price cuts your margin too.'}},
+ vote:{when:()=>!!S.prop,say:'The county is up to something. Go to the county building and fight it with paperwork. You only get one shot per vote.'},
+ season:{when:()=>S.shops.some(s=>W.prepFor(S,s)),say:{br:'Busy season soon! The auto-manager’s on it.',n:'Busy season is coming. Book temps in the Shop tab or watch people walk out with their wallets.',fb:'Seasonal demand is coming. Temps are a variable cost: you pay for the busy weeks, not the slow ones. Book them in the Shop tab.'}},
+ upg:{when:()=>S.shops.length&&S.cash>9000&&S.t>24*8,say:{br:'You’re flush. Things will get prettier by themselves.',n:'Look at you with savings. Shop upgrades bring more people and more stars. Pick one that fits your vibe.',fb:'Got idle cash? Check the payback months on each upgrade in the Shop tab. Shortest payback first, unless you need the runway.'}},
+ bldg:{when:()=>S.shops.length&&W.canBuy(S)&&S.cash>W.buildingTerms(S,S.shops[0]).down*.5,say:{br:'You could buy your building. Landlord era.',n:'You’re halfway to owning your building! No more rent. It’s at the bottom of the Shop tab.',fb:'You’re halfway to a down payment on your building. The mortgage costs less than rent, and part of each payment is equity you keep.'}},
+ home:{when:()=>S.t>24*3&&!matchMedia('(display-mode: standalone)').matches&&!navigator.standalone,say:()=>'Add me to your Home Screen, babe, or Safari might delete your empire. '+(/iPhone|iPad/.test(navigator.userAgent)?'Tap Share, then <i>Add to Home Screen</i>.':/Android/.test(navigator.userAgent)?'In Chrome, tap ⋮, then <i>Add to Home screen</i>.':'On iPhone: Share, then Add to Home Screen. On Android: ⋮, then Add to Home screen.')},
+ // the first time you open something
+ pTeam:{say:{br:'Your people! The auto-manager hires for you.',n:'Your team! Happy, skilled people serve faster. Underpaid ones leave. A manager keeps everybody calmer.',fb:'Payroll is probably your biggest cost. Compare what one more person costs per hour with how many extra sales they can serve.'}},
+ pPlan:{say:{br:'Homework tab. You can ignore this one.',n:'Guess next month, lock it in, and see how close you get. Investors love a founder who can predict the future.',fb:'Forecast, lock a budget, then see the variance at month end. Investors price your accuracy, not your optimism.'}},
+ pInv:{say:{br:'Rich people who want a piece. You don’t need them.',n:'Investors give you cash for a slice of the company. You never pay it back, but you never get the slice back either.',fb:'Equity vs. debt: a loan costs interest, an investor costs ownership forever. Sell shares when the money grows the pie faster than it shrinks your slice.'}} };
+let bub=null,lastTip=0,hlEl=null;
+function bubble(html,pos,btns){const el=$('mami'),key=html+pos;if(bub===key)return;bub=key;el.className=(pos||'top')+' on';el.innerHTML=`<span class="tm">TM</span><div class="tx"><b>Tax Mamí Chris</b>${html}<div class="bt">${btns}</div></div>`}
+function hideBubble(){if(bub!==null){bub=null;$('mami').className=''}if(hlEl){hlEl.classList.remove('hl');hlEl=null}}
+let tipNow=null;
+function tip(k){if(!S||(S.tips=S.tips||{})[k]||S.tour!=null)return;S.tips[k]=1;tipNow=k;lastTip=performance.now()}
+const val=f=>typeof f==='function'?f():f;
+function mamiTick(){
+ if(!S||modalOpen||rushOn||$('setup').classList.contains('on')){hideBubble();return}
+ if(S.tour!=null){
+  const st=TOUR[S.tour];if(!st){tourEnd();return}
+  if(st.done&&st.done())return tourNext();
+  if(S.tour===0&&!sel&&!panelTab){const t=bestSpot();if(t&&st.seen!==S){st.seen=S;centerOn(t.x,t.y);sel=t;renderCard()}}
+  const q=val(st.at),el=q&&document.querySelector(q);if(hlEl!==el){if(hlEl)hlEl.classList.remove('hl');hlEl=el;if(el){el.classList.add('hl');if(panelTab)el.scrollIntoView({block:'center'})}}
+  bubble(byMode(val(st.say)),panelTab?'bot':val(st.pos),`${st.next&&st.next()?'<button class="pri" data-act="tourNext">Got it</button>':''}<button data-act="tourSkip">Skip the tour</button>`);return;
+ }
+ if(hlEl){hlEl.classList.remove('hl');hlEl=null}
+ if(!tipNow&&performance.now()-lastTip>20000){const k=Object.keys(TIPS).find(k=>TIPS[k].when&&!(S.tips=S.tips||{})[k]&&TIPS[k].when());if(k)tip(k)}
+ if(tipNow){const say=TIPS[tipNow].say;bubble(typeof say==='function'?say():byMode(say),panelTab?'bot':'top','<button class="pri" data-act="tipOk">Got it, Mamí</button>')}else hideBubble();
+}
+function tourNext(){S.tour++;const st=TOUR[S.tour];if(!st)return tourEnd();if(st.enter)st.enter();save();mamiTick()}
+function tourEnd(){S.tour=null;lastTip=performance.now();hideBubble();closePanel();save();queueModal(winCard)}
+setInterval(mamiTick,250);
+const HELP={
+ city:['The city','Tap a red FOR LEASE pin to open a shop. Tap your shop to manage it, a rival to scheme, or the county building for taxes and votes. Drag to move, pinch to zoom. Open land fills in over time, fastest near your shops.'],
+ shop:['Your shop','Price, quality, equipment, upgrades, seasons and marketing. If people walk out, you need more hands or better equipment. If nobody comes in, check your price, your stars and how many people know you.'],
+ office:['The office','Money shows where every dollar went. Team is hiring, moods and the register. Plan is next month’s forecast. Investors trade cash for a share of your company.'],
+ goals:['Goals','Your chapter goals and today’s challenge. Nothing here is timed, so go at your own pace.'],
+ news:['News','Everything that happened, newest first. Red is bad, green is good, gold is shady.']};
+function helpModal(){const h=HELP[panelTab||'city'];sheet(`<div class="said"><span class="tm">TM</span><span><b>${h[0]}</b><br>${h[1]}</span></div><button class="btn wide" data-act="tourAgain">Show me around again</button><button class="btn wide" data-act="howWin">How do I win?</button><button class="btn pri wide" data-act="ok">Got it</button>`)}
+
 /* ---------------- Red Tape ---------------- */
 // Drag stacks of county paperwork onto the desk. Fill a row or column and it goes through the shredder.
 const STACKS=[[[0,0]],[[0,0],[1,0]],[[0,0],[0,1]],[[0,0],[1,0],[2,0]],[[0,0],[0,1],[0,2]],[[0,0],[1,0],[0,1]],[[0,0],[1,0],[1,1]],[[0,0],[1,0],[0,1],[1,1]],[[0,0],[1,0],[2,0],[3,0]],[[0,0],[0,1],[0,2],[0,3]],[[0,0],[1,0],[2,0],[1,1]],[[0,0],[0,1],[0,2],[1,2]],[[0,0],[1,0],[2,0],[0,1]],[[0,0],[1,0],[1,1],[2,1]],[[0,0],[1,0],[2,0],[0,1],[1,1],[2,1]]];
@@ -1153,44 +1260,49 @@ function endTape(){
 
 /* ---------------- setup ---------------- */
 const SU={founder:'',name:'Slice of Me',diff:'n',style:'story'};
-function showSetup(){
- const opt=(k,v,e,t,d,soon)=>`<button class="${SU[k]===v?'on':''} ${soon?'soon':''}" ${soon?'disabled':''} data-su="${k}" data-v="${v}"><span class="e">${e}</span><span><b>${t}</b><small>${d}</small></span></button>`;
- $('su').innerHTML=`${SLOTS.some(n=>!slotEmpty(n))?'<button class="btn" id="suBack" style="justify-self:start">← Your saves</button>':''}<div><p class="tag">A business tycoon game</p><h1>Wall Street<br>Mogul</h1></div>
- <label class="f">Your name<input id="suF" maxlength="20" placeholder="Founder name" value="${esc(SU.founder)}"></label>
- <label class="f">Your business<input id="suN" maxlength="24" value="${esc(SU.name)}"></label>
- <div class="grp">Difficulty</div><div class="pick">
- ${opt('diff','br','🧠','Brain Rot','One thumb, show on. Auto-manager, auto-filed taxes, easy money.')}
- ${opt('diff','n','🍕','Normal','Real business decisions, simple taxes, friendly numbers.')}
- ${opt('diff','fb','📈','Finance Bro','Full P&L, balance sheet and cash flow. Sales, payroll and income tax. Tight cash.')}</div>
- <div class="grp">How you play</div><div class="pick">
- ${opt('style','story','📖','Story','Two chapters of goals, rivals and rewards, from day one to established.')}
- ${opt('style','sandbox','🏙️','Sandbox','No script. Just you, the city and your bank account.')}</div>
- <div class="grp">Path</div><div class="pick">
- ${opt('path','boot','🧺','Bootstrap Startup','Your savings and a dream. Pizza is open now.')}
- ${opt('path','trendy','💸','Trendy Startup','Start with VC money. Coming soon.','',1)}
- ${opt('path','re','🏗️','Real Estate Developer','Build the city itself. Coming soon.','',1)}</div>
- <button class="btn pri wide" id="suGo" style="font-size:18px;padding:15px;margin-top:6px">Open for business</button>`;
- SU.path='boot';document.querySelector('[data-su="path"][data-v="boot"]').classList.add('on');
- $('setup').classList.add('on');$('load').style.display='none';
+function showSetup(at){
+ if(at!=null)SU.at=at;SU.at=SU.at||0;const any=SLOTS.some(n=>!slotEmpty(n));
+ const opt=(k,v,e,t,d)=>`<button class="${SU[k]===v?'on':''}" data-su="${k}" data-v="${v}"><span class="e">${e}</span><span><b>${t}</b><small>${d}</small></span></button>`;
+ const said=t=>`<div class="said"><span class="tm">TM</span><span>${t}</span></div>`,next='<button class="btn pri wide" id="suNext" style="font-size:18px;padding:15px;margin-top:6px">Next</button>';
+ const step=[()=>`<div><p class="tag">A business tycoon game</p><h1>Wall Street<br>Mogul</h1></div>
+  ${said(any?'Another empire? I love a serial entrepreneur. How do you want to play this one?':'Hey! Welcome to FinanceTok with Tax Mamí Chris! First question: do you want a story, or do you want to be left alone with a city and a bank account?')}
+  <div class="pick">${opt('style','story','📖','Story','Chapters, goals, rivals and rewards. Best for your first game.')}
+  ${opt('style','sandbox','🏙️','Sandbox','No script. Just you, the city and your bank account.')}</div>${next}`,
+ ()=>`<h1 style="font-size:27px">Pick your mode</h1>${said('Never played these? Brain Rot. Want a challenge? Finance Bro. Can’t decide? Normal, like the rest of us. It’s locked in for this save, so choose with your chest.')}
+  <div class="pick">${opt('diff','br','🧠','Brain Rot','Play with one thumb while your show is on. Most things run themselves, and mistakes are cheap and funny.')}
+  ${opt('diff','n','🍕','Normal','Just play. Real choices with friendly numbers, and you can recover from a bad month.')}
+  ${opt('diff','fb','📈','Finance Bro','Tight cash and real statements: P&L, balance sheet, cash flow. Mistakes hurt. You will learn things.')}</div>${next}`,
+ ()=>`<h1 style="font-size:27px">Who’s the boss?</h1>${said('You. You’re the boss. Now put a name on it.')}
+  <label class="f">Your name<input id="suF" maxlength="20" placeholder="Founder name" value="${esc(SU.founder)}"></label>
+  <label class="f">Your business<input id="suN" maxlength="24" value="${esc(SU.name)}"></label>
+  <p class="tag" style="font-size:14px">You’ll pick pizza, a bar or a boutique when you sign your first lease.</p>
+  <button class="btn pri wide" id="suGo" style="font-size:18px;padding:15px;margin-top:6px">Open for business</button>`][SU.at]();
+ const back=SU.at?'<button class="btn" id="suPrev" style="justify-self:start">← Back</button>':any?'<button class="btn" id="suBack" style="justify-self:start">← Your saves</button>':'';
+ $('su').innerHTML=back+step+`<div class="dots">${[0,1,2].map(i=>`<i class="${i===SU.at?'on':''}"></i>`).join('')}</div>`;
+ $('setup').classList.add('on');$('setup').scrollTop=0;$('load').style.display='none';
 }
 $('su').addEventListener('click',e=>{
  const b=e.target.closest('[data-su]');
- if(b&&!b.disabled){SU.founder=$('suF').value;SU.name=$('suN').value;SU[b.dataset.su]=b.dataset.v;showSetup();return}
+ if($('suF')){SU.founder=$('suF').value;SU.name=$('suN').value}
+ if(b&&!b.disabled){SU[b.dataset.su]=b.dataset.v;showSetup();return}
+ if(e.target.id==='suNext')return showSetup(SU.at+1);
+ if(e.target.id==='suPrev')return showSetup(SU.at-1);
  if(e.target.id==='suBack'){$('setup').classList.remove('on');modalQ.unshift(()=>savesModal());nextModal();return}
  if(e.target.id==='suGo'){
   // only ever start in an empty slot
   const n=[SU.slot,...SLOTS].find(x=>x&&slotEmpty(x));
   if(!n){$('setup').classList.remove('on');modalQ.unshift(()=>savesModal('All three saves are full. Delete one to make room.'));nextModal();return}
   const name=($('suN').value||'').trim()||'Slice of Me',founder=($('suF').value||'').trim()||'You';
-  save();resetUI();S=W.newGame({diff:SU.diff,style:SU.style,name,founder});S.speed=1;SLOT=n;SU.slot=null;
+  save();resetUI();S=W.newGame({diff:SU.diff,style:SU.style,name,founder});S.speed=1;S.tour=0;S.tips={};SLOT=n;SU.slot=null;SU.at=0;
   boot();$('setup').classList.remove('on');if(save())store.set(ACTIVE,String(n));
-  if(S.style==='story')queueModal(introModal);else toast('Tap a red FOR LEASE pin to open your first shop.','good');
+  if(S.style==='story')startFeed();else queueModal(introModal);
  }
 });
 
 /* ---------------- boot ---------------- */
 // Clears everything on screen that belongs to one game, so nothing leaks into the next save.
 function resetUI(){
+ tipNow=null;hideBubble();$('feed').classList.remove('on');
  modalQ.length=0;modalOpen=false;$('modal').classList.remove('on');R=null;rushOn=false;$('rush').classList.remove('on');
  PLAN={};PITCH=null;OFFER=null;shopSel=null;sel=null;floats=[];acc=0;offMain='money';offTab='pl';OPENTYPE='pizza';$('sheet').innerHTML='';
  panelTab=null;$('panel').classList.remove('on');$('card').classList.remove('on');$('toasts').innerHTML='';$('dotNews').classList.remove('on');
