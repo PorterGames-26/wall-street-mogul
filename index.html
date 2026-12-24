@@ -194,6 +194,19 @@ input[type=range]{width:100%;height:32px}
 .oven button span{font-size:38px;line-height:1}
 .oven button:active{transform:translateY(3px);box-shadow:0 2px 0 #c97a1f}
 .rmsg{text-align:center;font-weight:700;height:24px;margin:8px 0;color:var(--gold)}
+#tape{position:fixed;inset:0;z-index:25;background:radial-gradient(circle at 50% 0%,#3d4d63,#171d27 70%);display:none;flex-direction:column;gap:10px;padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));touch-action:none;user-select:none;-webkit-user-select:none}
+#tape.on{display:flex}
+#tG{align-self:center;width:min(100%,56vh,420px);aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);gap:3px;background:#2a2119;border:6px solid #6b4a2f;border-radius:16px;padding:5px;box-shadow:0 8px 0 #46301e}
+#tG i{border-radius:5px;background:rgba(255,255,255,.07)}#tG i.gh{background:rgba(255,255,255,.35)}#tG i.clr{animation:shred .3s forwards}
+@keyframes shred{to{transform:scaleY(.1);opacity:0}}
+.pp{border-radius:5px;position:relative;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),inset 0 2px 0 rgba(255,255,255,.5)}
+.pp::before{content:"";position:absolute;left:18%;right:18%;top:28%;height:38%;background:repeating-linear-gradient(rgba(60,45,30,.4) 0 1.5px,transparent 1.5px 5px)}
+#tG i.p0,.p0{background:#f3e3b3}#tG i.p1,.p1{background:#f7b7c5}#tG i.p2,.p2{background:#a9d3f2}#tG i.p3,.p3{background:#b8e0b0}
+#tG i.p9{background:#c9574a}#tG i.p9::before{background:none;border:2px solid rgba(255,255,255,.7);border-radius:50%;inset:18%;height:auto}
+#tP{flex:1;display:grid;grid-template-columns:repeat(3,1fr);place-items:center;min-height:110px}
+.pc{display:grid;gap:3px;padding:12px;touch-action:none;cursor:grab}.pc.no{opacity:.35}.pc.up{opacity:0}
+#tDrag{position:fixed;pointer-events:none;z-index:26;display:grid;gap:3px;filter:drop-shadow(0 10px 8px rgba(0,0,0,.4))}
+.mark{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mark button{border:2px solid var(--line);background:none;border-radius:12px;padding:9px;font-weight:700;font-size:14px}.mark button.on{border-color:#fff;background:#3a404a}.mark button.bad.on{border-color:var(--bad);color:var(--bad)}
 #load{position:fixed;inset:0;display:grid;place-items:center;font-size:18px;color:#fff;z-index:40;background:#13a3c4}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -231,6 +244,12 @@ input[type=range]{width:100%;height:32px}
   <div class="oven"><button id="rToss" class="toss">Toss</button><button id="rBake">Bake &amp; serve</button></div>
 </div>
 
+<div id="tape">
+  <div class="rh"><h2>Red Tape</h2><b id="tS">0</b><button class="icon" data-act="tapeQuit" aria-label="Give up">✕</button></div>
+  <div class="rt"><i id="tBar"></i></div>
+  <div class="rmsg" id="tM" style="margin:0"></div>
+  <div id="tG"></div><div id="tP"></div>
+</div>
 <div id="setup"><div class="su" id="su"></div></div>
 
 <script src="engine.js"></script>
@@ -397,7 +416,7 @@ function pinFor(t,now){
  if(t.k==='rival'){const r=rivalAt(t);return{bg:'#ff7a1a',label:r?W.RIVALS[r.type].short:'BS'}}
  if(t.k==='lease')return{bg:'#d9483b',label:'FOR\nLEASE',pulse:S.shops.length===0,sm:S.shops.length>0||cam.z<.8};
  if(t.k==='transit'&&cam.z>=.8)return{bg:'#5b4636',icon:'M',txt:1,sm:1};
- if(t.k==='gov')return S.L.lien>.5?{bg:'#c53030',label:'LIEN',pulse:1}:S.bills.length?{bg:'#b7791f',label:'TAXES\nDUE',pulse:1}:{bg:'#4a5568',icon:'🏛',sm:1};
+ if(t.k==='gov')return S.L.lien>.5?{bg:'#c53030',label:'LIEN',pulse:1}:S.bills.length?{bg:'#b7791f',label:'TAXES\nDUE',pulse:1}:S.prop&&!S.prop.played?{bg:'#4a6fa8',label:'COUNTY\nVOTE'}:{bg:'#4a5568',icon:'🏛',sm:1};
  return null;
 }
 function resize(){dpr=Math.min(2,window.devicePixelRatio||1);cv.width=innerWidth*dpr;cv.height=innerHeight*dpr}
@@ -479,12 +498,12 @@ function step(dt){
  if(panelTab&&now-lastPanel>1500&&now-touchT>900){lastPanel=now;renderPanel(true)}
 }
 function oneHour(){
- const top=S.log[0],months=S.months.length,story=S.story.step,storyDone=S.story.done,day=Math.floor(S.t/24);
+ const top=S.log[0],months=S.months.length,story=storyKey(),day=Math.floor(S.t/24);
  const h=S.t%24;
  W.tick(S);
  // per-shop counters and floating sales
  for(const s of S.shops){
-  if(h>=W.OPEN&&h<W.CLOSE){s._d=(s._d||0)+s.hour.served;s._l=(s._l||0)+s.hour.lost;
+  if(W.isOpen(s,h)){s._d=(s._d||0)+s.hour.served;s._l=(s._l||0)+s.hour.lost;
    const t=W.tile(S,s.x,s.y),r=blockRect(t),y=(t._pinTop||pinY(blockRect(t))-55)-6,nowp=performance.now();
    if(s.hour.served>0)floats.push({X:r.cx,Y:y,s:'+'+$m(s.hour.served*s.price),t:nowp});
    if(s.hour.lost>=2)floats.push({X:r.cx+30,Y:y+16,s:`😤 ${s.hour.lost} left`,bad:1,small:1,t:nowp+350});}
@@ -495,7 +514,7 @@ function oneHour(){
  for(const l of fresh)if(/daily challenge: done|starts in a week|is here\. Expect/.test(l.text))toast(l.text,l.kind);
  if(fresh.length&&panelTab!=='news')$('dotNews').classList.add('on');
  if(S.months.length>months)queueModal(()=>monthModal(S.months[S.months.length-1]));
- if(S.style==='story'&&(S.story.step!==story||S.story.done!==storyDone))queueModal(()=>storyModal(story));
+ if(S.style==='story'&&storyKey()!==story)queueModal(storyModal);
  if(S.queue.length)queueModal(eventModal);
  hud();
 }
@@ -508,10 +527,14 @@ function hud(){
  $('date').textContent=dateStr();const h=S.t%24;$('clk').textContent=hourStr(h)+(h>=W.OPEN&&h<W.CLOSE?' · open':' · closed');
  document.querySelectorAll('#spd button').forEach(b=>b.classList.toggle('on',+b.dataset.spd===S.speed));
  const g=$('goal');
- if(S.style==='story'&&!S.story.done&&!panelTab){const st=W.STORY[S.story.step];g.innerHTML=`<i>Goal</i> ${esc(st.goal)}${goalProgress()}`;g.classList.add('on')}else g.classList.remove('on');
+ if(S.style==='story'&&!S.story.done&&!panelTab){g.innerHTML=`<i>Goal</i> ${esc(goalNow())}`;g.classList.add('on')}else g.classList.remove('on');
  $('dotShop').classList.toggle('on',S.shops.some(rushOpen));
 }
-function goalProgress(){const i=S.story.step;if(i===1)return ` · ${num(Math.min(300,S.stats.pizzas))}/300`;if(i===2){const b=Math.max(0,...S.shops.map(W.stars));return ` · best ${b}★`}if(i===3)return ` · month to date ${S.m.rev-S.m.cogs-S.m.wages-S.m.ptax-S.m.rent-S.m.util-S.m.mkt-S.m.other>=0?'in the green':'in the red'}`;return ''}
+const profitMTD=()=>S.m.rev-S.m.cogs-S.m.wages-S.m.ptax-S.m.rent-S.m.util-S.m.mkt-S.m.other;
+const G1=[()=>S.shops.length?'Done':'Tap a FOR LEASE pin',()=>`${num(Math.min(300,S.stats.pizzas))} of 300 sold`,()=>`Best shop: ${Math.max(0,...S.shops.map(W.stars))}★`,()=>`Day ${W.clock(S).dom} of 30. Profit not required`];
+const G2=[()=>{const a=S.flags.rivalAt;return a==null?'Nobody has opened near you yet. They will':`${Math.min(30,Math.floor((S.t-a)/24))} of 30 days`},()=>`This month so far: ${$m(profitMTD())}`,()=>{const n=S.shops.reduce((a,x)=>a+x.emps.length,0);return `${n} on the team`},()=>S.budget?`Budget locked for Month ${S.budget.month}`:'Office, then Plan'];
+const goal2=()=>[0,1,2,3].find(i=>!S.story.got.includes(i)&&(i||S.flags.rivalAt!=null))??0;
+function goalNow(){const y=S.story;if(y.ch===1)return `${W.STORY[y.step].goal} · ${G1[y.step]()}`;const i=goal2();return `${W.goalText(S,W.STORY2[i])} · ${G2[i]()}`}
 const unitWord=()=>{const k=[...new Set(S.shops.map(s=>W.T_(s).units))];return k.length===1&&k[0]!=='sales'?k[0]:'customers served'};
 function morning(){
  const y=S.days[S.days.length-1],wd=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][(Math.floor(S.t/24)+1)%7];
@@ -541,7 +564,7 @@ function renderCard(){
   h=`<h3>For lease · ${$m(t.rent)}/mo</h3><p>About ${num(nearby(t))} people live or work nearby</p><div>${tags.map(x=>`<span class="tag">${x}</span>`).join('')}${metro?'<span class="tag">🚇 Metro next door</span>':''}${[...new Set(rv)].map(x=>`<span class="tag warn">${esc(x)} nearby</span>`).join('')}${t.vac>=2?`<span class="tag">Empty ${t.vac} months · rent dropping</span>`:''}</div>`;b=`<button class="go" data-act="openAsk" data-x="${t.x}" data-y="${t.y}">Open here</button>`}
  else if(t.k==='rival'){const r=rivalAt(t);if(r){const R=W.RIVALS[r.type];h=`<h3>${esc(R.name)}</h3><p>${esc(R.bio)}</p>`;b=`<button class="go alt" data-act="rival" data-id="${r.id}">Scheme</button>`}}
  else if(t.k==='apt'||t.k==='house')h=`<h3>${NAME[n]}</h3><p>About ${num(W.blockPop(t))} residents</p>`;
- else if(t.k==='gov'){h=`<h3>County building</h3><p>${S.diff==='br'?'Your auto-filer has it covered':taxLine()}</p>`;b=`<button class="go" data-act="countyGo">${S.bills.length?'File taxes':'Go in'}</button>`}
+ else if(t.k==='gov'){h=`<h3>County building</h3><p>${S.diff==='br'?'Your auto-filer has it covered':taxLine()}</p>`;b=`<button class="go" data-act="countyGo">${S.bills.length?'File taxes':S.prop&&!S.prop.played?'Fight it':'Go in'}</button>`}
  else if(t.k==='office')h=`<h3>${NAME[n]}</h3><p>${num(W.blockPop(t))} hungry workers at lunch</p>`;
  else if(t.k==='transit')h=`<h3>Metro station</h3><p>Shops right next to it get 15% more foot traffic</p>`;
  else if(t.k==='park')h=`<h3>Circle park</h3><p>Makes the city grow faster</p>`;
@@ -572,7 +595,7 @@ function shopPanel(){
  const lostPct=(s._yd||0)+(s._yl||0)?Math.round(100*(s._yl||0)/((s._yd||0)+(s._yl||0))):0;
  const cap1=x=>x[0].toUpperCase()+x.slice(1);
  return `${chips}
- <div class="sec"><div class="row"><div class="lab"><b style="font-size:18px">${esc(s.name)}</b><small>${T.label} · ${ZONE[W.zone(s.x,s.y)]} · open ${hrs(T.open)}–${hrs(T.close)} · rent ${$m(s.rent)}/mo</small></div><div class="big" style="font-size:22px">${W.stars(s)}★</div></div>
+ <div class="sec"><div class="row"><div class="lab"><b style="font-size:18px">${esc(s.name)}</b><small>${T.label} · ${ZONE[W.zone(s.x,s.y)]} · open ${hrs(T.open)}–${hrs(T.close)} · ${s.own?'you own the building':`rent ${$m(s.rent)}/mo`}</small></div><div class="big" style="font-size:22px">${W.stars(s)}★</div></div>
   <div class="kpis" style="margin-top:8px"><div class="kpi"><small>${cap1(T.units)} today</small><b>${num(s._d||0)}</b></div><div class="kpi"><small>Walked out today</small><b class="${(s._l||0)>0?'neg':''}">${num(s._l||0)}</b></div>
   <div class="kpi"><small>Can serve per hour</small><b>${cap}</b></div><div class="kpi"><small>People who know you</small><b>${Math.round(s.aw)}%</b></div></div>
   ${lostPct>15?`<p class="note" style="color:var(--bad)">Yesterday ${lostPct}% of customers left because the line was too long. Hire another ${T.worker} or upgrade the ${T.gear.toLowerCase()}.</p>`:''}${rush}</div>
@@ -588,13 +611,13 @@ function shopPanel(){
   ${Object.entries(W.MKT).map(([k,m])=>`<div class="toggle"><div class="lab">${m.label}<small>${$m(m.perDay)}/day · gets you up to about ${m.cap}%</small></div><button class="sw ${s.camp===k?'on':''}" data-act="mkt" data-k="${k}" aria-label="${m.label}"></button></div>`).join('')}
   <p class="note">Campaigns go on the ad agency’s tab and are billed at month end. Owed so far: <b>${$m(S.L.ap||0)}</b>. If you can’t pay two months in a row, they sue.</p>
   ${S.flags.community?'<p class="note" style="color:var(--money)">🏈 You sponsor the Wakefield High team. Vandalism risk is way down.</p>':`<button class="btn wide" style="margin-top:8px" data-act="sponsor">🏈 Sponsor the high school team · ${$m(W.SPONSOR_COST)}<br><small style="font-weight:500;color:var(--dim)">Lowers break-ins and vandalism at night</small></button>`}</div>
- <div class="sec"><h4>This location</h4><button class="btn wide" data-act="renameShop">Rename this location</button><button class="btn danger wide" style="margin-top:8px" data-act="closeAsk">Close this location</button></div>`;
+ ${buildingBox(s)}<div class="sec"><h4>This location</h4><button class="btn wide" data-act="renameShop">Rename this location</button><button class="btn danger wide" style="margin-top:8px" data-act="closeAsk">Close this location</button></div>`;
 }
 function mtd(){const m=S.m,opex=m.wages+m.ptax+m.rent+m.util+m.mkt+m.other;return{rev:m.rev,cogs:m.cogs,gross:m.rev-m.cogs,opex,op:m.rev-m.cogs-opex,m}}
 function spark(vals){if(vals.length<2)return'';const mx=Math.max(...vals,1),w=300,h=60;const p=vals.map((v,i)=>`${(i/(vals.length-1)*w).toFixed(1)},${(h-v/mx*(h-6)-3).toFixed(1)}`).join(' ');return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:64px;display:block"><polyline points="${p}" fill="none" stroke="#7ee28f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>`}
 function bank(){
  const lim=W.creditLimit(S),rate=W.loanRate(S),pm=a=>W.loanPay(a,rate,36),mo=W.monthsOpen(S),best=W.DIFF[S.diff].loanRate;
- const loans=S.loans.map(l=>`<div class="row"><div class="lab">${$m(l.orig)} loan${l.hardship?' (hardship)':''}<small>${(l.rate*100).toFixed(1)}% · ${l.left} payments left · ${$m(l.pmt)}/mo</small></div><b>${$m(l.bal)}</b></div>`).join('');
+ const loans=S.loans.map(l=>`<div class="row"><div class="lab">${$m(l.orig)} ${l.mort?'mortgage':l.irs?'IRS payment plan':'loan'}${l.hardship?' (hardship)':''}<small>${(l.rate*100).toFixed(1)}% · ${l.left} payments left · ${$m(l.pmt)}/mo</small></div><b>${$m(l.bal)}</b></div>`).join('');
  return `<div class="sec" id="bank"><h4>Bank</h4>${loans||'<p class="note" style="margin:0 0 8px">No loans. Debt free!</p>'}
  <p class="note" style="margin:6px 0 10px">The bank will lend you up to <b>${$m(lim)}</b> at <b>${(rate*100).toFixed(1)}%</b> over 36 months. ${rate>best?(mo?`${mo} month${mo>1?'s':''} of history so far. `:'You have no credit history yet, so they charge you extra. ')+`Every month you stay open brings the rate down, as low as ${(best*100).toFixed(1)}%.`:'That’s their best rate. You earned it.'}</p>
  <div class="btns">${[5000,10000,lim>=60000?50000:25000].map(a=>`<button class="btn" data-act="loan" data-a="${a}" ${a>lim?'disabled':''}>Borrow ${$m(a)}<br><small style="font-weight:500;color:var(--dim)">${$m(pm(a))}/mo</small></button>`).join('')}</div></div>`;
@@ -614,7 +637,7 @@ function teamPanel(){
  const rows=(s.founder?`<div class="emp"><div class="lab"><b>${esc(S.founder)}</b><span class="tag2">Founder</span><small>Works the counter here for free</small></div></div>`:'')+
   s.emps.map(e=>`<div class="emp"><div class="lab"><b>${esc(e.name)}</b>${e.role==='manager'?'<span class="tag2">Manager</span>':''}<small>${'★'.repeat(e.skill)}${'☆'.repeat(5-e.skill)} · ${$m(e.wage)}/hr · ${moodTxt(e.mood)}</small><small>${esc(W.QUIRKS[e.q])}</small></div><div class="ebtn"><button class="btn sm" data-act="raise" data-e="${e.id}">+$1</button>${S.diff==='br'?'':`<button class="btn sm" data-act="askEmp" data-e="${e.id}">Ask</button>`}<button class="btn sm danger" data-act="fireAsk" data-e="${e.id}">Fire</button></div></div>`).join('');
  const left=7-(Math.floor(S.t/24)-(S.boardDay||0));
- const board=(S.board||[]).map(c=>`<div class="emp"><div class="lab"><b>${esc(c.name)}</b>${c.role==='manager'?'<span class="tag2">Manager</span>':''}<small>${'★'.repeat(c.skill)}${'☆'.repeat(5-c.skill)} · asks ${$m(c.wage)}/hr</small><small>${esc(W.QUIRKS[c.q])}</small></div><div class="ebtn"><button class="btn sm pri" data-act="hire" data-c="${c.id}">Hire</button></div></div>`).join('');
+ const board=(S.board||[]).map(c=>`<div class="emp"><div class="lab"><b>${esc(c.name)}</b>${c.role==='manager'?'<span class="tag2">Manager</span>':''}<small>${'★'.repeat(c.skill)}${'☆'.repeat(5-c.skill)} · asks ${$m(c.wage)}/hr</small><small>${esc(W.QUIRKS[c.q])}</small>${c.iv&&c.iv.done?`<small style="color:var(--gold)">${esc(c.iv.verdict)}</small>`:''}</div><div class="ebtn">${canInterview()&&!(c.iv&&c.iv.done)?`<button class="btn sm" data-act="iv" data-c="${c.id}">Interview</button>`:''}<button class="btn sm pri" data-act="hire" data-c="${c.id}">Hire</button></div></div>`).join('');
  return `${shopChips(s)}<div class="sec"><h4>${esc(s.name)} team</h4>${rows||'<p class="note" style="margin:0">Nobody works here yet.</p>'}
  <p class="note">Can serve about ${Math.round(W.capacity(S,s))} ${T.units}/hour. Payroll about ${$m(pay)}/month${S.diff==='fb'?' plus payroll tax':''}. Skill makes people faster. A manager makes everyone 15% faster and happier. Underpaid, overworked people quit. Firing costs 3 days of wages.${S.diff==='br'?'':' “Ask” is for when the register comes up short.'}</p></div>${fraudBox(s)}
  <div class="sec"><h4>Job board</h4>${board||'<p class="note" style="margin:0">Nobody is looking right now.</p>'}
@@ -689,40 +712,41 @@ function moneyPanel(){
   body=`<div class="sec"><h4>Income statement</h4><table class="fs">${R('','<b>MTD</b>','<b>'+(p?'Month '+last.month:'Last month')+'</b>','h')}
   ${R('Revenue',f(m.rev),c2(p&&p.rev))}${R('Cost of goods sold',f(-m.cogs),c2(p&&-p.cogs),'ind')}${R('Gross profit',f(m.rev-m.cogs),c2(p&&p.gross),'t')}
   ${R('Wages',f(-m.wages),c2(p&&-p.wages),'ind')}${R('Payroll tax',f(-m.ptax),c2(p&&-p.ptax),'ind')}${R('Rent',f(-m.rent),c2(p&&-p.rent),'ind')}${R('Utilities',f(-m.util),c2(p&&-p.util),'ind')}${R('Marketing',f(-m.mkt),c2(p&&-p.mkt),'ind')}${R('Other',f(-m.other),c2(p&&-p.other),'ind')}${R('Depreciation','—',c2(p&&-p.dep),'ind')}
-  ${R('Operating income',f(x.op),c2(p&&(p.ebt+p.int)),'t')}${R('Interest expense','—',c2(p&&-p.int),'ind')}${R('Pre-tax income',f(x.op),c2(p&&p.ebt))}${R('Income tax (21%)','—',c2(p&&-p.tax),'ind')}
+  ${R('Operating income',f(x.op),c2(p&&(p.ebt+p.int)),'t')}${R('Interest expense','—',c2(p&&-p.int),'ind')}${R('Pre-tax income',f(x.op),c2(p&&p.ebt))}${R(`Income tax (${pct1(W.taxRates(S).income)})`,'—',c2(p&&-p.tax),'ind')}
   ${R('Net income',`<span class="${x.op>=0?'pos':'neg'}">${f(x.op)}</span>`,p?`<span class="${p.ni>=0?'pos':'neg'}">${f(p.ni)}</span>`:'—','t')}</table>
   <p class="note">MTD is month to date. Depreciation, interest and income tax post at month-end close. Gross margin MTD: ${m.rev?Math.round(100*(m.rev-m.cogs)/m.rev):0}%.</p></div>`;
  }else if(offTab==='bs'){
   if(!last)body=`<div class="sec"><p style="margin:0">The first balance sheet posts when Month 1 closes. Cash right now: <b>${$m(S.cash)}</b>.</p></div>`;
   else{const b=last.bs;body=`<div class="sec"><h4>Balance sheet · end of Month ${last.month}</h4><table class="fs">
-  ${R('Assets','','','h')}${R('Cash',f(b.cash),undefined,'ind')}${R('Equipment, net of depreciation',f(b.equipNet),undefined,'ind')}${R('Security deposits',f(b.deposits),undefined,'ind')}${R('Total assets',f(b.assets),undefined,'t')}
-  ${R('Liabilities','','','h')}${R('Loans payable',f(b.loans),undefined,'ind')}${R('Sales tax payable',f(b.stp),undefined,'ind')}${R('Income tax payable',f(b.itp),undefined,'ind')}${b.hid>.5?R('Taxes you “forgot” to pay',f(b.hid),undefined,'ind'):''}${b.lien>.5?R('IRS lien',f(b.lien),undefined,'ind'):''}${R('Owed to ad agency',f(b.ap||0),undefined,'ind')}${R('Total liabilities',f(b.liab),undefined,'t')}
+  ${R('Assets','','','h')}${R('Cash',f(b.cash),undefined,'ind')}${R('Equipment, net of depreciation',f(b.equipNet),undefined,'ind')}${b.bldg>.5?R('Buildings, net of depreciation',f(b.bldg),undefined,'ind'):''}${R('Security deposits',f(b.deposits),undefined,'ind')}${R('Total assets',f(b.assets),undefined,'t')}
+  ${R('Liabilities','','','h')}${R(S.loans.some(l=>l.mort)?'Loans and mortgages':'Loans payable',f(b.loans),undefined,'ind')}${R('Sales tax payable',f(b.stp),undefined,'ind')}${R('Income tax payable',f(b.itp),undefined,'ind')}${b.hid>.5?R('Taxes you “forgot” to pay',f(b.hid),undefined,'ind'):''}${b.lien>.5?R('IRS lien',f(b.lien),undefined,'ind'):''}${R('Owed to ad agency',f(b.ap||0),undefined,'ind')}${R('Total liabilities',f(b.liab),undefined,'t')}
   ${R('Equity','','','h')}${R('Owner’s capital',f(b.cap),undefined,'ind')}${b.inv?R('Investor capital',f(b.inv),undefined,'ind'):''}${R('Retained earnings',f(b.re),undefined,'ind')}${R('Total equity',f(b.equity),undefined,'t')}
   ${R('Liabilities + equity',f(b.liab+b.equity),undefined,'t')}</table><p class="note" style="color:${Math.abs(b.check)<1?'var(--money)':'var(--bad)'}">${Math.abs(b.check)<1?'✓ Assets = liabilities + equity. The books balance.':'Out of balance by '+$m(b.check)}</p></div>`}
  }else if(offTab==='cf'){
   if(!last)body=`<div class="sec"><p style="margin:0">The first cash flow statement posts when Month 1 closes.</p></div>`;
   else{const c=last.cf;body=`<div class="sec"><h4>Cash flow · Month ${last.month}</h4><table class="fs">${R('Beginning cash',f(c.begin))}${R('Operating activities',f(c.op),undefined,'ind')}${R('Investing activities',f(c.inv),undefined,'ind')}${R('Financing activities',f(c.fin),undefined,'ind')}${R('Net change in cash',f(c.net),undefined,'t')}${R('Ending cash',f(c.end),undefined,'t')}</table>
-  <p class="note">Investing is ovens, buildout and deposits. Financing is loans, loan principal and money from you or Mom. Interest is in operating.</p></div>`}
+  <p class="note">Investing is ovens, buildout and deposits. Financing is loans, loan principal and money from you or investors. Interest is in operating.</p></div>`}
  }else if(offTab==='ue'){
-  body=S.shops.map(s=>{const T=W.T_(s),q=W.qualOf(s),cogs=q.cogs*S.mods.cogsMul,st=s.price*W.DIFF.fb.salesTax,cm=s.price-cogs,hrs=T.close-T.open;
+  body=S.shops.map(s=>{const T=W.T_(s),q=W.qualOf(s),cogs=q.cogs*S.mods.cogsMul,st=s.price*W.taxRates(S).sales,cm=s.price-cogs,hrs=T.close-T.open;
    const wages=s.emps.reduce((a,e)=>a+e.wage,0)*hrs*30*(1+W.DIFF.fb.payrollTax);
-   const fixed=s.rent+460+wages+(s.eq/60);const be=cm>0?Math.ceil(fixed/cm):Infinity;
+   const rent=s.own?0:s.rent,fixed=rent+460+wages+(s.eq/60)+(s.own||0)/468;const be=cm>0?Math.ceil(fixed/cm):Infinity;
    return `<div class="sec"><h4>${T.icon} ${esc(s.name)}</h4><table class="fs">${R('Average ticket',$m(s.price))}${R('Cost per '+T.unit,$m(cogs),undefined,'ind')}${R('Contribution margin',`${$m(cm)} (${Math.round(100*cm/s.price)}%)`,undefined,'t')}
-   ${R('Sales tax collected per '+T.unit+' (not yours)',$m(st),undefined,'ind')}${R('Monthly fixed costs',$m(fixed))}${R('Rent',$m(s.rent),undefined,'ind')}${R('Wages + payroll tax',$m(wages),undefined,'ind')}${R('Utilities, depreciation',$m(460+s.eq/60),undefined,'ind')}
+   ${R('Sales tax collected per '+T.unit+' (not yours)',$m(st),undefined,'ind')}${R('Monthly fixed costs',$m(fixed))}${R('Rent',$m(rent),undefined,'ind')}${R('Wages + payroll tax',$m(wages),undefined,'ind')}${R('Utilities, depreciation',$m(460+s.eq/60+(s.own||0)/468),undefined,'ind')}
    ${R('Break-even',isFinite(be)?`${num(be)} ${T.units}/mo (${num(be/30)}/day)`:'never',undefined,'t')}</table></div>`}).join('')||'<div class="sec"><p style="margin:0">Open a business to see its unit economics.</p></div>';
  }else{
-  body=`<div class="sec"><h4>Taxes</h4><table class="fs">${R('Sales tax payable (9.5%)',f(S.L.stp))}${R('Income tax payable (21%)',f(S.L.itp))}${S.L.hid>.5?R('Taxes you “forgot” to pay',f(S.L.hid)):''}${S.L.lien>.5?R('IRS lien',f(S.L.lien)):''}${R('Owed to ad agency',f(S.L.ap||0))}</table><p class="note">Sales tax is due every quarter. Income tax builds up monthly and is due ${S.tax.plan==='q'?'every quarter':'once a year'}.</p></div>${taxBox()}${bank()}`;
+  body=`<div class="sec"><h4>Taxes</h4><table class="fs">${R(`Sales tax payable (${pct1(W.taxRates(S).sales)})`,f(S.L.stp))}${R(`Income tax payable (${pct1(W.taxRates(S).income)})`,f(S.L.itp))}${S.L.hid>.5?R('Taxes you “forgot” to pay',f(S.L.hid)):''}${S.L.lien>.5?R('IRS lien',f(S.L.lien)):''}${R('Owed to ad agency',f(S.L.ap||0))}</table><p class="note">Sales tax is due every quarter. Income tax builds up monthly and is due ${S.tax.plan==='q'?'every quarter':'once a year'}.</p></div>${taxBox()}${bank()}`;
  }
  return `<div class="kpis"><div class="kpi"><small>Cash</small><b class="${S.cash<0?'neg':''}">${$m(S.cash)}</b></div><div class="kpi"><small>Revenue today</small><b>${$m(today)}</b></div></div><div style="margin-top:10px">${head}</div>${body}${offTab!=='debt'?'':''}`;
 }
 function goalsPanel(){
  if(S.style==='story'){
-  const prog=[()=>S.shops.length?'Done':'Tap a FOR LEASE pin',()=>`${num(Math.min(300,S.stats.pizzas))} of 300 sold`,()=>`Best shop: ${Math.max(0,...S.shops.map(W.stars))}★`,()=>S.lastClose?`Last month: ${$m(S.lastClose.pl.ni)}`:'First month closes on day 31'];
-  return `<div class="sec"><h4>Chapter 1</h4><b style="font-size:19px">Broke Founder Era</b><p class="note">From quitting your job to your first profitable month. Reward: Mom’s $2,000 “investment.”</p></div>
-  <ul class="steps" style="margin-top:10px">${W.STORY.map((g,i)=>`<li class="${i<S.story.step||S.story.done?'done':i===S.story.step?'now':''}"><span class="ck">${i<S.story.step||S.story.done?'✓':i+1}</span><div>${esc(g.goal)}<small>${prog[i]()}</small></div></li>`).join('')}</ul>
-  ${S.story.done?'<div class="sec"><b>Chapter 1 complete!</b><p class="note">Chapter 2 (franchising, investors and Brett’s revenge) is coming in a later update. Keep growing in the meantime.</p></div>':''}`;
+  const y=S.story,li=(g,on,now,p)=>`<li class="${on?'done':now?'now':''}"><span class="ck">${on?'✓':''}</span><div>${esc(g)}<small>${on?'Done':p}</small></div></li>`;
+  const c1=W.STORY.map((g,i)=>li(g.goal,y.ch>1||i<y.step,y.ch===1&&i===y.step,G1[i]())).join(''),c2=W.STORY2.map((g,i)=>li(W.goalText(S,g),y.got.includes(i),y.ch===2,G2[i]())).join('');
+  const one=`<div class="sec"><h4>Chapter 1</h4><b style="font-size:19px">Getting Started</b><p class="note">From quitting your job to your first month in business. Reward: a cash surprise, and the option to buy your building.</p></div><ul class="steps" style="margin-top:10px">${c1}</ul>`;
+  const two=`<div class="sec"><h4>Chapter 2</h4><b style="font-size:19px">Getting Established</b><p class="note">The world starts reacting to you. Do these in any order. The better you do, the better the reward.</p></div><ul class="steps" style="margin-top:10px">${c2}</ul>`;
+  return (y.done?'<div class="sec"><b>Chapter 2 complete!</b><p class="note">The Franchise Era comes in a later update. Until then, buy your building, open more locations and get rich.</p></div>':'')+(y.ch>1?two+one:one);
  }
- const M=[['Open your first shop',S.shops.length>0],['Sell 1,000 pizzas',S.stats.pizzas>=1000],['Get a shop to 4½★',S.shops.some(s=>W.stars(s)>=4.5)],['Open a second location',S.shops.length>=2],['$100,000 in lifetime sales',S.stats.rev>=100000],['Finish a month with $10,000 profit',S.months.some(m=>m.pl.ni>=10000)],['Run three shops at once',S.shops.length>=3]];
+ const M=[['Open your first shop',S.shops.length>0],['Make 1,000 sales',S.stats.pizzas>=1000],['Get a shop to 4½★',S.shops.some(s=>W.stars(s)>=4.5)],['Own your building',S.shops.some(s=>s.own)],['Open a second location',S.shops.length>=2],['$100,000 in lifetime sales',S.stats.rev>=100000],['Finish a month with $10,000 profit',S.months.some(m=>m.pl.ni>=10000)],['Run three shops at once',S.shops.length>=3]];
  return `<div class="sec"><h4>Sandbox</h4><p style="margin:0">No script, just you and the city. Milestones to chase:</p></div><ul class="steps" style="margin-top:10px">${M.map(([g,d])=>`<li class="${d?'done':''}"><span class="ck">${d?'✓':''}</span><div>${g}</div></li>`).join('')}</ul>`;
 }
 function newsPanel(){
@@ -767,12 +791,17 @@ function monthModal(st){
  <p class="note">${num(p.pizzas)} sales, ${num(p.lost)} customers walked out.${fb?' Full statements are in the Office.':''}</p>
  <button class="btn pri wide" data-act="ok">Back to work</button>${fb?'<button class="btn wide" data-act="seeBooks">Open the books</button>':''}`);
 }
-function storyModal(prev){
- if(S.story.done&&prev!==W.STORY.length)return sheet(`<h2>Chapter 1 complete! 🍕</h2><p class="quote">Mom: “I told your aunt you’re a CEO now. Here’s $2,000 for the business. Don’t spend it on oat milk.”</p><p>You went from quitting your job to a profitable pizza shop. Mom’s $2,000 just hit your account.</p><p class="note">Chapter 2 is coming in a later update. The city keeps running, so keep growing.</p><button class="btn pri wide" data-act="ok">Let’s go</button>`);
- const done=W.STORY[S.story.step-1],next=W.STORY[S.story.step];
- sheet(`<h2>Goal done ✓</h2><p><b style="color:#fff">${esc(done.goal)}</b></p><p>Next up: ${esc(next.goal)}.</p>${STORY_TIPS[S.story.step]?`<p class="note">${STORY_TIPS[S.story.step]}</p>`:''}<button class="btn pri wide" data-act="ok">On it</button>`);
+const storyKey=()=>S.story.ch+':'+S.story.step;
+function storyModal(){
+ const y=S.story;
+ if(y.ch===2&&!y.step){const good=y.end1==='investor';return sheet(`<h2>Chapter 1 complete!</h2><p class="quote">${good?'A stranger in a very good coat: “I’ve watched this place for a month. You turned a profit. Most people don’t.” They leave a cashier’s check for $2,000.':'A regular slides you an envelope: “I heard it was a rough month. Don’t you dare close.” There’s $500 inside.'}</p>
+  <p><b style="color:#fff">Unlocked: buy your building.</b> Find it at the bottom of the Shop tab.</p><p class="note">Chapter 2: Getting Established. People have noticed you. Not all of them are nice.</p><button class="btn pri wide" data-act="ok">Bring it on</button>`)}
+ if(y.done){const I=y.who&&W.INVESTORS[y.who];return sheet(`<h2>Chapter 2 complete!</h2><p class="quote">${y.end2==='investor'?`You beat your own budget. ${esc(I.name)} wants a meeting: “I don’t do coffee. I do numbers. Bring yours.”`:y.end2==='dev'?'Monique Bellamy, real estate developer: “Solid books. I like solid. Let’s get you out of that lease.” She’ll get you a lower down payment and a better mortgage rate.':'You scraped by, and the block respects it. The neighborhood association hands you $3,000 and a casserole.'}</p><p class="note">The Franchise Era comes in a later update. The city keeps running, so keep growing.</p><button class="btn pri wide" data-act="${y.end2==='investor'?'goInv':'ok'}">${y.end2==='investor'?'Meet them':'Let’s go'}</button>`)}
+ if(y.ch===2){const g=W.STORY2[y.got[y.got.length-1]],left=4-y.got.length;return sheet(`<h2>Goal done ✓</h2><p><b style="color:#fff">${esc(W.goalText(S,g))}</b></p><p>${left} more to finish Chapter 2.</p><button class="btn pri wide" data-act="ok">On it</button>`)}
+ const done=W.STORY[y.step-1],next=W.STORY[y.step];
+ sheet(`<h2>Goal done ✓</h2><p><b style="color:#fff">${esc(done.goal)}</b></p><p>Next up: ${esc(next.goal)}.</p>${STORY_TIPS[y.step]?`<p class="note">${STORY_TIPS[y.step]}</p>`:''}<button class="btn pri wide" data-act="ok">On it</button>`);
 }
-const STORY_TIPS={1:'Lunch and dinner are your busiest hours. Jump into a rush when the 🔥 shows up on your shop.',2:'Stars come from good food at a fair price, and from not making people wait. Try Classic or Premium and keep the price near $16.',3:'A month closes every 30 days. Watch wages and rent in the Office.'};
+const STORY_TIPS={1:'Your busiest hours are the rushes. Jump in when the 🔥 shows up on your shop.',2:'Stars come from good quality at a fair price, and from not making people wait.',3:'A month closes every 30 days. Watch wages and rent in the Office.'};
 function introModal(){
  const D=W.DIFF[S.diff];
  sheet(`<h2>Day 1</h2><p class="quote">You just quit your job. You have ${$m(D.cash)} in savings, a business name, and a dream that smells like oregano.</p>
@@ -843,18 +872,41 @@ function welcomeModal(r){
  <button class="btn pri wide" data-act="ok">Let’s go</button>`);
 }
 
+/* job interviews */
+let IV=null;
+const canInterview=()=>S.style!=='story'||S.story.ch>1;
+function ivModal(){
+ const c=(S.board||[]).find(c=>c.id===IV.id);if(!c)return nextModal();const v=c.iv;
+ sheet(`<div class="who"><span class="av" style="background:#4a6fa8">${esc(c.name[0])}</span><div><b>Interview: ${esc(c.name)}</b><small>${c.role==='manager'?'Manager':'Crew'} · asks ${$m(c.wage)}/hr</small></div></div>
+ ${v.qs.map((q,i)=>`<div><p style="margin-bottom:5px">${esc(q.q)}</p><p class="quote" style="margin-bottom:7px">“${esc(q.a)}”</p><div class="mark"><button class="${IV.m[i]===0?'on':''}" data-act="ivMark" data-i="${i}" data-v="0">Sounds fine</button><button class="bad ${IV.m[i]===1?'on':''}" data-act="ivMark" data-i="${i}" data-v="1">Red flag</button></div></div>`).join('')}
+ <button class="btn pri wide" data-act="ivEnd" ${IV.m.some(x=>x==null)?'disabled':''}>Trust my gut</button>`);
+}
+
+/* owning the building */
+function buildingBox(s){
+ if(s.own){const l=S.loans.find(l=>l.mort===s.id);return `<div class="sec"><h4>Your building</h4><div class="row"><div class="lab"><b>You own it</b><small>Bought for ${$m(s.own)}. ${l?`Mortgage ${$m(l.pmt)}/mo, ${$m(l.bal)} left`:'Paid off'}. No rent</small></div></div></div>`}
+ if(!W.canBuy(S))return '';const q=W.buildingTerms(S,s);
+ return `<div class="sec"><h4>Buy the building</h4><div class="lines"><div><span>Price</span><span>${$m(q.price)}</span></div><div><span>Down payment</span><b>${$m(q.down)}</b></div><div><span>Mortgage</span><span>${$m(q.pmt)}/mo at ${(q.rate*100).toFixed(1)}%</span></div><div class="t"><span>Rent you stop paying</span><span class="pos">${$m(s.rent)}/mo</span></div></div>
+ ${q.dev?'<p class="note" style="color:var(--money)">Monique’s developer terms: less down and a lower rate.</p>':''}${S.diff==='fb'?'<p class="note">The building is an asset, the mortgage is a liability, and it depreciates over 39 years. It doesn’t count against your credit limit.</p>':''}
+ <button class="btn wide" style="margin-top:8px" data-act="buyBldg" data-id="${s.id}" ${S.cash<q.down?'disabled':''}>${S.cash<q.down?`Save ${$m(q.down-S.cash)} more`:`Buy it for ${$m(q.down)} down`}</button></div>`;
+}
+
 /* taxes: filed at the county building */
 let FILE=null;
+const pct1=v=>(Math.round(v*1000)/10)+'%';
 const taxOwed=()=>S.bills.reduce((a,b)=>a+W.taxDue(S,b),0),daysLeft=b=>Math.max(0,Math.ceil((b.due-S.t)/24));
 function taxLine(){return S.L.lien>.5?`Lien: ${$m(S.L.lien)}. No loans, no new shops`:S.bills.length?`${$m(taxOwed())} due in ${daysLeft(S.bills[0])} days`:'All caught up'}
+function propBox(){const p=S.prop;if(!p)return '';const P=W.PROP[p.k],d=Math.max(1,Math.ceil((p.until-S.t)/24));
+ return `<div class="sec" style="margin:0"><b style="color:var(--gold)">Up for a vote: ${esc(P.title.toLowerCase())}</b><p class="note">${esc(P.cost)}. The vote is in ${d} day${d===1?'':'s'}, and it ${S.diff==='br'?'probably won’t pass':'will probably pass'} if nobody fights it.</p>${p.played?'<p class="note">You already made your case. Fingers crossed.</p>':'<button class="btn wide" style="margin-top:8px" data-act="tapeGo">Fight it with paperwork</button>'}</div>`}
 function countyModal(){
  const fb=S.diff==='fb',lien=S.L.lien||0;
  const intro=S.flags.county?'':'<p class="quote">Welcome to the county. We collect the taxes, handle the permits and build out for new residents.</p>';S.flags.county=1;
- if(S.diff==='br')return sheet(`<h2>County building</h2>${intro}<p>Your auto-filer handles every tax bill. You’ve got better things to do, like watching your show.</p>
+ if(S.diff==='br')return sheet(`<h2>County building</h2>${intro}${propBox()}<p>Your auto-filer handles every tax bill. You’ve got better things to do, like watching your show.</p>
   <div class="toggle"><div class="lab">Let the auto-filer get creative<small>Pays 30% less. About a 1 in 4 chance someone notices</small></div><button class="sw ${S.tax.fudge?'on':''}" data-act="taxFudge" aria-label="Creative filing"></button></div>
   <button class="btn pri wide" data-act="ok">Done</button>`);
  sheet(`<h2>County building</h2>${intro}
  ${lien>.5?`<div class="sec" style="margin:0"><b style="color:var(--bad)">IRS lien: ${$m(lien)}</b><p class="note">No loans and no new locations until it’s paid. It grows 1% a month.</p><button class="btn danger wide" style="margin-top:8px" data-act="lienPay" ${S.cash<lien?'disabled':''}>Pay ${$m(lien)}</button></div>`:''}
+ ${propBox()}
  ${S.bills.map(b=>`<button class="opt" data-act="taxBill" data-id="${b.id}">${esc(b.label)} · ${$m(W.taxDue(S,b))}<small style="display:block;color:var(--dim);font-weight:500">Due in ${daysLeft(b)} days. Tap to file</small></button>`).join('')||(lien>.5?'':'<p>Nothing due right now. Look at you, functioning adult.</p>')}
  <div class="lines">${W.DIFF[S.diff].salesTax?`<div><span>Sales tax you’re holding</span><span>${$m(S.L.stp)}</span></div>`:''}<div><span>Income tax building up</span><span>${$m(S.L.itp)}</span></div></div>
  <p class="note">${fb?'Sales tax was collected from customers. It was never your money. It’s due every quarter.':'Sales tax is due every quarter. Income tax is one bill at the end of the year. Keep some cash aside.'}</p>
@@ -940,6 +992,15 @@ document.addEventListener('click',e=>{
   case 'toBank':doneModal();offTab='debt';openPanel('office');setTimeout(()=>{const el=$('bank');if(el)el.scrollIntoView({behavior:'smooth'})},50);break;
   case 'evPick':{const res=W.resolveEvent(S,+b.dataset.i);sheet(`<h2>${res?'Here’s what happened':'Okay'}</h2><p class="quote">${esc(res||'Moving on.')}</p><button class="btn pri wide" data-act="ok">Got it</button>`);hud();break}
   case 'nameSave':{const v=($('nameIn').value||'').trim();if(v){if(b.dataset.kind==='co'){const old=S.name;S.name=v;S.shops.forEach(x=>{if(x.name===old)x.name=v;else if(x.name.startsWith(old+' #'))x.name=v+x.name.slice(old.length)})}else{const x=S.shops.find(x=>x.id===+b.dataset.id);if(x)x.name=v}save()}doneModal();break}
+  case 'iv':{if(!canInterview())break;const v=W.interview(S,+b.dataset.c);if(!v||v.done)break;IV={id:+b.dataset.c,m:v.qs.map(()=>null)};queueModal(ivModal);break}
+  case 'ivMark':IV.m[+b.dataset.i]=+b.dataset.v;{const y=$('sheet').scrollTop;ivModal();$('sheet').scrollTop=y}break;
+  case 'ivEnd':{const v=W.endInterview(S,IV.id,IV.m),c=S.board.find(c=>c.id===IV.id);save();sheet(`<h2>You read ${v.right} of ${v.qs.length} right</h2><p class="quote">${esc(v.verdict)}</p>${(no=>`<button class="btn ${no?'':'pri'} wide" data-act="ivHire" data-c="${c.id}" style="order:${no?2:1}">Hire ${esc(c.name)}${no?' anyway':''}</button><button class="btn ${no?'pri':''} wide" data-act="ok" style="order:${no?1:2}">Pass</button>`)(/Hard pass/.test(v.verdict))}`);break}
+  case 'ivHire':{const x=W.hire(S,shopSel,+b.dataset.c);fail(x);if(x.ok)toast(`${x.e.name} starts tomorrow.`,'good');doneModal();break}
+  case 'buyBldg':{const sh=S.shops.find(x=>x.id===id),q=W.buildingTerms(S,sh);queueModal(()=>sheet(`<h2>Buy the building?</h2><p>${$m(q.down)} today, then ${$m(q.pmt)} a month for 20 years. No more rent at ${esc(sh.name)}, and you get your ${$m(sh.deposit)} deposit back.</p>${S.cash-q.down<8000?'<p class="note" style="color:var(--gold)">That leaves you light on cash. Payroll doesn’t accept bricks.</p>':''}<button class="btn pri wide" data-act="buyDo" data-id="${id}">Sign the papers</button><button class="btn wide" data-act="ok">Not yet</button>`));break}
+  case 'buyDo':{const x=W.buyBuilding(S,id);save();sheet(x.ok?'<h2>You’re a property owner 🔑</h2><p class="quote">No landlord. No rent. If the toilet breaks at 2 AM, that’s you, babe.</p><button class="btn pri wide" data-act="ok">Worth it</button>':`<h2>Not yet</h2><p class="quote">${esc(x.msg)}</p><button class="btn pri wide" data-act="ok">OK</button>`);hud();break}
+  case 'goInv':doneModal();offMain='inv';openPanel('office');break;
+  case 'tapeGo':doneModal();startTape();break;
+  case 'tapeQuit':endTape();break;
   case 'county':countyModal();break;
   case 'countyGo':queueModal(countyModal);break;
   case 'taxBill':fileModal(id);break;
@@ -973,7 +1034,7 @@ document.addEventListener('click',e=>{
 $('coBtn').onclick=()=>queueModal(()=>nameModal('co'));
 $('goal').onclick=()=>openPanel('goals');
 
-function storyCheck(){if(S.style!=='story')return;const p=S.story.step,d=S.story.done;W.checkStory(S);if(S.story.step!==p||S.story.done!==d){queueModal(()=>storyModal(p));hud()}}
+function storyCheck(){if(S.style!=='story')return;const k=storyKey();W.checkStory(S);if(storyKey()!==k){queueModal(storyModal);hud()}}
 /* ---------------- rush mini-game ---------------- */
 const RUSH={
  pizza:{verb:'Bake & serve',oops:'Wrong pizzas tossed',board:'pie',per:2,intro:'Build each order: tap the toppings, then bake.',wrong:'Nobody ordered that pizza Into the trash.',
@@ -1049,6 +1110,47 @@ function endRush(){
  queueModal(()=>sheet(`<h2>${r.missed===0&&r.orders>0?'Perfect rush!':'Rush over!'}</h2><div class="lines"><div><span>Orders served</span><b>${r.orders}</b></div><div><span>${W.T_(r.s).units[0].toUpperCase()+W.T_(r.s).units.slice(1)}</span><b>${r.pizzas}</b></div><div><span>${r.C.oops}</span><span>${r.wrong}</span></div><div><span>Walked out</span><span class="${r.missed?'neg':''}">${r.missed}</span></div><div class="t"><span>Bonus sales</span><span class="pos">${$m(rev)}</span></div></div><p class="note">${r.missed===0&&r.orders>0?'Nobody walked out. Reviews are going to be glowing.':'Every walkout hurts your stars a little. Every happy customer helps.'} ${S.tired>4?'You’ve been working a lot of rushes, so each one pays less. Take a few days off and the bonus comes back.':'Your crew would have caught some of these. The bonus is the extra you brought in.'}</p><button class="btn pri wide" data-act="ok">Back to the city</button>`));
 }
 
+/* ---------------- Red Tape ---------------- */
+// Drag stacks of county paperwork onto the desk. Fill a row or column and it goes through the shredder.
+const STACKS=[[[0,0]],[[0,0],[1,0]],[[0,0],[0,1]],[[0,0],[1,0],[2,0]],[[0,0],[0,1],[0,2]],[[0,0],[1,0],[0,1]],[[0,0],[1,0],[1,1]],[[0,0],[1,0],[0,1],[1,1]],[[0,0],[1,0],[2,0],[3,0]],[[0,0],[0,1],[0,2],[0,3]],[[0,0],[1,0],[2,0],[1,1]],[[0,0],[0,1],[0,2],[1,2]],[[0,0],[1,0],[2,0],[0,1]],[[0,0],[1,0],[1,1],[2,1]],[[0,0],[1,0],[2,0],[0,1],[1,1],[2,1]]];
+let TP=null;
+function startTape(){
+ if(!S.prop||S.prop.played)return;const n={br:0,n:5,fb:10}[S.diff];
+ TP={g:Array(64).fill(null),goal:W.TAPE[S.diff],score:0,streak:0,hand:[]};for(let i=0;i<n;i++)TP.g[Math.floor(Math.random()*64)]=9;
+ rushOn=true;closePanel();sel=null;$('card').classList.remove('on');$('tape').classList.add('on');$('tM').textContent='Drag the paperwork onto the desk. Clear full rows and columns.';deal();drawTape();
+}
+const fits=(sh,x,y)=>sh.every(([a,b])=>x+a<8&&y+b<8&&x+a>=0&&y+b>=0&&TP.g[(y+b)*8+x+a]==null);
+const canGo=sh=>{for(let i=0;i<64;i++)if(fits(sh,i%8,i>>3))return true;return false};
+function deal(){TP.hand=[0,1,2].map(()=>({s:STACKS[Math.floor(Math.random()*STACKS.length)],c:Math.floor(Math.random()*4)}));if(!TP.hand.some(h=>canGo(h.s)))TP.hand[0].s=STACKS[0]}
+function pieceHTML(h,px){const w=Math.max(...h.s.map(c=>c[0]))+1,k=Math.max(...h.s.map(c=>c[1]))+1;return{style:`grid-template-columns:repeat(${w},${px}px);grid-template-rows:repeat(${k},${px}px)`,html:h.s.map(([a,b])=>`<i class="pp p${h.c}" style="grid-area:${b+1}/${a+1}"></i>`).join('')}}
+function drawTape(){
+ $('tG').innerHTML=TP.g.map(c=>c==null?'<i></i>':`<i class="pp p${c}"></i>`).join('');$('tS').textContent=`${num(TP.score)} / ${num(TP.goal)}`;$('tBar').style.width=Math.min(100,100*TP.score/TP.goal)+'%';
+ $('tP').innerHTML=TP.hand.map((h,i)=>{if(!h)return '<div></div>';const q=pieceHTML(h,22);return `<div class="pc ${canGo(h.s)?'':'no'}" data-i="${i}" data-s='${JSON.stringify(h.s)}' style="${q.style}">${q.html}</div>`}).join('');
+}
+function placeStack(i,x,y){
+ const h=TP.hand[i];h.s.forEach(([a,b])=>{TP.g[(y+b)*8+x+a]=h.c});TP.hand[i]=null;TP.score+=h.s.length*5;
+ const full=new Set();let lines=0;for(let k=0;k<8;k++){const row=[...Array(8)].map((_,j)=>k*8+j),col=[...Array(8)].map((_,j)=>j*8+k);for(const l of [row,col])if(l.every(c=>TP.g[c]!=null)){lines++;l.forEach(c=>full.add(c))}}
+ if(lines){TP.streak++;const pts=lines*100+(lines-1)*50+(TP.streak-1)*25;TP.score+=pts;$('tM').textContent=lines>1?`${lines} at once! +${pts}`:TP.streak>1?`Shredding streak x${TP.streak}! +${pts}`:`Denied, shredded, gone. +${pts}`}else TP.streak=0;
+ if(TP.hand.every(h=>!h))deal();drawTape();
+ if(lines){[...full].forEach(c=>$('tG').children[c].classList.add('clr'));full.forEach(c=>{TP.g[c]=null})}
+ const me=TP;setTimeout(()=>{if(TP!==me)return;if(lines)drawTape();if(TP.score>=TP.goal||!TP.hand.some(h=>h&&canGo(h.s)))endTape()},lines?300:0);
+}
+function endTape(){
+ if(!TP)return;const sc=TP.score,goal=TP.goal,title=W.PROP[S.prop.k].title.toLowerCase();TP=null;const x=W.redTape(S,sc);$('tape').classList.remove('on');rushOn=false;save();hud();
+ queueModal(()=>sheet(x.win?`<h2>Motion denied</h2><p class="quote">You buried the county in its own paperwork. The plan to ${esc(title)} is dead, and people heard about it.</p><button class="btn pri wide" data-act="ok">Justice, but make it petty</button>`
+  :`<h2>The desk is full</h2><p class="quote">${num(sc)} of ${num(goal)}. You slowed them down, and that lowers the odds it passes. The vote is still on.</p><button class="btn pri wide" data-act="ok">We tried</button>`));
+}
+{let D=null;const T=$('tape');
+ const cell=()=>{const g=$('tG').children[0].getBoundingClientRect(),n=$('tG').children[1].getBoundingClientRect();return{w:n.left-g.left,l:g.left,t:g.top,s:g.width}};
+ const at=e=>{const c=cell(),b=D.el.getBoundingClientRect();return[Math.round((b.left-c.l)/c.w),Math.round((b.top-c.t)/c.w)]};
+ const ghost=()=>{[...$('tG').children].forEach(i=>i.classList.remove('gh'))};
+ T.addEventListener('pointerdown',e=>{const p=e.target.closest('.pc');if(!p||!TP||D)return;const i=+p.dataset.i,h=TP.hand[i],c=cell(),q=pieceHTML(h,c.s),el=document.createElement('div');el.id='tDrag';el.style.cssText=q.style;el.innerHTML=q.html;T.appendChild(el);p.classList.add('up');D={i,h,el,p};T.setPointerCapture(e.pointerId);move(e)});
+ const move=e=>{const b=D.el.getBoundingClientRect();D.el.style.left=e.clientX-b.width/2+'px';D.el.style.top=e.clientY-b.height-(e.pointerType==='mouse'?-b.height/2:46)+'px';ghost();const [x,y]=at(e);if(fits(D.h.s,x,y))D.h.s.forEach(([a,k])=>$('tG').children[(y+k)*8+x+a].classList.add('gh'))};
+ T.addEventListener('pointermove',e=>{if(D&&TP)move(e)});
+ const up=e=>{if(!D)return;const d=D,[x,y]=at(e);d.el.remove();D=null;ghost();d.p.classList.remove('up');if(TP&&e.type==='pointerup'&&fits(d.h.s,x,y))placeStack(d.i,x,y)};
+ T.addEventListener('pointerup',up);T.addEventListener('pointercancel',up);
+}
+
 /* ---------------- setup ---------------- */
 const SU={founder:'',name:'Slice of Me',diff:'n',style:'story'};
 function showSetup(){
@@ -1061,7 +1163,7 @@ function showSetup(){
  ${opt('diff','n','🍕','Normal','Real business decisions, simple taxes, friendly numbers.')}
  ${opt('diff','fb','📈','Finance Bro','Full P&L, balance sheet and cash flow. Sales, payroll and income tax. Tight cash.')}</div>
  <div class="grp">How you play</div><div class="pick">
- ${opt('style','story','📖','Story','Chapter 1: go from quitting your job to your first profitable month.')}
+ ${opt('style','story','📖','Story','Two chapters of goals, rivals and rewards, from day one to established.')}
  ${opt('style','sandbox','🏙️','Sandbox','No script. Just you, the city and your bank account.')}</div>
  <div class="grp">Path</div><div class="pick">
  ${opt('path','boot','🧺','Bootstrap Startup','Your savings and a dream. Pizza is open now.')}

@@ -200,6 +200,9 @@ function migrate(S) {
   S.L.inv = S.L.inv || 0; S.L.ap = S.L.ap || 0; S.inv = S.inv || { met: ['gail'], cool: {} }; if (!S.board) refreshBoard(S);
   if (!S.rivals) { S.rivals = []; if (S.rival) { S.rivals.push({ id: S.nextId++, type: 'pizza', x: S.rival.x, y: S.rival.y, str: .8, rent: 3400, since: S.t, cash: 40000, last: 0 }); S.flags.rivalAt = S.t; } }
   if (!S.tax) { S.tax = { plan: 'q', prep: 'prep', fudge: false, ask: S.diff === 'fb' }; S.bills = []; S.hush = []; S.L.hid = 0; S.L.lien = 0; } // taxes start from today: nobody gets a surprise bill for the past
+  if (!S.rates) S.rates = { sales: 0, income: 0, permit: 0 };
+  if (!S.L.bldg) { S.L.bldg = 0; S.L.bad = 0; }
+  if (!S.story.got) { S.story.ch = S.story.done ? 2 : 1; S.story.got = []; if (S.story.done) S.story.step = 0; S.story.done = false; } // finished Chapter 1 before the update? Chapter 2 starts now
   S.up = UP;
   return S;
 }
@@ -310,7 +313,7 @@ function expense(S, cat, amt, cf) { S.cash -= amt; S.m[cat] += amt; S.m.cf[cf ||
 function sell(S, shop, n) {
   if (n <= 0) return 0;
   const D = D_(S), q = qualOf(shop);
-  const rev = n * shop.price, cogs = n * q.cogs * S.mods.cogsMul * snackMul(shop), st = rev * D.salesTax;
+  const rev = n * shop.price, cogs = n * q.cogs * S.mods.cogsMul * snackMul(shop), st = rev * taxRates(S).sales;
   S.cash += rev + st - cogs;
   S.L.stp += st;
   S.m.rev += rev; S.m.cogs += cogs; S.m.cf.op += rev + st - cogs; S.m.pizzas += n;
@@ -353,6 +356,12 @@ function closeShop(S, id, reason) {
   S.m.other += net - salvage;                       // loss on disposal (non-cash part)
   S.L.equip -= s.eq; S.L.ad -= s.ad;
   S.cash += s.deposit; S.L.dep -= s.deposit; S.m.cf.inv += s.deposit;
+  if (s.own) { // the building sells for 95% of what you paid, and the mortgage comes off the top
+    const book = s.own - (s.ownD || 0), sale = Math.round(s.own * .95), l = S.loans.find(l => l.mort === s.id);
+    S.cash += sale; S.m.cf.inv += sale; S.m.other += book - sale; S.L.bldg -= s.own; S.L.bad -= s.ownD || 0;
+    if (l) { S.cash -= l.bal; S.m.cf.fin -= l.bal; S.loans = S.loans.filter(x => x !== l); }
+    log(S, `Sold the building at ${s.name} for ${money(sale)}${l ? ` and paid off the ${money(l.bal)} mortgage` : ''}.`);
+  }
   t.k = 'lease'; t.v = 'lease'; t.rent = s.rent; t.vac = 0; delete t.shop;
   S.shops.splice(i, 1); if (!S.shops.length) S.queue = []; // nobody left to have a problem with
   log(S, `${s.name} closed${reason ? ' (' + reason + ')' : ''}. You sold the ovens for ${money(salvage)} and got your ${money(s.deposit)} deposit back.`, 'bad');
@@ -392,7 +401,7 @@ function loanRate(S) {
   return Math.round((D_(S).loanRate + C.extra * Math.max(0, 1 - monthsOpen(S) / C.months) + late) * 1000) / 1000;
 }
 const loanPay = (amt, rate, n) => { const i = rate / 12; return amt * i / (1 - Math.pow(1 + i, -n)); };
-const owedAll = S => S.loans.reduce((a, l) => a + l.bal, 0);
+const owedAll = S => S.loans.reduce((a, l) => a + (l.mort ? 0 : l.bal), 0); // a mortgage is backed by the building, so it doesn't eat your credit
 function creditLimit(S) {
   if (S.L.lien > 0.5) return 0;
   const C = CREDIT[S.diff] || CREDIT.n, recent = S.months.slice(-3), n = Math.max(1, recent.length);
@@ -421,7 +430,7 @@ function simHour(S) {
     if (!isOpen(s, h)) continue;
     const T = T_(s), q = qualOf(s);
     const reach = footTraffic(S, s.x, s.y) * T.conv * (s.aw / 100 + 0.35);
-    const priceF = clamp(Math.pow(T.ref / s.price, 1.6), 0.15, 1.9);
+    const priceF = clamp(Math.pow(T.ref / (s.price * (1 + ((S.rates && S.rates.sales) || 0))), 1.6), 0.15, 1.9);
     const repF = 0.5 + s.rep / 100;
     const compF = rivalCut(S, s);
     const transitF = nearKind(S, s.x, s.y, 'transit', 1) ? 1.15 : 1;
@@ -471,7 +480,7 @@ function endDay(S) {
     s.aw = clamp(s.aw * 0.985, 0, 100); if (s.broken > 0) s.broken--;
   }
   S.tired = (S.tired || 0) * 0.8;
-  nightCrime(S); skimDay(S); shaveDay(S); taxDay(S);
+  nightCrime(S); proposalDay(S); skimDay(S); shaveDay(S); taxDay(S);
   teamDay(S);
   if (S.mods.cogsDays > 0 && --S.mods.cogsDays === 0) { S.mods.cogsMul = 1; log(S, 'Cheese prices are back to normal.'); }
   const grown = growCity(S);
@@ -523,6 +532,8 @@ function closeMonth(S) {
   const D = D_(S), m = S.m, c = clock(S), monthNo = c.month - 1;
   // depreciation (non-cash)
   for (const s of S.shops) { const d = Math.min(s.eq / DEP_MONTHS, s.eq - s.ad); s.ad += d; S.L.ad += d; m.dep += d; }
+  for (const s of S.shops) if (s.own) { const d = Math.min(s.own / BLDG_MONTHS, s.own - (s.ownD || 0)); s.ownD = (s.ownD || 0) + d; S.L.bad += d; m.dep += d; }
+  if (S.rates.permit) for (const s of S.shops) expense(S, 'other', S.rates.permit);
   // utilities
   for (const s of S.shops) expense(S, 'util', UTIL);
   // loans
@@ -546,18 +557,18 @@ function closeMonth(S) {
   // income tax builds up as a liability all year; the bill comes later and gets paid at the county building
   const ebt = m.rev - m.cogs - m.wages - m.ptax - m.rent - m.util - m.mkt - m.other - m.dep - m.int;
   if (S.L.lien > 0.5) { const i = S.L.lien * 0.01; S.L.lien += i; m.tax += i; }
-  const accrued = Math.max(0, ebt) * (D.incomeTax || D.simpleTax || 0), tax = accrued + (m.tax || 0); // m.tax already holds penalties, refunds and credits
+  const accrued = Math.max(0, ebt) * taxRates(S).income, tax = accrued + (m.tax || 0); // m.tax already holds penalties, refunds and credits
   S.L.itp += accrued; m.tax = tax;
   const ni = ebt - tax;
   S.L.re += ni;
   const loansBal = S.loans.reduce((a, l) => a + l.bal, 0);
-  const assets = S.cash + (S.L.equip - S.L.ad) + S.L.dep;
+  const assets = S.cash + (S.L.equip - S.L.ad) + S.L.dep + (S.L.bldg || 0) - (S.L.bad || 0);
   const liab = loansBal + S.L.stp + S.L.itp + (S.L.ap || 0) + (S.L.hid || 0) + (S.L.lien || 0);
   const eq = S.L.cap + S.L.re + (S.L.inv || 0);
   const st = {
     month: monthNo,
     pl: { rev: r2(m.rev), cogs: r2(m.cogs), gross: r2(m.rev - m.cogs), wages: r2(m.wages), ptax: r2(m.ptax), rent: r2(m.rent), util: r2(m.util), mkt: r2(m.mkt), other: r2(m.other), dep: r2(m.dep), int: r2(m.int), ebt: r2(ebt), tax: r2(tax), ni: r2(ni), pizzas: m.pizzas, lost: m.lost },
-    bs: { cash: r2(S.cash), equipNet: r2(S.L.equip - S.L.ad), deposits: r2(S.L.dep), assets: r2(assets), loans: r2(loansBal), stp: r2(S.L.stp), itp: r2(S.L.itp), ap: r2(S.L.ap || 0), hid: r2(S.L.hid || 0), lien: r2(S.L.lien || 0), liab: r2(liab), cap: r2(S.L.cap), inv: r2(S.L.inv || 0), re: r2(S.L.re), equity: r2(eq), check: r2(assets - liab - eq) },
+    bs: { cash: r2(S.cash), equipNet: r2(S.L.equip - S.L.ad), deposits: r2(S.L.dep), bldg: r2((S.L.bldg || 0) - (S.L.bad || 0)), assets: r2(assets), loans: r2(loansBal), stp: r2(S.L.stp), itp: r2(S.L.itp), ap: r2(S.L.ap || 0), hid: r2(S.L.hid || 0), lien: r2(S.L.lien || 0), liab: r2(liab), cap: r2(S.L.cap), inv: r2(S.L.inv || 0), re: r2(S.L.re), equity: r2(eq), check: r2(assets - liab - eq) },
     cf: { op: r2(m.cf.op), inv: r2(m.cf.inv), fin: r2(m.cf.fin), net: r2(m.cf.op + m.cf.inv + m.cf.fin), begin: r2(m.begin == null ? S.L.cap : m.begin), end: r2(S.cash) }
   };
   if (S.budget && S.budget.month === monthNo) { st.budget = S.budget; S.accuracy = st.pl.rev ? clamp(1 - Math.abs(st.pl.rev - S.budget.rev) / Math.max(1, S.budget.rev), 0, 1) : 0; S.budget = null; }
@@ -568,6 +579,7 @@ function closeMonth(S) {
   const newMonth = c.month;
   updateRents(S);
   for (const s of S.shops) {
+    if (s.own) continue; // you're the landlord now
     s.leaseMo = (s.leaseMo || 0) + 1;
     if (s.leaseMo % 12 === 0) { const t = tile(S, s.x, s.y), old = s.rent; s.rent = Math.round(clamp(marketRent(S, t, s.base0 || s.rent, s.pop0), old * 0.95, old * 1.08) / 50) * 50;
       log(S, `${s.name}\u2019s yearly lease renewed at ${money(s.rent)}/month (was ${money(old)}).`, s.rent > old ? 'bad' : 'good'); }
@@ -596,6 +608,66 @@ function nightCrime(S) {
     else { const c = 200 + Math.round(rng(S) * 5) * 100; expense(S, 'other', c);
       log(S, `Someone broke into ${s.name} after close and took ${money(c)} from the register and a case of pepperoni.`, 'bad'); }
   }
+}
+
+/* ---------- owning your building ---------- */
+const BLDG_MONTHS = 468; // 39 years, like the real thing
+const canBuy = S => (S.style === 'story' ? S.story.ch > 1 : S.months.length > 0);
+function buildingTerms(S, s) {
+  const dev = S.flags.dev, price = Math.round(s.rent * 80 / 1000) * 1000, down = Math.round(price * (dev ? .12 : .2)), rate = Math.round(((D_(S).loanRate) - (dev ? .02 : 0)) * 1000) / 1000, loan = price - down;
+  return { price, down, loan, rate, months: 240, pmt: r2(loanPay(loan, rate, 240)), dev: !!dev };
+}
+function buyBuilding(S, id) {
+  const s = S.shops.find(x => x.id === id); if (!s || s.own) return { ok: false, msg: 'You already own it.' };
+  if (!canBuy(S)) return { ok: false, msg: 'Finish Chapter 1 first. The bank wants to see one month of books.' };
+  if (S.L.lien > 0.5) return { ok: false, msg: LIEN_MSG };
+  const q = buildingTerms(S, s); if (S.cash < q.down) return { ok: false, msg: `You need ${money(q.down)} for the down payment.` };
+  S.cash -= q.price; S.m.cf.inv -= q.price; S.L.bldg += q.price;
+  S.loans.push({ id: S.nextId++, orig: q.loan, bal: q.loan, rate: q.rate, months: 240, left: 240, pmt: q.pmt, mort: s.id }); S.cash += q.loan; S.m.cf.fin += q.loan;
+  S.cash += s.deposit; S.L.dep -= s.deposit; S.m.cf.inv += s.deposit; s.deposit = 0;
+  s.own = q.price; s.ownD = 0; log(S, `You bought the building at ${s.name} for ${money(q.price)}. No more rent. Sal the landlord cried a little.`, 'good'); return { ok: true };
+}
+
+/* ---------- county proposals (the Red Tape mini-game) ---------- */
+const taxRates = S => { const D = D_(S), r = S.rates || {}; return { sales: D.salesTax ? D.salesTax + (r.sales || 0) : 0, income: (D.incomeTax || D.simpleTax || 0) + (r.income || 0) }; };
+const PROP = {
+  sales: { cap: .03, up: .01, title: 'Raise the sales tax 1 point', cost: 'Higher prices at the register, so a few fewer customers' },
+  income: { cap: .04, up: .01, title: 'Raise business income tax 1 point', cost: 'Every profitable month costs a bit more' },
+  permit: { cap: 300, up: 75, title: 'Add a $75 monthly permit fee', cost: 'Charged per location, every month' } };
+const PASS = { br: .25, n: .7, fb: .8 }, TAPE = { br: 300, n: 900, fb: 1500 };
+function proposalDay(S) {
+  if (S.prop && S.prop.until <= S.t) return void decideProp(S, rng(S) < PASS[S.diff] * (1 - .6 * (S.prop.p || 0)));
+  if (S.prop || !S.shops.length || S.months.length < 2 || (S.propAt != null && S.t - S.propAt < 24 * 120) || rng(S) >= .02) return;
+  const ks = Object.keys(PROP).filter(k => S.rates[k] < PROP[k].cap - 1e-9 && (k !== 'sales' || D_(S).salesTax)); if (!ks.length) return;
+  S.prop = { k: pick(S, ks), until: S.t + 24 * 10, p: 0 }; S.propAt = S.t; log(S, `The county wants to: ${PROP[S.prop.k].title.toLowerCase()}. The vote is in 10 days. You can fight it at the county building.`, 'bad');
+}
+function decideProp(S, pass) {
+  const P = PROP[S.prop.k]; if (pass) S.rates[S.prop.k] = r2(S.rates[S.prop.k] * 1000 + P.up * 1000) / 1000; const fought = S.prop.played;
+  log(S, pass ? `It passed: ${P.title.toLowerCase()}.${fought ? ' You put up a fight, though.' : ' Nobody showed up to object. Not even you.'}` : `Voted down: ${P.title.toLowerCase()}.${fought ? ' You buried them in their own paperwork.' : ''}`, pass ? 'bad' : 'good'); S.prop = null;
+}
+function redTape(S, score) { // one try per proposal, so there is nothing to grind
+  if (!S.prop || S.prop.played) return { ok: false }; S.prop.played = true; S.prop.p = clamp(score / TAPE[S.diff], 0, 1);
+  if (S.prop.p >= 1) { decideProp(S, false); S.shops.forEach(s => { s.aw = clamp(s.aw + 3, 0, 100); }); return { ok: true, win: true }; }
+  return { ok: true, win: false };
+}
+
+/* ---------- job interviews ---------- */
+const ASK = [
+  { q: 'Why did you leave your last job?', ok: ['They moved the whole place to Fredericksburg.', 'My hours got cut in half and I like eating.', 'The owner retired. I cried at the party.', 'I got a better offer, then that place closed. Humbling.'], bad: ['There was a misunderstanding about the safe.', 'They installed cameras. I felt judged.', 'I can\u2019t legally discuss the register.', 'We agreed to disagree about what "inventory" means.'] },
+  { q: 'How do you handle cash at close?', ok: ['Count it twice, write it down, get a second set of eyes.', 'Slowly. I failed math once and I took it personally.', 'I match it to the receipts, then I go home to my cat.', 'Honestly I\u2019d want someone to show me your way.'], bad: ['I prefer to close alone. I focus better.', 'I round. Life is short.', 'I like to take it home and count it there.', 'Do you guys really check it every night?'] },
+  { q: 'Can we call your references?', ok: ['Please do. Ask for Denise, she loves gossip.', 'Yes! My old boss might talk your ear off.', 'Sure, though one of them is in Peru till Tuesday.', 'Yep. They\u2019ll say I\u2019m loud. It\u2019s fair.'], bad: ['The number is disconnected. All of them are.', 'My references are more of a vibe.', 'Call my cousin. He was also my manager. And my lawyer.', 'Can I pick which questions you ask?'] } ];
+function interview(S, id) {
+  const c = (S.board || []).find(c => c.id === id); if (!c) return null; if (c.iv) return c.iv;
+  const n = S.diff === 'br' ? 1 : 3, qs = (n === 1 ? [ASK[Math.floor(rng(S) * 3)]] : ASK).map(a => ({ q: a.q, bad: false, a }));
+  if (c.sk) { const skip = n === 1 ? -1 : S.diff === 'fb' ? Math.floor(rng(S) * 3) : -1; qs.forEach((q, i) => { q.bad = i !== skip; }); } else if (n > 1 && rng(S) < .35) qs[Math.floor(rng(S) * n)].bad = true; // honest people say weird things too
+  c.iv = { qs: qs.map(q => ({ q: q.q, a: pick(S, q.bad ? q.a.bad : q.a.ok), bad: q.bad })), done: false, right: 0 }; return c.iv;
+}
+function endInterview(S, id, marks) {
+  const c = (S.board || []).find(c => c.id === id); if (!c || !c.iv || c.iv.done) return null; const v = c.iv;
+  v.right = v.qs.filter((q, i) => !!marks[i] === q.bad).length; v.done = true; const flags = v.qs.filter(q => q.bad).length, all = v.right === v.qs.length;
+  if (!c.sk) c.mood = clamp(c.mood + 6, 0, 100);
+  v.verdict = all ? (flags > 1 || (flags && v.qs.length === 1) ? 'Hard pass. That\u2019s a walking police report.' : flags ? 'One odd answer, but the rest checks out. Probably just a character.' : 'Clean as a whistle. Hire them before someone else does.') : v.right ? 'You missed something. Your gut is still deciding.' : 'You were charmed. You learned nothing.';
+  return v;
 }
 
 /* ---------- taxes ---------- */
@@ -792,12 +864,12 @@ function forecast(S, plan) {
     const hires = p.hires || 0, wph = s.emps.reduce((a, e) => a + e.wage, 0) + hires * (D.wage + S.mods.wageAdj);
     const r = { id: s.id, units, price, rev: units * 30 * price, cogs: units * 30 * q.cogs * S.mods.cogsMul * snackMul(s), wages: wph * openHours(s) * 30 };
     r.ptax = r.wages * D.payrollTax; out.shops.push(r);
-    out.rev += r.rev; out.cogs += r.cogs; out.wages += r.wages; out.ptax += r.ptax; out.rent += s.rent; out.util += UTIL;
+    out.rev += r.rev; out.cogs += r.cogs; out.wages += r.wages; out.ptax += r.ptax; out.rent += s.own ? 0 : s.rent; if (s.own) out.dep += s.own / BLDG_MONTHS; out.util += UTIL;
     out.mkt += (s.camp && MKT[s.camp] ? MKT[s.camp].perDay * 30 : 0); out.dep += Math.min(s.eq / DEP_MONTHS, Math.max(0, s.eq - s.ad));
   }
   out.int = S.loans.reduce((a, l) => a + l.bal * l.rate / 12, 0);
   out.ebt = out.rev - out.cogs - out.wages - out.ptax - out.rent - out.util - out.mkt - out.dep - out.int;
-  out.tax = Math.max(0, out.ebt) * (D.incomeTax || D.simpleTax || 0);
+  out.tax = Math.max(0, out.ebt) * taxRates(S).income;
   out.ni = out.ebt - out.tax;
   return out;
 }
@@ -1124,25 +1196,45 @@ function resolveEvent(S, optIndex) {
   return res;
 }
 
-/* ---------- story: chapter 1 ---------- */
+/* ---------- story ---------- */
 const STORY = [
   { goal: 'Sign a lease and open your first business', done: S => S.shops.length > 0 },
   { goal: 'Make 300 sales', done: S => S.stats.pizzas >= 300 },
-  { goal: 'Get a shop to 4 stars', done: S => S.shops.some(s => stars(s) >= 4) },
-  { goal: 'Finish a month with a profit', done: S => !!(S.lastClose && S.lastClose.pl.ni > 0) }
+  { goal: 'Get a shop to 3 stars', done: S => S.shops.some(s => stars(s) >= 3) },
+  { goal: 'Finish your first month', done: S => !!S.lastClose }
 ];
+// Chapter 2: the world reacts to you. These can happen in any order.
+const STORY2 = [
+  { goal: 'Survive a rival for a month', done: S => S.shops.length > 0 && S.flags.rivalAt != null && S.t - S.flags.rivalAt >= 720 },
+  { goal: 'Finish a month with a profit', done: S => S.months.some(m => m.month >= (S.story.from || 0) && m.pl.ni > 0) },
+  { goal: 'Build a team: 3 employees, or a manager', fb: 'Build a team: 2 employees, or a manager', done: S => S.shops.reduce((a, s) => a + s.emps.length, 0) >= (S.diff === 'fb' ? 2 : 3) || S.shops.some(s => s.emps.some(e => e.role === 'manager')) },
+  { goal: 'Lock in a budget and close that month', done: S => S.months.some(m => m.month >= (S.story.from || 0) && m.budget) }
+];
+const goalText = (S, g) => (S.diff === 'fb' && g.fb) || g.goal;
+const prize = (S, amt) => { S.cash += amt; S.L.cap += amt; S.m.cf.fin += amt; };
 function stars(s) { return Math.round((1 + s.rep / 25) * 2) / 2; }
 function checkStory(S) {
-  if (S.style !== 'story' || S.story.done) return null;
-  const st = STORY[S.story.step];
-  if (st && st.done(S)) {
-    S.story.step++;
-    if (S.story.step >= STORY.length) { S.story.done = true; S.cash += 2000; S.L.cap += 2000; S.m.cf.fin += 2000; log(S, 'Chapter 1 complete! Your mom Venmo\u2019d you $2,000 "for the business."', 'good'); }
-    else log(S, `Goal done: ${st.goal}.`, 'good');
-    S.story.justDone = S.story.step;
-    return S.story.step;
+  if (S.style !== 'story' || S.story.done) return null; const y = S.story;
+  if (y.ch === 1) {
+    const st = STORY[y.step]; if (!st || !st.done(S)) return null;
+    y.step++; log(S, `Goal done: ${st.goal}.`, 'good');
+    if (y.step >= STORY.length) {
+      const good = S.lastClose.pl.ni > 0; prize(S, good ? 2000 : 500); y.end1 = good ? 'investor' : 'tip'; y.ch = 2; y.step = 0; y.got = []; y.from = clock(S).month;
+      log(S, good ? 'Chapter 1 complete! An investor who has been watching your shop left a $2,000 cashier\u2019s check.' : 'Chapter 1 complete! A customer heard about your month and left a $500 tip.', 'good');
+    }
+    return y.step;
   }
-  return null;
+  if (y.ch !== 2) return null;
+  const i = STORY2.findIndex((g, i) => !y.got.includes(i) && g.done(S)); if (i < 0) return null;
+  y.got.push(i); y.step = y.got.length; log(S, `Goal done: ${goalText(S, STORY2[i])}.`, 'good');
+  if (y.got.length === STORY2.length) {
+    const b = S.months.filter(m => m.budget).pop(), ni = b ? b.pl.ni : 0, met = S.inv.met, next = Object.keys(INVESTORS).find(k => !met.includes(k));
+    if (b && ni >= b.budget.ni && ni > b.pl.rev * .12 && next) { y.end2 = 'investor'; y.who = next; met.push(next); log(S, `Chapter 2 complete! ${INVESTORS[next].name} wants a meeting. Find them in Office, Investors.`, 'good'); }
+    else if (ni > 0) { y.end2 = 'dev'; S.flags.dev = 1; log(S, 'Chapter 2 complete! Real estate developer Monique Bellamy offered you better terms on buying your building.', 'good'); }
+    else { y.end2 = 'cash'; prize(S, 3000); log(S, 'Chapter 2 complete! The neighborhood association gave you $3,000 for stubbornness.', 'good'); }
+    y.ch = 3; y.done = true;
+  }
+  return y.step;
 }
 
 /* ---------- time ---------- */
@@ -1176,6 +1268,7 @@ function offline(S, realSec, secPerHour) {
 
 root.WSM = { POP, DIFF, QUAL, MKT, CAST, STORY, REF_PRICE, OPEN, CLOSE, W, H, EQUIP_COST,
   newGame, tick, simulate, offline, openShop, closeShop, openCost, upgradeOven, market, takeLoan, creditLimit,
+  STORY2, goalText, canBuy, buildingTerms, buyBuilding, taxRates, PROP, PASS, TAPE, redTape, interview, endInterview,
   taxDue, auditRisk, fileTax, taxPlan, payLien, PREP, LIEN_MSG, CONTROLS, buyControl, confront, BG_COST, SHAVE,
   rushServe, resolveEvent, eventView, TYPES, T_, isOpen, anyOpen, rushWin, qualOf, QUIRKS, INVESTORS, hire, fire, giveRaise, postJob, refreshBoard, forecast, lockBudget, avgUnits, network, pitchQuestions, makeOffer, counter, acceptOffer, pitchStats, UP, migrate, testDrive, empSpeed, capacity, sponsor, SPONSOR_COST, marketRent, blockPop, zone, openCostAt: openCost, buildout, RIVALS, rivalsNear, rivalCut, placeRival, SABOTAGE, SAB_ODDS, sabotage, sabWait, UPGRADES, upsOf, hasUp, upCost, buyUpgrade, SEASONS, seasonAt, seasonMul, seasonEffect, nextSeason, prepFor, hireTemps, tempsOn, TEMP_COST, PRIZE, challengeText, newChallenge, loanRate, loanPay, monthsOpen, rushBonus, BAL, EXPAND, HOUR_W, cityPop, localPop, tile, capacity, stars, clock, money, checkStory, closeMonth };
 })(typeof window !== 'undefined' ? window : globalThis);
