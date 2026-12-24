@@ -900,7 +900,7 @@ function settingsModal(){
  <div class="toggle"><div class="lab">Pop-up events<small>When off, the game makes the safe choice for you</small></div><button class="sw ${S.popups?'on':''}" data-act="tgl" data-k="popups" aria-label="Pop-up events"></button></div>
  <div class="toggle"><div class="lab">Auto-manager<small>Hires, cuts shifts and buys flyers for you</small></div><button class="sw ${S.autoMgr?'on':''}" data-act="tgl" data-k="autoMgr" aria-label="Auto-manager"></button></div>
  ${S.diff==='br'?`<div class="toggle"><div class="lab">Show Plan and Investors<small>For when you feel like being a CEO CEO</small></div><button class="sw ${S.more?'on':''}" data-act="tgl" data-k="more" aria-label="Show Plan and Investors"></button></div>`:''}<p class="note">Difficulty: ${W.DIFF[S.diff].label} · ${S.style==='story'?'Story':'Sandbox'} · founder ${esc(S.founder)}. Your game saves on this device.</p>
- <button class="btn wide" data-act="look">Change your look</button><button class="btn wide" data-act="saves">Your saves</button><button class="btn wide" data-act="home">Add to your Home Screen</button><button class="btn wide" data-act="shareGame">Share the game</button><button class="btn wide" data-act="code">Backup code</button><button class="btn wide" data-act="fb">Send feedback</button><button class="btn pri wide" data-act="ok">Done</button>`);
+ <button class="btn wide" data-act="look">Change your look</button><button class="btn wide" data-act="saves">Your saves</button><button class="btn wide" data-act="home">Add to your Home Screen</button><button class="btn wide" data-act="shareGame">Share the game</button><button class="btn wide" data-act="code">Move or back up my game</button><button class="btn wide" data-act="fb">Send feedback</button><button class="btn pri wide" data-act="ok">Done</button>`);
 }
 function rivalModal(id){
  const r=(S.rivals||[]).find(x=>x.id===id);if(!r)return sheet('<h2>They’re gone</h2><p>That location already closed.</p><button class="btn pri wide" data-act="ok">Love that</button>');
@@ -1079,6 +1079,7 @@ document.addEventListener('click',e=>{
   case 'upFix':$('modal').classList.remove('on');openMaker(MINI.messy(),'Give me face. Give me body. Give me CEO.',m=>{S.mini=m;save();refreshMe();doneModal()});break;
   case 'code':codeModal();break;
   case 'codeCopy':copy($('codeT').value).then(ok=>toast(ok?'Copied. Put it somewhere safe.':'Copying is blocked. Press and hold the code instead.',ok?'good':'err'));break;
+  case 'codeQuick':makeCode().then(copy).then(ok=>{if(ok){b.textContent='Copied ✓ Now add the icon';toast('Your game is copied.','good')}else codeModal()});break;
   case 'codeIn':restoreModal();break;
   case 'codeDo':restoreCode();break;
   case 'fb':sheet('<h2>Tell me everything</h2><p>What’s fun, what’s broken, what made you scream. Your mode, game day and cash get added so I know what you were up to.</p><textarea class="code" id="fbT" style="font:16px system-ui" placeholder="Be honest, babe"></textarea><button class="btn pri wide" data-act="fbGo">Send it</button><button class="btn wide" data-act="ok">Never mind</button>');break;
@@ -1291,8 +1292,8 @@ function tourEnd(){S.tour=null;lastTip=performance.now();hideBubble();closePanel
 setInterval(mamiTick,250);
 const SHARE='<svg viewBox="0 0 24 24" width="26" height="26" style="vertical-align:-7px"><path d="M12 15V3M8 6.500 12 2.500l4 4M7 10H5v11h14V10h-2" fill="none" stroke="#4aa3ff" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function homeModal(){const ip=/iPhone|iPad/.test(navigator.userAgent),an=/Android/.test(navigator.userAgent),st=a=>`<ul class="steps">${a.map((t,i)=>`<li><span class="ck">${i+1}</span><div>${t}</div></li>`).join('')}</ul>`;
- const I=[`Find this button: ${SHARE} It’s at the bottom of Safari. Don’t see it? Tap <b>•••</b> first`,'Scroll down and tap <b>Add to Home Screen</b>','Tap <b>Add</b>. Now you’re an app, babe'],A=['Tap the <b>⋮</b> in the top corner of Chrome','Tap <b>Add to Home screen</b>','Tap <b>Install</b> or <b>Add</b>'];
- sheet(`<div class="said"><span class="tm">TM</span><span>Add me to your Home Screen, babe, or Safari might delete your empire.</span></div>${an?st(A):st(I)}${ip||an?'':'<p class="note">On Android: tap ⋮ in Chrome, then Add to Home screen.</p>'}<button class="btn wide" data-act="shareGame">Or share it with your ex. They need to learn how to win</button><button class="btn pri wide" data-act="ok">Done</button>`)}
+ const I=[`Find this button: ${SHARE} It’s at the bottom of Safari. Don’t see it? Tap <b>•••</b> first`,'Scroll down and tap <b>Add to Home Screen</b>','Tap <b>Add</b>. Then open me from the new icon, tap <b>Already playing?</b> and paste your save code'],A=['Tap the <b>⋮</b> in the top corner of Chrome','Tap <b>Add to Home screen</b>','Tap <b>Install</b> or <b>Add</b>'];
+ sheet(`<div class="said"><span class="tm">TM</span><span>Add me to your Home Screen, babe, or Safari might delete your empire.</span></div>${an?'':'<p style="color:#ffd9a0"><b>Do this first:</b> on iPhone the new icon starts empty, so copy your game before you go.</p><button class="btn pri wide" data-act="codeQuick">Copy my save code</button>'}${an?st(A):st(I)}${ip||an?'':'<p class="note">On Android: tap ⋮ in Chrome, then Add to Home screen.</p>'}<button class="btn wide" data-act="shareGame">Or share it with your ex. They need to learn how to win</button><button class="btn pri wide" data-act="ok">Done</button>`)}
 async function shareGame(){const url='https://wall-street-mogul.vercel.app',text='I’m building an empire. You should learn how to win.';try{if(navigator.share){await navigator.share({title:'Wall Street Mogul',text,url});return}}catch(e){if(e.name==='AbortError')return}toast(await copy(text+' '+url)?'Link copied. Send it to your ex.':'Couldn’t copy the link on this phone.','good')}
 const HELP={
  city:['The city','Tap a red FOR LEASE pin to open a shop. Tap your shop to manage it, a rival to scheme, or the county building for taxes and votes. Drag to move, pinch to zoom. Open land fills in over time, fastest near your shops.'],
@@ -1342,7 +1343,13 @@ async function makeCode(){save();const u=new TextEncoder().encode(store.get(keyO
 async function readCode(t){t=t.replace(/\s+/g,'');const m=/^WSM([01])\.(.+)$/.exec(t);if(!m)throw new Error('That doesn’t look like a backup code. It starts with WSM.');
  let raw;try{let u=unb64(m[2]);if(m[1]==='1')u=await pipe(u,new DecompressionStream('gzip'));raw=new TextDecoder().decode(u);const s=JSON.parse(raw);if(!s||s.v!==1||!s.city||!Array.isArray(s.shops)||(s.up||0)>W.UP)throw 0;W.migrate(s);W.testDrive(s)}catch(e){throw new Error('That code is damaged or cut off. Copy the whole thing and try again.')}
  return raw}
-function codeModal(){sheet('<h2>Backup code</h2><p>Paste this somewhere safe. It brings this save back on any phone.</p><textarea class="code" id="codeT" readonly>One second…</textarea><button class="btn pri wide" data-act="codeCopy">Copy the code</button><button class="btn wide" data-act="ok">Done</button>');makeCode().then(c=>{if($('codeT'))$('codeT').value=c})}
+function codeModal(){sheet('<h2>Your save code</h2><p>This is your whole game. Paste it anywhere you open me, like your Home Screen icon or a new phone, and you’re right back where you left off.</p><textarea class="code" id="codeT" readonly>One second…</textarea><button class="btn pri wide" data-act="codeCopy">Copy the code</button><button class="btn wide" data-act="ok">Done</button>');makeCode().then(c=>{if($('codeT'))$('codeT').value=c})}
+// phones give Safari, the Home Screen icon and links inside other apps their own separate saves, so a missing game is usually just somewhere else
+const isApp=()=>matchMedia('(display-mode: standalone)').matches||!!navigator.standalone;
+function findModal(){const app=isApp();sheet(`<div class="said"><span class="tm">TM</span><span><b>Don’t panic, babe. Your game isn’t here, but that doesn’t mean it’s gone.</b></span></div>
+ <p>Your phone keeps a separate save in each place you open me: Safari, Chrome, the Home Screen icon, and links tapped inside other apps.</p>
+ <ul class="steps">${(app?['Open the browser where you were playing, like Safari','Go to <b>wall-street-mogul.vercel.app</b>. Your game should be there','In Office, tap ⚙︎, then <b>Move or back up my game</b>, and copy the code','Come back here and paste it']:['Used the <b>Home Screen icon</b>? Open that instead of this page','Used <b>Safari or Chrome</b>? Open it yourself and type <b>wall-street-mogul.vercel.app</b>','Don’t delete the icon or clear your browser data until you find it']).map((t,i)=>`<li><span class="ck">${i+1}</span><div>${t}</div></li>`).join('')}</ul>
+ <button class="btn pri wide" data-act="codeIn">I have a save code</button><button class="btn wide" data-act="ok">Start a new game</button>`)}
 function restoreModal(note){sheet(`<h2>Restore a save</h2><p>${note?esc(note):'Paste your backup code. It goes into an empty save, so nothing you have now gets replaced.'}</p><textarea class="code" id="codeIn" placeholder="WSM1…"></textarea><button class="btn pri wide" data-act="codeDo">Restore it</button><button class="btn wide" data-act="${S?'saves':'ok'}">Cancel</button>`)}
 async function restoreCode(){const t=$('codeIn').value;const n=SLOTS.find(slotEmpty);if(!n)return restoreModal('All three saves are full. Delete one first, then come back.');
  let raw;try{raw=await readCode(t)}catch(e){restoreModal(e.message);$('codeIn').value=t;return}
@@ -1404,7 +1411,7 @@ function showSetup(at){
  const step=[()=>`<div><p class="tag">A business tycoon game</p><h1>Wall Street<br>Mogul</h1></div>
   ${said(any?'Another empire? I love a serial entrepreneur. How do you want to play this one?':'Hey! Welcome to FinanceTok with Tax Mamí Chris! First question: do you want a story, or do you want to be left alone with a city and a bank account?')}
   <div class="pick">${opt('style','story','📖','Story','Chapters, goals, rivals and rewards. Best for your first game.')}
-  ${opt('style','sandbox','🏙️','Sandbox','No script. Just you, the city and your bank account.')}</div>${next}<button class="btn wide" id="suCode">I have a backup code</button>`,
+  ${opt('style','sandbox','🏙️','Sandbox','No script. Just you, the city and your bank account.')}</div>${next}<button class="btn wide" id="suCode">${any?"I have a save code":"Already playing? Find my game"}</button>`,
  ()=>`<h1 style="font-size:27px">Pick your mode</h1>${said('Never played these? Brain Rot. Want a challenge? Finance Bro. Can’t decide? Normal, like the rest of us. It’s locked in for this save, so choose with your chest.')}
   <div class="pick">${opt('diff','br','🧠','Brain Rot','Play with one thumb while your show is on. Most things run themselves, and mistakes are cheap and funny.')}
   ${opt('diff','n','🍕','Normal','Just play. Real choices with friendly numbers, and you can recover from a bad month.')}
@@ -1426,7 +1433,7 @@ $('su').addEventListener('click',e=>{
  if(e.target.id==='suPrev')return showSetup(SU.at-1);
  if(e.target.id==='suBack'){$('setup').classList.remove('on');modalQ.unshift(()=>savesModal());nextModal();return}
  if(e.target.id==='suGo')return openMaker(SU.mini||MINI.random(),'Give me face. Give me body. Give me CEO.',m=>{SU.mini=m;startGame(m)});
- if(e.target.id==='suCode'){modalQ.unshift(()=>restoreModal());$('modal').style.zIndex=34;nextModal()}
+ if(e.target.id==='suCode'){modalQ.unshift(()=>SLOTS.some(n=>!slotEmpty(n))?restoreModal():findModal());$('modal').style.zIndex=34;nextModal()}
 });
 function startGame(mini){
   // only ever start in an empty slot
@@ -1470,7 +1477,7 @@ loadArt(()=>{
  $('load').style.display='none';
  const n=activeSlot(),any=SLOTS.some(x=>!slotEmpty(x));
  if(!W.UP||!window.MINI||!window.MOMENTS){$('load').style.display='grid';$('load').textContent='The update is still downloading. Close the game and open it again.';return}
- if(!any)showSetup();
+ if(!any){showSetup();if(isApp()){modalQ.unshift(()=>findModal());$('modal').style.zIndex=34;nextModal()}}
  else if(slotEmpty(n))queueModal(()=>savesModal('Pick a save to play.'));
  else if(!playSlot(n,true))queueModal(()=>savesModal('Your last game wouldn’t open. Nothing was erased, it’s kept safe below. You can start a new game in an empty slot while we fix it.'));
  requestAnimationFrame(draw);setTimeout(preloadRush,1500);

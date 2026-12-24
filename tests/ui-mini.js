@@ -17,12 +17,18 @@ module.exports = ({ test, fixture, assert }) => {
   });
   test('backup code brings a save back, and never replaces one', async p => {
     await p.start({ [K]: old('live-1-fb-bar') }); await p.dismiss(); await p.page.click('[data-tab=office]'); await p.page.click('[data-act=settings]'); await p.shot('settings'); await p.page.click('[data-act=code]'); await p.page.waitForFunction(() => /^WSM/.test(document.getElementById('codeT').value)); const code = await p.page.inputValue('#codeT'); await p.shot('code');
-    await p.start({}); await p.page.click('#suCode'); await p.page.fill('#codeIn', code.slice(0, 900)); await p.page.click('[data-act=codeDo]'); await p.page.waitForFunction(() => /damaged/.test(document.getElementById('sheet').textContent)); assert.strictEqual(await p.get(K), null);
+    await p.start({}); await p.page.click('#suCode'); assert(/isn’t here/.test(await p.page.textContent('#sheet'))); await p.shot('find'); await p.page.click('[data-act=codeIn]'); await p.page.fill('#codeIn', code.slice(0, 900)); await p.page.click('[data-act=codeDo]'); await p.page.waitForFunction(() => /damaged/.test(document.getElementById('sheet').textContent)); assert.strictEqual(await p.get(K), null);
     await p.page.fill('#codeIn', code); await p.page.click('[data-act=codeDo]'); await p.page.waitForFunction(() => document.getElementById('coName').textContent === 'Old bar'); assert(await p.get(K));
     const before = await p.get(K); await p.dismiss(); await p.saves(); await p.page.click('[data-act=codeIn]'); await p.page.fill('#codeIn', code); await p.page.click('[data-act=codeDo]'); await p.page.waitForFunction(() => localStorage.getItem('wsm-active') === '2'); assert.strictEqual(JSON.parse(await p.get(K)).t, JSON.parse(before).t);
   });
   test('feedback writes itself up', async p => {
     await p.start({ [K]: old('live-1-n-bar') }); await p.dismiss(); await p.page.evaluate(() => { navigator.share = d => { window.__fb = d.text; return Promise.resolve(); }; }); await p.page.click('[data-tab=office]'); await p.page.click('[data-act=settings]'); await p.page.click('[data-act=fb]'); await p.page.fill('#fbT', 'love it'); await p.shot('feedback'); await p.page.click('[data-act=fbGo]');
     const t = await p.page.evaluate(() => window.__fb); assert(/love it/.test(t) && /Normal/.test(t) && /day \d+/.test(t) && /\$/.test(t));
+  });
+  test('a new Home Screen icon explains the empty game and takes a save code', async p => {
+    await p.start({ [K]: old('live-1-n-pizza') }); await p.dismiss(); await p.page.click('[data-tab=office]'); await p.page.click('[data-act=settings]'); await p.page.click('[data-act=home]'); await p.shot('home-copy'); assert(await p.page.isVisible('[data-act=codeQuick]')); await p.dismiss();
+    await p.page.click('[data-act=settings]'); await p.page.click('[data-act=code]'); await p.page.waitForFunction(() => /^WSM/.test(document.getElementById('codeT').value)); const code = await p.page.inputValue('#codeT');
+    await p.page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { get: () => true })); await p.start({}); assert(/isn’t here/.test(await p.page.textContent('#sheet'))); await p.shot('find-app');
+    await p.page.click('[data-act=codeIn]'); await p.page.fill('#codeIn', code); await p.page.click('[data-act=codeDo]'); await p.page.waitForFunction(() => document.getElementById('coName').textContent === 'Old pizza'); assert(await p.get(K));
   });
 };
