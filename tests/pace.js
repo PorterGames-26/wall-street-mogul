@@ -5,10 +5,9 @@ const g = {}; new Function('window', 'globalThis', fs.readFileSync(path.join(__d
 const W = g.WSM, N = +process.env.SEEDS || 12, MAX = 60;
 function play(type, diff, seed, share, start) {
   const S = W.newGame({ diff, seed, style: 'sandbox' }); S.popups = false;
-  if (diff === 'fb' || (diff === 'n' && type !== 'pizza')) W.takeLoan(S, start || 15000, 36); // only borrows if it can't open without it
   // a sensible new player: a busy spot that still leaves some cash
   const L = S.city.tiles.filter(t => t.k === 'lease').sort((a, b) => W.localPop(S, b.x, b.y) - W.localPop(S, a.x, a.y));
-  let r; for (const t of L) if (S.cash - W.openCostAt(S, t, type) >= 4000) { r = W.openShop(S, t.x, t.y, null, type); if (r.ok) break; }
+  let r; for (const t of L) if (S.cash - W.openCostAt(S, t, type) >= 1500) { r = W.openShop(S, t.x, t.y, null, type); if (r.ok) break; }
   if (!r || !r.ok) for (const t of L.reverse()) { r = W.openShop(S, t.x, t.y, null, type); if (r.ok) break; }
   if (!r.ok) return { fail: 'no spot' };
   const s = r.shop; let z = seed * 7919; const rnd = () => (z = (z * 16807) % 2147483647) / 2147483647;
@@ -17,13 +16,13 @@ function play(type, diff, seed, share, start) {
     const hr = S.t % 24;
     if (!S.shops.length) { busted = true; break; }
     const w = W.rushWin(s, hr), key = w && Math.floor((S.t - (hr < 4 ? 24 : 0)) / 24) * 2 + w.k;
-    if (w && key !== last) { last = key; if (rnd() < share) { const orders = 7 + Math.floor(rnd() * 5), miss = Math.floor(rnd() * 2); W.rushServe(S, s.id, Math.round(orders * 1.5 * (type === 'boutique' ? 1 : 2)), orders, miss); } }
+    if (w && key !== last) { last = key; if (rnd() < share) { const orders = 8 + Math.floor(rnd() * 5), items = Math.round(orders * W.rushSize(S, s, 11)); W.rushServe(S, s.id, items, orders, Math.floor(rnd() * 2), 0, items * s.price * .18); s.busyCut = .5; } }
+    if (!w) s.busyCut = 1;
     // hires when people walk out, cuts when dead, runs flyers early on
-    if (hr === 0 && S.t % (24 * 7) === 0 && S.days.length > 3) {
-      const d = S.days.slice(-7), lost = d.reduce((a, x) => a + x.lost, 0), sold = d.reduce((a, x) => a + x.pizzas, 0);
-      if (lost / Math.max(1, lost + sold) > .12 && s.emps.length < 6 && S.cash > 5000) { const c = (S.board || []).filter(c => c.role !== 'manager').sort((a, b) => b.skill - a.skill)[0]; if (c) W.hire(S, s.id, c.id); }
-      else if (lost / Math.max(1, lost + sold) < .02 && s.emps.length > 1 && sold / 7 < W.capacity(S, s) * 12 * .3) { const e = s.emps.slice().sort((a, b) => a.skill - b.skill)[0]; W.fire(S, s.id, e.id); }
-      s.camp = s.aw < 40 && S.cash > 3000 ? 'flyers' : s.aw > 65 ? null : s.camp;
+    if (hr === 0 && S.t % 72 === 0 && S.days.length > 1) {
+      const d = S.days.slice(-7), lost = d.reduce((a, x) => a + x.lost, 0), sold = d.reduce((a, x) => a + x.pizzas, 0), bad = lost / Math.max(1, lost + sold);
+      if (bad > .1 && s.emps.length < 7 && S.cash > 3000) { const c = (S.board || []).filter(c => c.role !== 'manager' && !c.sk).sort((a, b) => b.skill - a.skill)[0]; if (c) W.hire(S, s.id, c.id); }
+      s.camp = S.cash > 6000 ? (s.aw < 60 ? 'social' : 'flyers') : null; const u = W.upsOf(s).find(u => !W.hasUp(s, u.k)); if (u && S.cash > 12000 + W.upCost(S, u)) W.buyUpgrade(S, s, u.k);
     }
     W.tick(S);
     while (S.queue.length) W.resolveEvent(S, 0);

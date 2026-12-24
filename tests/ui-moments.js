@@ -1,0 +1,21 @@
+// Something should always be happening, and none of it may break.
+module.exports = ({ test, fixture, assert }) => {
+  const peek = async p => { await p.page.route(/\/$/, async r => { const q = await r.fetch(), h = await q.text(), i = h.lastIndexOf('})();'); await r.fulfill({ response: q, body: h.slice(0, i) + 'window.__run=c=>eval(c);' + h.slice(i) }); }); return c => p.page.evaluate(c => window.__run(c), c); };
+  for (const f of ['live-1-n-bar', 'live-1-br-pizza', 'live-1-fb-boutique']) test('never a dull minute: ' + f, async p => {
+    const run = await peek(p), s = JSON.parse(fixture(f)); s.speed = 1; s.queue = []; s.lastReal = Date.now(); s.flags.told1 = 1; s.tips = {}; await p.start({ 'wsm-save-v1': JSON.stringify(s) }); await p.dismiss(); await run("Object.keys(TIPS).forEach(k=>S.tips[k]=1)");
+    let n = 0, seen = {}; for (let i = 0; i < 100; i++) { await run('for(let k=0;k<6;k++)step(.5)'); // three seconds of game, without drawing every frame
+      const st = await run("({m:modalOpen&&!!MO.d&&!!document.querySelector('[data-act=dramaPick]'),t:!!MO.tap,f:(S.feed||[]).length})");
+      if (st.m) { n++; if (!seen.m) await p.shot('drama-' + f); seen.m = 1; await p.page.locator('[data-act=dramaPick]').first().click(); await p.dismiss(); } else if (st.t) { n++; if (!seen.t) await p.shot('tap-' + f); seen.t = 1; await p.page.click('#tapme button'); } else if (st.f > (seen.f || 0)) { n += st.f - (seen.f || 0); if (!seen.f) await p.shot('ping-' + f); seen.f = st.f; } else if (await p.page.isVisible('#modal.on')) await p.dismiss(); }
+    assert(n >= 3, 'only ' + n + ' things happened in 5 minutes'); console.log('     ' + n + ' moments in 5 minutes'); await run("phoneNew(S.shops[0],()=>true)"); await p.page.click('[data-tab=news]'); await p.shot('phone-' + f); await p.page.locator('[data-act=phoneR]').first().click(); assert(await p.page.isVisible('.did'));
+  });
+  test('every moment reads right and keeps the books straight', async p => {
+    const run = await peek(p), s = JSON.parse(fixture('live-1-n-bar')); s.speed = 0; s.queue = []; s.flags.told1 = 1; await p.start({ 'wsm-save-v1': JSON.stringify(s) }); await p.dismiss();
+    const bad = await run(`(()=>{const out=[],s=S.shops[0],v=moVars(s,{name:'Kay'}),M=MOMENTS;const chk=x=>{const t=M.fill(x,v);if(/[{}]|undefined/.test(t))out.push(t)};for(const l of [M.DRAMA,M.STAFF,M.PHONE])for(const m of l){if(m.h)chk(m.h);chk(m.x);for(const o of m.o){chk(o[0]);chk(o[1]);W.applyMoment(S,s,o[2])}}for(const t of M.TAPS){chk(t.x);chk(t.y);chk(t.no);W.applyMoment(S,s,t.fx);W.applyMoment(S,s,t.nf)}W.simulate(S,740,{autoEvents:true});const b=S.months[S.months.length-1];if(Math.abs(b.bs.check)>1||Math.abs(b.cf.begin+b.cf.net-b.cf.end)>1)out.push('books '+b.bs.check);return out})()`); assert.deepStrictEqual(bad, []);
+  });
+  test('bank before the office, with no loans needed to open anything', async p => {
+    const run = await peek(p); await p.start({}); await p.begin(); await p.dismiss(); await run("S.tour=null"); const L = await run("Object.keys(W.TYPES).map(t=>S.city.tiles.filter(x=>x.k==='lease'&&W.openCostAt(S,x,t)<=S.cash).length)"); assert(L.every(n => n > 0), 'spots per type ' + L);
+    await run("OPENTYPE='bar';const t=S.city.tiles.filter(t=>t.k==='lease').sort((a,b)=>b.rent-a.rent)[0];queueModal(()=>openAskModal(t))"); await p.shot('lease-cost'); await p.page.click('[data-act=toBank]'); await p.shot('bank'); assert(/Welcome to the bank/.test(await p.page.textContent('#sheet'))); assert(!await p.page.isVisible('#mami.on')); assert(!await p.page.isVisible('#panel.on')); await p.page.locator('[data-act=loan]').first().click(); await p.page.click('[data-act=bankBack]'); assert(/Open here/.test(await p.page.textContent('#sheet')));
+    await run("doneModal();const q=bestSpot();W.openShop(S,q.x,q.y,'Zero','bar')"); assert.strictEqual(await run("S.shops[0].emps.length+W.stars(S.shops[0])"), 0);
+  });
+  test('home screen help and sharing', async p => { const run = await peek(p), s = JSON.parse(fixture('live-1-n-bar')); s.queue = []; s.speed = 0; s.flags.told1 = 1; await p.start({ 'wsm-save-v1': JSON.stringify(s) }); await p.dismiss(); await run("queueModal(homeModal)"); await p.shot('home'); assert(/your ex/.test(await p.page.textContent('#sheet'))); });
+};

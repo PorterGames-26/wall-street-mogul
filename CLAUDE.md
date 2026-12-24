@@ -33,7 +33,11 @@ Odds philosophy: Brain Rot = comedy and ease, Normal = board-game odds, Finance 
 ## Money pacing
 
 - Normal: a second location takes about **1–2 game years** of saving without loans. Loans can shortcut it, but with no credit history the rate is high, and it drops with every month the business stays open. Seasonal surges happen regardless of history.
-- Mini-games speed you up a little, never a cash machine. Bonuses shrink if a player grinds them.
+- The economy is realistic in every mode (commercial rents $5K–$14K, buildouts $60K+), and the mode sets how forgiving it is. Starting cash opens any of the three businesses with no loan, with almost nothing left over.
+- A new Normal bar makes about $500 on a weeknight and $3K–$5K on Friday and Saturday. Weekends pay for the week.
+- Rushes pay real sales plus tips, limited to the real rush hours, and always optional.
+- Something small happens every 60–90 real seconds (`moments.js`). If Chris gets bored, it's broken.
+- New shops open at 0 stars with no staff. Stars come from ads, upgrades, equipment, quality, price and crew mood (`starGoal`), and more stars bring more customers.
 - Brain Rot is generous, Finance Bro is tight.
 - Between milestones, the player needs something to do every few minutes, a small win every 20–30 minutes, and a big milestone every few sessions.
 
@@ -46,12 +50,16 @@ Odds philosophy: Brain Rot = comedy and ease, Normal = board-game odds, Finance 
 
 - Static site, no build step. `index.html` = UI, renderer, mini-games. `engine.js` = simulation and accounting engine, no DOM (`window.WSM`). `art/` = sprites. `sw.js` = offline cache (bump the cache name `C` on every release so phones pick up the update). `manifest.webmanifest` + icons = Home Screen app.
 - Saves: 3 slots. Slot 1 is `localStorage` key `wsm-save-v1`, then `wsm-save-v1-s2` and `-s3`; `wsm-active` is the slot being played. `S.v` stays 1 forever; `S.up` counts upgrades (`UP` in `engine.js`). The untouched pre-upgrade text is kept at `wsm-backup-<slot>-u<version>`. A slot is only written by the game loaded from it, and only erased by Delete + confirm. On load the UI calls `W.migrate(S)`. If a save can't be upgraded, show a friendly message and open setup. Never crash.
+- Calendar: 30-day months, weeks start on Monday (`dow`), dates show as "Fri, Mar 05" and "Year 1", never a real year. `S.econ` is 2 once a save has moved to realistic prices.
+- Rush = tickets and a register (`MENU` in `index.html`, art in `art/menu/`). Every business type gets the same love: bar, pizza AND boutique.
+- `moments.js` holds the customer drama, staff drama, tap moments and phone messages. Chris reads and approves these lines. Benj, Tara, Erica, Giselle and Edda are his friends and recurring characters.
+- Tax Mamí's bubble always sits under the top bar and pushes open menus down. It must never cover a button.
 - Time: `BASE = 8` real seconds per open game hour at 1x; closed hours run 6x faster. A game month is 30 days.
 - Ledger: `S.L` (equip, ad, dep, stp, itp, ap, inv, cap, re) plus `S.loans`; cash-flow buckets op/inv/fin in `S.m.cf`. `closeMonth()` builds the P&L, balance sheet (with a `check` that must be 0) and cash flow into `S.months`.
 - Taxes: bills in `S.bills`, filed with `fileTax`; fudged amounts sit in `L.hid` until caught (`bust`) or forgotten; `L.lien` blocks loans and new shops. Theft: hires can have a hidden `sk` flag, `skimDay`. Owned buildings: `s.own`, `L.bldg`/`L.bad`, mortgages are loans with `mort`. County votes: `S.prop`, `S.rates`.
 - Story: `S.story.ch` 1 to 3, `STORY` (in order) and `STORY2` (any order, tracked in `got`). Tax Mamí Chris: `TOUR` (first day, `S.tour`), `TIPS` (once per save, `S.tips`), `HELP` ("?" button), `FEED` (opening).
 - Business types live in `TYPES` (pizza, bar, boutique), each with its own hours, prices, costs, rush windows and crime factor. Employees are named (`s.emps`) with skill, wage, mood and a quirk.
 - Character style (Chris is picky about this, and right): same look as the city, 2D painted cartoon with bold dark brown outlines, never a 3D/CGI render. Head about one fifth of the height, a natural neck, head and body drawn as one piece by the same hand, all body types. Show Chris a proof before building on it. In `mini.js` + `art/mini/` each person is painted whole (`p_<outfit>_<body>`, bald), and only hair (`h_`) and accessories (`x_`) go on top. Never glue separate heads onto bodies.
-- Tests: `node tests/sim.js` (books), `node tests/saves.js` (old saves in `tests/saves/` upgrade cleanly), `node tests/voice.js` (Chris's lines are word for word), `node tests/ui.js [screenshot folder]` (phone-size UI).
+- Tests: `node tests/sim.js` (books), `node tests/saves.js` (old saves in `tests/saves/` upgrade cleanly), `node tests/voice.js` (Chris's lines are word for word), `node tests/ui.js [screenshot folder]` (phone-size UI; `SHARD=0/3`, `1/3`, `2/3` run it in parts side by side).
 - Testing: write Node scripts that load `engine.js` and simulate months per mode and business type, checking balance-sheet and cash-flow ties. For the UI, drive the page with Playwright at a phone-sized viewport (about 420×860) and look at screenshots.
 - Art: cartoon isometric blocks generated with Vercel AI Gateway (`bfl/flux-3.1-image`, about $0.02 per image) on a white background, then cut into sprites (`art/*.webp`: buildings 512px wide, cropped to the sidewalk slab, centers in `A` in `index.html`; mini-game art in `art/rush/`). The city is modeled after DC, not an exact copy: mostly low blocks with a few tall towers downtown (`_tall` art, picked by location), brick rowhouses, green yards, the Mall and Potomac around the grid (`buildScenery`, `drawLand`), light traffic. Keep blocks simple and calm so shops stand out. New games start with about 36 open lots and fill in over years, fastest near the player's shops (`growCity`). No emojis as mini-game art, and quality comes first. Keep new art in the same cozy cartoon style. Tell Chris before spending money.

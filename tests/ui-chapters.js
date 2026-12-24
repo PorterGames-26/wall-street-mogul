@@ -26,7 +26,7 @@ module.exports = ({ test, fixture, assert }) => {
     await p.dismiss(); await p.page.click('[data-tab=goals]'); await p.shot('goals-ch2'); assert(/Getting Established/.test(await p.page.textContent('#pB')));
   });
   test('buy the building', async p => {
-    await boot(p, 'live-1-fb-boutique', n => { n.style = 'sandbox'; }); await p.page.click('[data-tab=shop]'); await p.page.locator('[data-act=buyBldg]').scrollIntoViewIfNeeded(); await p.shot('bldg'); await p.page.click('[data-act=buyBldg]'); await p.page.click('[data-act=buyDo]'); await p.shot('bldg-done'); await p.page.click('#sheet [data-act=ok]');
+    await boot(p, 'live-1-fb-boutique', n => { n.style = 'sandbox'; }); await p.page.click('[data-tab=shop]'); await p.page.locator('[data-act=buyBldg]').evaluate(e => e.scrollIntoView({ block: 'center' })); await p.shot('bldg'); await p.page.click('[data-act=buyBldg]'); await p.page.click('[data-act=buyDo]'); await p.shot('bldg-done'); await p.page.click('#sheet [data-act=ok]');
     assert(/You own it/.test(await p.page.textContent('#pB'))); assert(JSON.parse(await p.get(K)).loans.some(l => l.mort)); await p.shot('bldg-own');
   });
 };

@@ -11,8 +11,10 @@ const cases = fs.readdirSync(dir).filter(f => f.endsWith('.json')).map(f => [f, 
 for (const [name, S] of cases) {
   const old = name === 'pre-team shape', before = old ? null : keep(S), cash = S.cash, closed = S.months.length;
   W.migrate(S);
-  assert.strictEqual(S.v, 1); assert.strictEqual(S.up, W.UP); assert.strictEqual(S.cash, cash, name + ' cash changed');
-  if (before) assert.strictEqual(keep(S), before, name + ' lost something in the upgrade');
+  assert.strictEqual(S.v, 1); assert.strictEqual(S.up, W.UP); const gift = { br: 110000, n: 80000, fb: 83000 }[S.diff]; // the realistic-prices update tops up old savings by exactly this, once
+  assert(Math.abs(S.cash - cash - gift) < .01, name + ' cash changed by ' + (S.cash - cash));
+  const plain = JSON.parse(JSON.stringify(S)); plain.cash = cash; plain.L.cap -= gift; // everything else must be exactly as it was
+  if (before) assert.strictEqual(keep(plain), before, name + ' lost something in the upgrade');
   const once = JSON.stringify(S); W.migrate(S); assert.strictEqual(JSON.stringify(S), once, name + ' upgrade is not repeatable');
   W.testDrive(S); assert.strictEqual(JSON.stringify(S), once, name + ' testDrive touched the save');
   W.simulate(S, 24 * 30 * 4, { autoEvents: true });

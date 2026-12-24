@@ -59,7 +59,8 @@ if (require.main === module) (async () => {
   const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html')); fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': MIME[f.split('.').pop()] || 'text/plain' }); r.end(d); }); }).listen(0);
   const url = `http://localhost:${srv.address().port}/`, br = await chromium.launch(); let bad = 0;
   if (out) fs.mkdirSync(out, { recursive: true });
-  const todo = tests.filter(t => !process.env.ONLY || t[0].includes(process.env.ONLY));
+  const [sh, of] = (process.env.SHARD || '0/1').split('/').map(Number); // SHARD=0/3, 1/3, 2/3 split the suite so parts can run side by side
+  const todo = tests.filter(t => !process.env.ONLY || t[0].includes(process.env.ONLY)).filter((t, i) => i % of === sh);
   const one = async ([name, fn]) => {
     const cx = await br.newContext({ viewport: { width: 420, height: 860 } }), page = await cx.newPage(), errs = []; await page.clock.install();
     page.setDefaultTimeout(8000); page.on('pageerror', e => errs.push(e.message));
@@ -76,6 +77,6 @@ if (require.main === module) (async () => {
     await cx.close();
   };
   // each check has its own browser storage, so a few can run side by side
-  await Promise.all([0, 1, 2, 3, 4, 5].map(async () => { while (todo.length) await one(todo.shift()); }));
+  await Promise.all([0, 1, 2, 3].map(async () => { while (todo.length) await one(todo.shift()); }));
   await br.close(); srv.close(); if (bad) process.exit(1); console.log('UI checks pass.');
 })();

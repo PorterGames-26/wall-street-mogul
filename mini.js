@@ -3,7 +3,9 @@
 (function (root) {
 'use strict';
 const SKIN = ['#fbdcc6', '#f7cda8', '#e6b083', '#cf9463', '#b0744a', '#8f5733', '#74452a', '#583422'];
-const HAIRC = ['#2b2427', '#4a2d1f', '#7b4a2c', '#a8502a', '#dcab52', '#f0e0b8', '#a9adb5', '#ff6fa8', '#8a63e0', '#3f97dc', '#35b08c', '#d6313f'];
+const HAIRC = ['#221d1f', '#38241b', '#5c3a27', '#7a3a24', '#a4552d', '#94673c', '#c4955a', '#e3cda2', '#a09c9a', '#bd5f86', '#6b4b8a', '#2f6e7c'];
+// brows are always a natural shade, never pink or teal
+const BROW = ['#211a1b', '#2c1c16', '#3f281c', '#4a2618', '#5e3420', '#574026', '#75583a', '#8a7350', '#6d6763', '#3a2620', '#2b2024', '#2a2323'];
 const FITC = ['#ff4f8b', '#8453ff', '#2f7de1', '#14a38b', '#f2a33a', '#d9382f', '#2c2f3a', '#f6efe2'];
 const HAIR = { fade: 'Fade', quiff: 'Quiff', curls: 'Curls', flat: 'Hi-top', afro: 'Afro', bob: 'Bob', long: 'Long', wavy: 'Wavy', bigcurl: 'Big curls', pony: 'Ponytail', bun: 'Top knot', space: 'Space buns', braids: 'Braids', rows: 'Cornrows', locs: 'Locs', mohawk: 'Mohawk', hijab: 'Hijab', bald: 'Bald', messy: 'Messy' };
 const BODY = { slim: 'Slim', avg: 'Everyday', fit: 'Muscular', burly: 'Big and strong', curvy: 'Hourglass', thick: 'Thick', plus: 'Plus', short: 'Short and thick' };
@@ -20,17 +22,21 @@ const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const IMG = {};
 const load = n => IMG[n] || (IMG[n] = new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => { delete IMG[n]; no(new Error('art ' + n)); }; i.src = 'art/mini/' + n + '.webp'; }));
 // Splits a file into art and mask, then shades the chosen colors by how light or dark each painted pixel was.
-function tint(im, sk, sref, hc, gref, fc, cref) {
+function tint(im, sk, sref, hc, gref, fc, cref, hair) {
   const w = im.width / 2, h = im.height, c = document.createElement('canvas'); c.width = im.width; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0);
   const a = x.getImageData(0, 0, w, h), m = x.getImageData(w, 0, w, h).data, d = a.data, lum = p => p[0] * .3 + p[1] * .59 + p[2] * .11;
   const S = rgb(sk), G = rgb(hc), F = rgb(fc), gl = gref && lum(gref), cl = cref && lum(cref);
+  // hair: deep warm shadows, real color in the middle, soft highlights in a lighter version of the same shade
+  const strand = (T, l) => { const t = Math.pow(Math.max(0, l), .85), lo = T.map((v, k) => v * .3 + [14, 7, 6][k]), hi = T.map((v, k) => v + ([255, 238, 214][k] - v) * .42); return t <= 1 ? T.map((v, k) => lo[k] + (v - lo[k]) * Math.pow(t, 1.15)) : T.map((v, k) => v + (hi[k] - v) * Math.min(1, (t - 1) / .8)); };
   const shade = (T, l) => T.map(t => l <= 1 ? t * Math.pow(l, .9) : t + (255 - t) * Math.min(.8, (l - 1) * .55));
+  const top = w * 4 * Math.round(h * .2);
   for (let i = 0; i < d.length; i += 4) {
-    if (!d[i + 3]) continue; const s = m[i] / 255, g = m[i + 1] / 255, b = m[i + 2] / 255; if (s + g + b < .02) continue;
+    if (!d[i + 3]) continue; const b = m[i + 2] / 255, brow = hair && sref && i < top && b < .3; let s = m[i] / 255, g = m[i + 1] / 255; if (brow && d[i + 1] > d[i] * .86 && d[i + 1] > d[i + 2] * 1.12) { g = 1; s = 0; } if (s + g + b < .02) continue;
     const p = [d[i], d[i + 1], d[i + 2]], L = lum(p); let o = p;
     if (b > .01 && cl) { const q = shade(F, L / cl); o = o.map((v, k) => v * (1 - b) + q[k] * b); }
-    if (g > .04 && gl) { const q = shade(G, L / gl); o = o.map((v, k) => v * (1 - g) + q[k] * g); }
+    if (g > .04 && gl) { const q = (hair ? strand : shade)(G, L / gl); o = o.map((v, k) => v * (1 - g) + q[k] * g); }
     if (s > .01 && sref) { const q = p.map((v, k) => { const t = v / sref[k]; return Math.min(255, S[k] * (t > 1 ? 1 + (t - 1) * .45 : Math.pow(t, .95))); }); o = o.map((v, k) => v * (1 - s) + q[k] * s); }
+    if (brow && o[1] > o[0] * .8) o = [o[0], o[0] * .8, Math.min(o[2], o[0] * .72)]; // no leftover green around the eyebrows
     d[i] = o[0]; d[i + 1] = o[1]; d[i + 2] = o[2];
   }
   c.width = w; x.putImageData(a, 0, 0); return c;
@@ -44,13 +50,13 @@ async function draw(m, opts) {
   const Q = META.p[pn], sk = SKIN[m.skin], hc = HAIRC[m.hc], fc = FITC[m.fc], use = [mouth, eyes, ears, hat].filter(Boolean), H = META.h[hn];
   const [pi, hi, ...xi] = await Promise.all([load('p_' + pn), H ? load('h_' + hn) : null, ...use.map(k => load('x_' + k))]), im = Object.fromEntries(use.map((k, i) => [k, xi[i]]));
   const make = (w, h) => { const c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h); const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; return [c, x]; };
-  const person = tint(pi, sk, Q.s, hc, Q.g, fc, Q.c), top = (CH - 4) * z - person.height * z, cx = CW / 2 * z, ey = top + Q.y * z, W = Q.w * z, [c, x] = make(CW * z, CH * z), [body, bx] = make(CW * z, CH * z);
+  const person = tint(pi, sk, Q.s, BROW[m.hc], Q.g, fc, Q.c, true), top = (CH - 4) * z - person.height * z, cx = CW / 2 * z, ey = top + Q.y * z, W = Q.w * z, [c, x] = make(CW * z, CH * z), [body, bx] = make(CW * z, CH * z);
   bx.drawImage(person, cx - Q.x * z, top, person.width * z, person.height * z);
   const at = (q, art, sx, sy) => ({ art, x: cx - q.x * sx, y: ey - q.y * sy, w: art.width * sx, h: art.height * sy, sx, sy }), put = (g, d) => g.drawImage(d.art, d.x, d.y, d.w, d.h);
   // under a hat, only the hair below the brim shows, falling outward from the sides
   const under = (g, d, l, r) => { g.globalCompositeOperation = 'destination-out'; for (let i = 1; i < 90; i++) g.drawImage(d.art, d.x, d.y - i * 2 * z, d.w, d.h);
     for (const [ex, ys, dir] of [[d.x + d.w * .06, d.y + l * d.sy, -1], [d.x + d.w * .94, d.y + r * d.sy, 1]]) { const y = Math.min(ys, ey + W * .06) - 3 * z; g.beginPath(); g.moveTo(ex, 0); g.lineTo(ex, y); g.quadraticCurveTo(ex + dir * W * .3, y + W * .1, ex + dir * W * .42, y + W * .95); g.lineTo(ex + dir * CW * z, y + W * .95); g.lineTo(ex + dir * CW * z, 0); g.fill(); } g.globalCompositeOperation = 'source-over'; };
-  const K = H && W / H.w, hair = H && at(H, tint(hi, sk, null, hc, H.g, fc, null), K * 1.03, K * 1.03), X = k => { const q = META.x[k], s = W / q.w, wide = MOUTH.includes(k) ? { fit: 1.08, burly: 1.13, plus: 1.08, short: 1.08, thick: 1.05 }[m.body] || 1 : 1; return at(q, tint(im[k], sk, null, MOUTH.includes(k) ? hc : COLOR[k] || fc, q.g, fc, null), s * wide, s); };
+  const K = H && W / H.w, hair = H && at(H, tint(hi, sk, null, hc, H.g, fc, null, true), K * 1.03, K * 1.03), X = k => { const q = META.x[k], s = W / q.w, wide = MOUTH.includes(k) ? { fit: 1.08, burly: 1.13, plus: 1.08, short: 1.08, thick: 1.05 }[m.body] || 1 : 1; return at(q, tint(im[k], sk, null, MOUTH.includes(k) ? hc : COLOR[k] || fc, q.g, fc, null, MOUTH.includes(k)), s * wide, s); };
   const [top2, tx] = make(CW * z, CH * z); if (hair) put(tx, hair);
   if (hat) { const h = X(hat), q = META.x[hat]; under(tx, h, q.l, q.r); bx.clearRect(0, 0, CW * z, ey - W * .34); }
   if (hair && LONG.includes(hn)) { x.save(); x.filter = 'brightness(.62)'; x.translate(cx, 0); x.scale(.74, 1); x.drawImage(top2, -cx, -2 * z); x.restore(); }
