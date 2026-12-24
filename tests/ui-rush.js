@@ -21,7 +21,7 @@ module.exports = ({ test, fixture, assert }) => {
   });
   test('rush: small phone fits, wrong orders sting, quitting early works', async p => {
     const s = JSON.parse(fixture('live-1-fb-bar')); s.t = s.t - s.t % 24 + 21; s.speed = 0; s.queue = []; s.flags.told1 = 1; delete s.shops[0].rushKey; await p.start({ 'wsm-save-v1': JSON.stringify(s) }); await p.dismiss();
-    await p.page.setViewportSize({ width: 375, height: 640 }); await p.page.click('[data-tab=shop]'); await p.page.click('[data-act=rush]'); await p.skip(1500); await p.page.locator('#rTops button').first().click(); await p.page.click('#rBake'); await p.shot('rush-small');
+    await p.page.setViewportSize({ width: 375, height: 640 }); await p.page.click('[data-tab=shop]'); await p.page.click('[data-act=rush]'); await p.skip(1500); await p.page.evaluate(() => { const t = document.querySelector('.tk .pat'); for (let i = 0; i < 3; i++) t.before(Object.assign(document.createElement('span'), { className: 'ln', textContent: '4× Strawberry daiquiri' })); }); await p.page.locator('#rTops button').first().click(); await p.page.click('#rBake'); await p.shot('rush-small');
     assert(await p.page.evaluate(() => { const f = document.getElementById('rFoot').getBoundingClientRect(), g = document.getElementById('rTops').getBoundingClientRect(); return f.bottom <= innerHeight + 1 && g.height > 150; }), 'fits'); await p.page.click('#rQuit'); assert(await p.page.isVisible('#modal.on'));
   });
 };
