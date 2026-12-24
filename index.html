@@ -287,14 +287,18 @@ function deleteSlot(n){
 }
 
 /* ---------------- art ---------------- */
-const ART=['row','town','condo','garden','pastel','highrise','house','tower','stone','glass','hq','gov','metro','park','garage','church','lot','lease','pizza','rival','bar','boutique','cafe','market'];
-const A={row:99.9,town:98.2,condo:119.7,garden:109.5,tower:201.5,stone:198.2,glass:173.1,hq:219.2,gov:144.8,metro:125.6,park:121.8,garage:150.3,lease:183.1,pizza:161.6,rival:134.6,bar:175,pastel:126.9,house:107.7,church:173.3,boutique:147.3,lot:114.5,cafe:129.7,market:112.3,highrise:190.5};
+const ART=['row','town','condo','garden','pastel','highrise','house','tower','stone','glass','hq','gov','metro','park','garage','church','lot','lease','pizza','rival_pizza','rival_bar','rival_boutique','bar','boutique','cafe','market'];
+// Height of each block's center, for a 300-wide sprite. Every sprite is cropped to its sidewalk slab.
+const A={bar:151.7,tower:159.9,row:163.0,town:167.2,condo:232.0,garden:136.4,pastel:133.5,highrise:193.8,house:86.5,stone:193.9,glass:195.0,hq:207.6,gov:111.7,metro:96.3,park:93.8,garage:153.7,church:197.7,lot:88.2,lease:191.2,pizza:144.5,rival_pizza:139.5,rival_bar:125.0,rival_boutique:117.9,boutique:213.1,cafe:138.1,market:167.0};
 const IMG={},HIT={};
-const CAR=['red','taxi','blue','van'],BACK={red:'ur',taxi:'ul',blue:'ul',van:'ul'},CIMG={};
+const CAR=['red','taxi','blue','van'],CIMG={};
+// Ready-made half sizes (sharpest first), so small blocks look crisp instead of shimmery.
+function halves(im){const out=[im];let w=im.width,h=im.height,src=im;while(w>70){w=Math.round(w/2);h=Math.round(h/2);const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,w,h);out.push(c);src=c}return out}
+const fit=(im,w)=>{const px=w*cam.z*dpr,a=im.mips;let i=a.length-1;while(i&&a[i].width<px)i--;return a[i]};
 function loadArt(done){
  const all=[...ART.map(n=>['b',n]),...CAR.flatMap(n=>[['c',n+'f','car_'+n+'_f'],['c',n+'b','car_'+n+'_b']])];let left=all.length;
  const fin=()=>{if(--left===0)done()};
- for(const [k,n,f] of all){const i=new Image();i.onload=()=>{if(k==='b'){try{const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d');x.drawImage(i,0,0);HIT[n]=x.getImageData(0,0,i.width,i.height).data}catch(e){}}fin()};i.onerror=fin;i.src='art/'+(f||n)+'.png';(k==='b'?IMG:CIMG)[n]=i}
+ for(const [k,n,f] of all){const i=new Image();i.onload=()=>{i.mips=[i];try{i.mips=halves(i);if(k==='b'){const c=i.mips[1];HIT[n]=c.getContext('2d').getImageData(0,0,c.width,c.height)}}catch(e){}fin()};i.onerror=fin;i.src='art/'+(f||n)+'.webp';(k==='b'?IMG:CIMG)[n]=i}
 }
 
 /* ---------------- renderer ---------------- */
@@ -302,17 +306,17 @@ const cv=$('c'),ctx=cv.getContext('2d');
 const TW=128,TH=TW*0.575,F=0.8;
 let GW=10,GH=10,cam={x:0,y:0,z:1},dpr=1,sel=null,floats=[],cars=[],ground=null;
 const iso=(x,y)=>({X:(x-y)*TW/2,Y:(x+y)*TH/2});
-const art=t=>t.k==='shop'?((shopAt(t)&&W.T_(shopAt(t)).art)||'pizza'):t.k==='rival'?'rival':(t.v&&IMG[t.v]?t.v:'lot');
+const art=t=>t.k==='shop'?((shopAt(t)&&W.T_(shopAt(t)).art)||'pizza'):t.k==='rival'?'rival_'+((rivalAt(t)||{}).type||'pizza'):(t.v&&IMG[t.v]?t.v:'lot');
 function poly(c,pts){c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p.X,p.Y):c.moveTo(p.X,p.Y));c.closePath()}
 function makeCars(){cars=[];for(let i=0;i<44;i++){const axis=i%2,line=Math.floor(Math.random()*((axis?GH:GW)+1)),dir=Math.random()<.5?1:-1;cars.push({axis,line,dir,p:Math.random()*(axis?GW:GH),v:.22+Math.random()*.18,n:CAR[i%4]})}}
 function drawCar(c){
  const lane=c.dir*0.042;let gx,gy,head;
  if(c.axis===0){gx=c.line-lane;gy=c.p;head=c.dir>0?'dl':'ur'}else{gx=c.p;gy=c.line+lane;head=c.dir>0?'dr':'ul'}
  const p=iso(gx,gy);let im,flip=false;
- if(head==='dr')im=CIMG[c.n+'f'];else if(head==='dl'){im=CIMG[c.n+'f'];flip=true}else{im=CIMG[c.n+'b'];flip=BACK[c.n]!==head}
+ if(head==='dr')im=CIMG[c.n+'f'];else if(head==='dl'){im=CIMG[c.n+'f'];flip=true}else{im=CIMG[c.n+'b'];flip=head!=='ul'}
  if(!im||!im.width)return;const w=20,hh=im.height*w/im.width;
  ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(p.X,p.Y+1,w*.42,w*.2,0,0,7);ctx.fill();
- ctx.save();ctx.translate(p.X,p.Y);if(flip)ctx.scale(-1,1);ctx.drawImage(im,-w/2,-hh*.72,w,hh);ctx.restore();
+ ctx.save();ctx.translate(p.X,p.Y);if(flip)ctx.scale(-1,1);ctx.drawImage(fit(im,w),-w/2,-hh*.72,w,hh);ctx.restore();
 }
 function buildGround(){
  const pad=.55,a=iso(-pad-.6,-pad-.6),b=iso(GW+pad+.6,-pad-.6),c=iso(GW+pad+.6,GH+pad+.6),d=iso(-pad-.6,GH+pad+.6);
@@ -355,7 +359,7 @@ function pinFor(t,now){
  return null;
 }
 function resize(){dpr=Math.min(2,window.devicePixelRatio||1);cv.width=innerWidth*dpr;cv.height=innerHeight*dpr}
-function blockRect(t){const n=art(t),im=IMG[n],s=TW*F/300,c=iso(t.x+.5,t.y+.5);return{n,im,s,X:c.X-150*s,Y:c.Y-(A[n]||100)*s,w:300*s,h:((im&&im.height)||200)*s,cx:c.X,cy:c.Y}}
+function blockRect(t){const n=art(t),im=IMG[n],s=TW*F/300,c=iso(t.x+.5,t.y+.5);return{n,im,s,X:c.X-150*s,Y:c.Y-(A[n]||100)*s,w:300*s,h:(im&&im.width?im.height/im.width*300:200)*s,cx:c.X,cy:c.Y}}
 const pinY=r=>r.Y+(r.cy-r.Y)*.42;
 function nightAlpha(){const h=S.t%24+((acc/Math.max(.001,hourLen()))||0);if(h>=7&&h<18.5)return 0;if(h>=18.5&&h<20.5)return(h-18.5)/2*.32;if(h>=20.5||h<5.5)return .32;return(7-h)/1.5*.32}
 let lastFrame=performance.now();
@@ -381,7 +385,7 @@ function draw(now){
   const t=it.t,r=blockRect(t);if(!r.im||!r.im.width)continue;
   const isSel=sel&&sel.x===t.x&&sel.y===t.y,lift=isSel?5+2.5*Math.sin(now/180):0;
   if(isSel){ctx.strokeStyle='#fff';ctx.lineWidth=3;poly(ctx,[iso(t.x+.08,t.y+.08),iso(t.x+.92,t.y+.08),iso(t.x+.92,t.y+.92),iso(t.x+.08,t.y+.92)]);ctx.stroke()}
-  ctx.drawImage(r.im,r.X,r.Y-lift,r.w,r.h);
+  ctx.drawImage(fit(r.im,r.w),r.X,r.Y-lift,r.w,r.h);
  }
  // night
  const na=nightAlpha();
@@ -416,7 +420,7 @@ function hitTest(cx,cy){
  for(const t of S.city.tiles){if(!pinFor(t,0))continue;const r=blockRect(t),py=pinY(r),s=1/Math.max(.75,Math.min(1.4,cam.z));if(Math.abs(wx-r.cx)<34*s&&wy<py&&wy>py-58*s)return t}
  const order=S.city.tiles.slice().sort((a,b)=>(b.x+b.y)-(a.x+a.y));
  for(const t of order){const r=blockRect(t);if(wx<r.X||wx>r.X+r.w||wy<r.Y||wy>r.Y+r.h)continue;const d=HIT[r.n];if(!d)return t;
-  const px=Math.floor((wx-r.X)/r.s),py=Math.floor((wy-r.Y)/r.s);if(d[(py*r.im.width+px)*4+3]>40)return t}
+  const px=Math.floor((wx-r.X)/r.w*d.width),py=Math.floor((wy-r.Y)/r.h*d.height);if(d.data[(py*d.width+px)*4+3]>40)return t}
  return null;
 }
 function tap(cx,cy){const t=hitTest(cx,cy);if(!t){sel=null;$('card').classList.remove('on');return}sel=t;closePanel();renderCard()}
@@ -501,7 +505,7 @@ function renderCard(){
  else if(t.k==='lot')h=`<h3>Vacant lot</h3><p>A developer may build here as the city grows</p>`;
  else if(t.k==='biz')h=`<h3>${NAME[n]}</h3><p>A neighbor business. Bars, cafés and boutiques come in a later update.</p>`;
  else h=`<h3>${NAME[n]||'Block'}</h3><p></p>`;
- el.innerHTML=`<img src="art/${n}.png" alt=""><div>${h}</div>${b}`;el.classList.add('on');
+ el.innerHTML=`<img src="art/${n}.webp" alt=""><div>${h}</div>${b}`;el.classList.add('on');
 }
 
 /* ---------------- panels ---------------- */
