@@ -30,7 +30,7 @@ button:disabled{opacity:.4;cursor:default}
 .spd button{font-weight:700;font-size:13px;border:0;border-radius:12px;min-width:34px;height:32px;background:transparent;color:var(--dim)}
 .spd button.on{background:#fff;color:#1c2026}
 .goal{position:fixed;left:10px;top:calc(122px + env(safe-area-inset-top));max-width:calc(100% - 20px);padding:7px 12px;font-size:13px;display:none;gap:8px;align-items:center;z-index:4;border:1px solid var(--line)}
-.goal.on{display:flex}
+.goal.on{display:flex;text-align:left}
 .goal i{font-style:normal;color:var(--gold);font-weight:700}
 .toasts{position:fixed;left:50%;transform:translateX(-50%);top:calc(162px + env(safe-area-inset-top));display:grid;gap:6px;width:min(92vw,420px);z-index:6;pointer-events:none}
 .toast{padding:9px 12px;font-size:14px;animation:tin .3s ease-out}
@@ -165,21 +165,29 @@ input[type=range]{width:100%;height:32px}
 @keyframes gone{to{transform:translateX(30px);opacity:0}}
 .rmsg{text-align:center;font-weight:700;height:24px;margin:8px 0;color:var(--gold)}
 #rush{gap:8px}#rClk{font-size:13px;font-weight:700;opacity:.85;white-space:nowrap}#rLvl{font-size:11px;font-weight:800;color:#1c1420;border-radius:9px;padding:3px 7px;white-space:nowrap}#rush .rt{margin:0;flex:none}#rush .rmsg{margin:0;height:20px;font-size:14px;flex:none}#rush .icon{width:32px;height:32px}
-#rTk{display:flex;gap:8px;overflow-x:auto;min-height:132px;flex:none;align-items:stretch;padding:3px;scrollbar-width:none}
-.tk{flex:0 0 138px;border:3px solid transparent;border-radius:6px 6px 12px 12px;background:#fffaf0;color:#2b1d16;padding:8px 9px;display:flex;flex-direction:column;gap:3px;text-align:left;font-size:13px;line-height:1.2;box-shadow:0 5px 12px rgba(0,0,0,.35);animation:tin .2s;background-image:radial-gradient(circle at 6px 0,transparent 4px,#fffaf0 4.5px);background-size:12px 100%}
-.tk.on{border-color:#ffd166}.tk b{font-size:13px;border-bottom:1px dashed #cdb99c;padding-bottom:3px}.tk em{font-style:normal;font-weight:700;color:#b03a78}.tk .ln{display:flex;align-items:center;gap:5px}.tk u{display:block;text-decoration:none;font-size:11px;font-weight:700;color:#c2410c}.tk .q{font-style:normal;font-weight:800}.tk .pat{margin-top:auto;height:6px;border-radius:4px;background:#e8dcc6;overflow:hidden}.tk .pat i{display:block;height:100%}.wait{align-self:center;margin:0 auto;color:rgba(255,255,255,.7);font-weight:600}
-#rChk{flex:none;min-height:66px;background:rgba(0,0,0,.35);border-radius:14px;padding:8px 10px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;align-items:center}.ck1{display:flex;justify-content:space-between;width:100%;font-size:14px}.ck1 span{color:var(--gold);font-weight:800}#rChk small{color:rgba(255,255,255,.65)}
-#rChk>button{border:0;border-radius:10px;background:#fff;color:#2b1d16;font-weight:700;font-size:13px;padding:6px 9px}#rChk>button i{font-style:normal;opacity:.5}.mods{display:flex;gap:5px;overflow-x:auto;width:100%;scrollbar-width:none}.mods button{flex:none;border:1px solid rgba(255,255,255,.4);border-radius:10px;background:none;font-size:12px;font-weight:700;padding:6px 9px}.mods .on{background:#ffd166;color:#2b1d16}
-#rTabs{display:flex;gap:5px;overflow-x:auto;flex:none;scrollbar-width:none}#rTabs button{flex:1 0 auto;border:0;border-radius:11px;background:rgba(255,255,255,.14);font-weight:700;font-size:13px;padding:9px 10px}#rTabs .on{background:#fff;color:#2b1d16}
-#rTops{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-content:start}#rTops button{border:0;border-radius:14px;background:#fff8e7;color:#3b2a1d;font-weight:700;font-size:12.5px;line-height:1.15;padding:8px 4px;display:grid;justify-items:center;align-content:start;gap:4px}#rTops button:active{transform:scale(.95);background:#ffe1a3}#rTops img,.tk img{object-fit:contain;display:block;pointer-events:none}
-#rTops.big{grid-template-columns:repeat(2,minmax(0,1fr));align-content:stretch}#rTops.big button{align-content:center;font-size:16px}#rTops.big img{width:88px!important;height:88px!important}#rush .rh h2{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#rFoot{display:grid;grid-template-columns:1fr 2.4fr;gap:9px;flex:none}#rFoot button{border:0;border-radius:15px;font-weight:800;font-size:16px;padding:14px 6px;background:rgba(255,255,255,.18)}#rFoot #rBake{background:#ffb347;color:#3b2a1d}
-@media (max-height:720px){#rush{gap:6px}#rTk{min-height:104px;max-height:128px}.tk{flex-basis:168px;font-size:12px;overflow-y:auto;padding:6px 8px;gap:2px}.tk .ln{flex:none}.tk u{display:inline;margin-left:4px}.tk .pat{flex:none;position:sticky;bottom:0}#rChk{min-height:0;max-height:92px;overflow-y:auto;padding:6px 8px}#rTabs button{padding:7px 9px}#rTops button{padding:5px 3px}#rTops img{width:44px!important;height:44px!important}#rTops.big img{width:58px!important;height:58px!important}#rFoot button{padding:11px 6px}}
+#rTk{display:flex;gap:8px;overflow-x:auto;min-height:104px;flex:none;align-items:stretch;padding:3px;scrollbar-width:none}
+.tk{flex:0 0 150px;border:3px solid transparent;border-radius:6px 6px 12px 12px;background:#fffaf0;color:#2b1d16;padding:7px 9px;display:flex;flex-direction:column;gap:2px;text-align:left;font-size:13px;line-height:1.2;box-shadow:0 5px 12px rgba(0,0,0,.35);animation:tin .2s;background-image:radial-gradient(circle at 6px 0,transparent 4px,#fffaf0 4.5px);background-size:12px 100%}
+.tk.on{border-color:#ffd166}.tk b{font-size:13px;border-bottom:1px dashed #cdb99c;padding-bottom:3px}.tk u,#rChk u{text-decoration:none;font-size:11px;font-weight:800;color:#c2410c;margin-left:5px}#rChk u{color:#ffb38a}.tk .q{font-style:normal;font-weight:800}.tk .ok{opacity:.5;text-decoration:line-through}.tk .tot{margin-top:auto;font-weight:800;font-size:12px;color:#7a5f3c}.tk .pat{height:6px;flex:none;border-radius:4px;background:#e8dcc6;overflow:hidden}.tk .pat i{display:block;height:100%}.wait{align-self:center;margin:0 auto;color:rgba(255,255,255,.7);font-weight:600}
+#rMk{flex:1 1 170px;min-height:128px;max-height:300px;display:flex;flex-direction:column;gap:6px;background:rgba(0,0,0,.28);border-radius:16px;padding:8px}
+#rPie{flex:1;min-height:0;align-self:center;position:relative}#rPie img{position:absolute;display:block;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35));animation:drop .2s}#rPie.no{animation:shake .3s}@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+#rPie.pie{aspect-ratio:1;background:url(art/rush/pizza.webp) center/contain no-repeat}#rPie.pie.done,#rPie.plate{background:none}#rPie.pie img{translate:-50% -50%;filter:none}
+#rPie.traybar{aspect-ratio:1.5;background:url(art/rush/tray.webp) center bottom/100% 58% no-repeat}#rPie.traybar img{bottom:23%;translate:-50% 0;max-height:52%;object-position:bottom}#rPie.traybar .shk{left:50%;bottom:41%;height:58%;max-height:none;animation:none}
+#rPie.rack{aspect-ratio:1.6;background:url(art/rush/rack.webp) center top/100% 100% no-repeat}#rPie.rack img{translate:-50% 0}#rPie.rack .hang{top:7%;max-height:62%;object-position:top}#rPie.rack .floor{bottom:1%;max-height:28%;object-position:bottom}
+#rPie img.fin{left:50%!important;top:50%!important;bottom:auto!important;translate:-50% -50%!important;height:100%;width:auto;max-height:100%!important;animation:tada .35s}@keyframes tada{0%{transform:scale(.4) rotate(-12deg)}70%{transform:scale(1.12) rotate(4deg)}100%{transform:none}}#rPie.rack.done img{animation:tada .35s}
+#rChk{flex:none}.ck1{display:flex;justify-content:space-between;align-items:center;font-size:15px}.ck1 span{color:var(--gold);font-weight:800}#rPeek{border:0;border-radius:9px;background:rgba(255,255,255,.2);font-size:12px;font-weight:700;padding:5px 10px}
+.rcp{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}.rcp span{display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.14);border-radius:9px;padding:3px 8px 3px 5px;font-size:12px;font-weight:600}.rcp .in{background:#2fa65a}.rcp img{object-fit:contain}
+#rTops{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}#rTops button{border:3px solid transparent;border-radius:14px;background:#fff8e7;color:#3b2a1d;font-weight:700;font-size:11.5px;line-height:1.1;padding:5px 2px;display:grid;justify-items:center;align-content:center;gap:3px;min-height:80px}#rTops.n8 button{min-height:104px;font-size:13px}#rTops.n8 img{width:66px!important;height:66px!important}#rTops .on{background:#ffd166;border-color:#fff}#rTops .glow{animation:hl 1s infinite;border-color:#ffd166}#rTops img{object-fit:contain;display:block;pointer-events:none}
+#rush .rh h2{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rFoot{display:grid;grid-template-columns:1fr 2.2fr;gap:9px;flex:none}#rFoot button{border:0;border-radius:15px;font-weight:800;font-size:16px;padding:14px 6px;background:rgba(255,255,255,.18)}#rFoot #rBake{background:#ffb347;color:#3b2a1d}#rFoot #rBake.pay{background:#7ee28f;animation:hl 1.1s infinite}
+#rCard{position:absolute;inset:0;z-index:3;background:rgba(10,5,15,.72);display:none;overflow-y:auto;padding:calc(20px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom))}#rCard.on{display:grid;align-items:center}#rCard>div{background:var(--solid);border-radius:22px;padding:18px;max-width:480px;width:100%;margin:0 auto}#rCard h3{margin:0 0 10px;font-size:21px}#rCard ol{margin:0 0 12px;padding-left:20px;font-size:15px;line-height:1.5}#rCard p{color:var(--dim);font-size:13px;margin:10px 0 0}
+.rl{display:grid;gap:6px}.rl>div{display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(255,255,255,.07);border-radius:12px;padding:5px 10px;font-size:14px}.rl span{display:flex;gap:4px}.rl img{object-fit:contain}#rGo{width:100%;margin-top:14px;border:0;border-radius:15px;background:var(--brand);font-weight:800;font-size:17px;padding:14px}
+@media (max-height:720px){#rush{gap:5px}#rTk{min-height:88px;max-height:104px}.tk{flex-basis:158px;font-size:12px;overflow-y:auto;padding:5px 8px;gap:1px}.tk span,.tk b{flex:none}#rMk{min-height:112px;padding:6px}#rTops{gap:5px}#rTops button{min-height:60px;padding:3px 2px;font-size:10.5px;gap:1px}#rTops img{width:38px!important;height:38px!important}#rTops.n8 button{min-height:78px}#rTops.n8 img{width:50px!important;height:50px!important}#rFoot button{padding:10px 6px}.rcp{gap:3px}.rcp span{font-size:11px;padding:2px 6px 2px 3px}}
 .pop{position:absolute;left:50%;top:38%;translate:-50% 0;font-size:40px;font-weight:900;color:#7ee28f;text-shadow:0 3px 0 rgba(0,0,0,.5);animation:pop .9s forwards;pointer-events:none}@keyframes pop{0%{transform:scale(.5);opacity:0}25%{transform:scale(1.15);opacity:1}100%{transform:translateY(-70px);opacity:0}}
 #tapme{position:fixed;left:10px;right:10px;max-width:480px;margin:0 auto;bottom:calc(92px + env(safe-area-inset-bottom));z-index:6;display:none}#tapme.on{display:block}#tapme button{width:100%;border:0;border-radius:18px;background:#ffd166;color:#2b1d16;font-weight:800;font-size:17px;padding:13px 14px 17px;position:relative;overflow:hidden;display:flex;justify-content:space-between;align-items:center;animation:up .2s,hl 1s infinite}#tapme em{font-style:normal;font-size:13px;background:#2b1d16;color:#fff;border-radius:10px;padding:5px 10px}#tapme i{position:absolute;left:0;bottom:0;height:5px;background:#d6285e;width:100%;transform-origin:left}
 #ping{position:fixed;left:10px;right:10px;max-width:480px;margin:0 auto;top:calc(120px + env(safe-area-inset-top));z-index:7;display:none;border:0;border-radius:18px;background:#fff;color:#2a1a2c;text-align:left;padding:10px 12px;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4);animation:tin .25s}#ping.on{display:flex}#ping b{display:block;font-size:12px;color:#7a5f78}#ping span:last-child{font-size:14px;line-height:1.3}#ping .av,.msg .av{width:38px;height:38px;font-size:13px}
 .msg{display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.07);border-radius:16px;padding:11px;margin-bottom:9px}.msg>div{flex:1}.msg small{color:var(--dim);font-size:12px}.msg p{margin:3px 0 0;font-size:15px}.msg .rp{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.msg .rp button{border:0;border-radius:13px;background:#2f7de1;font-weight:600;font-size:13px;padding:8px 11px;text-align:left}.msg .did{margin-top:7px;font-size:13px;color:#ffd9a0}
 .gseg{flex:none}
+.fx{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}.did .fx{margin-top:7px}.fx span{border-radius:10px;padding:6px 10px;font-size:13px;font-weight:700;background:rgba(255,255,255,.1)}.fx .up{background:rgba(126,226,143,.2);color:var(--money)}.fx .dn{background:rgba(255,138,122,.2);color:var(--bad)}.fx .hm{color:var(--gold)}
 #tape{position:fixed;inset:0;z-index:25;background:radial-gradient(circle at 50% 0%,#3d4d63,#171d27 70%);display:none;flex-direction:column;gap:10px;padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));touch-action:none;user-select:none;-webkit-user-select:none}
 #tape.on{display:flex}
 #tG{align-self:center;width:min(100%,56vh,420px);aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);gap:3px;background:#2a2119;border:6px solid #6b4a2f;border-radius:16px;padding:5px;box-shadow:0 8px 0 #46301e}
@@ -264,10 +272,10 @@ textarea.code{width:100%;height:110px;border-radius:12px;border:1px solid var(--
   <div class="rt"><i id="rBar"></i></div>
   <div id="rTk"></div>
   <div class="rmsg" id="rMsg"></div>
-  <div id="rChk"></div>
-  <div id="rTabs"></div>
+  <div id="rMk"><div id="rPie"></div><div id="rChk"></div></div>
   <div id="rTops"></div>
-  <div id="rFoot"><button id="rToss">Clear</button><button id="rBake">Send &amp; charge</button></div>
+  <div id="rFoot"><button id="rToss">Start over</button><button id="rBake">Shake it</button></div>
+  <div id="rCard"></div>
 </div>
 
 <div id="tapme"></div><button id="ping"></button>
@@ -451,12 +459,15 @@ function pinFor(t,now){
  if(t.k==='gov')return S.L.lien>.5?{bg:'#c53030',label:'LIEN',pulse:1}:S.bills.length?{bg:'#b7791f',label:'TAXES\nDUE',pulse:1}:S.prop&&!S.prop.played?{bg:'#4a6fa8',label:'COUNTY\nVOTE'}:{bg:'#4a5568',icon:'🏛',sm:1};
  return null;
 }
-function resize(){dpr=Math.min(2,window.devicePixelRatio||1);cv.width=innerWidth*dpr;cv.height=innerHeight*dpr}
+// the size on screen, not the window's guess: a Home Screen app reports the wrong height while it launches, which stretched the whole map
+let vw=innerWidth,vh=innerHeight;
+function resize(){const w=cv.clientWidth||innerWidth,h=cv.clientHeight||innerHeight,d=Math.min(2,window.devicePixelRatio||1);if(w===vw&&h===vh&&d===dpr&&cv.width===Math.round(w*d)&&cv.height===Math.round(h*d))return;vw=w;vh=h;dpr=d;cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
 function blockRect(t){const n=art(t),im=IMG[n],s=TW*F/300,c=iso(t.x+.5,t.y+.5);return{n,im,s,X:c.X-150*s,Y:c.Y-(A[n]||100)*s,w:300*s,h:(im&&im.width?im.height/im.width*300:200)*s,cx:c.X,cy:c.Y}}
 const pinY=r=>r.Y+(r.cy-r.Y)*.42;
 function nightAlpha(){const h=S.t%24+((acc/Math.max(.001,hourLen()))||0);if(h>=7&&h<18.5)return 0;if(h>=18.5&&h<20.5)return(h-18.5)/2*.32;if(h>=20.5||h<5.5)return .32;return(7-h)/1.5*.32}
 let lastFrame=performance.now();
 function draw(now){
+ resize();
  const dt=Math.min(.1,(now-lastFrame)/1000);lastFrame=now;
  step(dt);
  if(!S||!ground){requestAnimationFrame(draw);return}
@@ -508,7 +519,7 @@ cv.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);pinch0=null});
 cv.addEventListener('wheel',e=>{e.preventDefault();cam.z=Math.min(2.4,Math.max(.4,cam.z*(e.deltaY<0?1.1:0.9)))},{passive:false});
 addEventListener('resize',resize);
 function hitTest(cx,cy){
- const wx=(cx-innerWidth/2-cam.x)/cam.z,wy=(cy-innerHeight/2-cam.y)/cam.z;
+ const wx=(cx-vw/2-cam.x)/cam.z,wy=(cy-vh/2-cam.y)/cam.z;
  // pins first (they float above everything)
  for(const t of S.city.tiles){if(!pinFor(t,0))continue;const r=blockRect(t),py=pinY(r),s=1/Math.max(.75,Math.min(1.4,cam.z));if(Math.abs(wx-r.cx)<34*s&&wy<py&&wy>py-58*s)return t}
  const order=S.city.tiles.slice().sort((a,b)=>(b.x+b.y)-(a.x+a.y));
@@ -520,7 +531,8 @@ function tap(cx,cy){const t=hitTest(cx,cy);if(!t){sel=null;$('card').classList.r
 
 /* ---------------- time ---------------- */
 let acc=0,modalOpen=false,rushOn=false,lastSave=0,lastPanel=0,touchT=0;
-const running=()=>S&&S.speed>0&&!modalOpen&&!rushOn&&!$('setup').classList.contains('on');
+const waiting=()=>!S.shops.length&&!S.stats.rev&&!S.months.length; // nothing happens until you sign your first lease
+const running=()=>S&&S.speed>0&&!waiting()&&!modalOpen&&!rushOn&&!$('setup').classList.contains('on');
 function hourLen(){return BASE/Math.max(1,S.speed)/(W.anyOpen(S,S.t%24)?1:6)}
 function step(dt){
  if(!S)return;
@@ -532,7 +544,7 @@ function step(dt){
 /* ---------------- never a dull minute ---------------- */
 // something small every 60 to 90 real seconds at any speed: drama, a thing to tap, or a buzzing phone
 const MO={t:0,next:24,tap:null};
-function moVars(s,e){const p=they(),cap=x=>x[0].toUpperCase()+x.slice(1),r=(S.rivals||[]).find(r=>r.type===s.type),A=MOMENTS.NAMES;return{n:any(A),e:e?esc(e.name):'Someone',shop:esc(s.name),me:esc(S.founder),they:p[0],them:p[1],their:p[2],They:cap(p[0]),boss:esc(r?W.bossOf(r):any(W.BOSSES[s.type||'pizza']))}}
+function moVars(s,e){const p=they(),cap=x=>x[0].toUpperCase()+x.slice(1),r=(S.rivals||[]).find(r=>r.type===s.type),mine=S.shops.flatMap(s=>s.emps.map(e=>e.name)),A=MOMENTS.NAMES.filter(n=>!mine.includes(n));return{n:any(A),e:e?esc(e.name):'Someone',shop:esc(s.name),me:esc(S.founder),they:p[0],them:p[1],their:p[2],They:cap(p[0]),boss:esc(r?W.bossOf(r):any(W.BOSSES[s.type||'pizza']))}}
 function fresh(list,tag,ok){S.seen=S.seen||{};const a=list.map((x,i)=>i).filter(i=>ok(list[i]));if(!a.length)return -1;const u=S.seen[tag]=(S.seen[tag]||[]).filter(i=>a.includes(i)),left=a.filter(i=>!u.includes(i)),i=any(left.length?left:a);if(!left.length)S.seen[tag]=[];S.seen[tag].push(i);return i}
 function momentTick(dt){
  if(!S.shops.length||S.tour!=null||tipNow)return;
@@ -540,9 +552,13 @@ function momentTick(dt){
  MO.t+=dt;if(MO.t<MO.next||panelTab)return;const s=any(S.shops);if(!W.isOpen(s,S.t%24)&&Math.random()<.97&&MO.t<MO.next+14)return;
  MO.t=0;MO.next=(S.diff==='br'?55:60)+Math.random()*30;const br=S.diff==='br',x=Math.random(),fits=m=>(!m.t||m.t===s.type)&&(!m.emp||s.emps.length);if(!S.popups){phoneNew(s,fits);return}
  if(x<(br?.45:.25))tapNew(s,fits);else if(x<(br?.75:.52))phoneNew(s,fits);else dramaNew(s,fits)}
+const chips=(c,n)=>{const L=[...(c?[[`${c>0?'+':'−'}${$m(Math.abs(c))}`,c>0]]:[]),...n];return L.length?`<div class="fx">${L.map(([t,g])=>`<span class="${g===null?'hm':g?'up':'dn'}">${esc(t)}</span>`).join('')}</div>`:'<div class="fx"><span class="hm">No harm done</span></div>'};
+// some choices are a gamble: o[4] = [chance it goes the other way, what happens, effects]
+function choose(sh,o,em){const alt=o[4]&&Math.random()<(S.diff==='br'?o[4][0]*.6:o[4][0]),x=W.impact(S,sh,{...((alt?o[4][2]:o[2])||{}),e:em&&em.id});return{...x,text:alt?o[4][1]:o[1]}}
+function echoes(){while(S.echo&&S.echo.length){const e=S.echo.shift();if(S.popups)queueModal(()=>sheet(`<h2>Remember that?</h2><p class="quote">${esc(e.text)}</p>${chips(e.c,e.n)}<button class="btn pri wide" data-act="ok">${any(['I do now','Of course','Noted'])}</button>`))}}
 function tapNew(s,fits){const m=MOMENTS.TAPS[fresh(MOMENTS.TAPS,'tap',fits)];if(!m)return;const max=S.diff==='br'?16:S.diff==='n'?11:8;MO.tap={m,s,left:max,max};sel=null;$('card').classList.remove('on');$('tapme').innerHTML=`<button data-act="tapme"><span>${m.x}</span><em>Tap!</em><i></i></button>`;$('tapme').classList.add('on')}
 function hideTapme(){MO.tap=null;$('tapme').classList.remove('on')}
-function tapDone(hit){const {m,s}=MO.tap;hideTapme();const c=W.applyMoment(S,s,hit?m.fx:S.diff==='br'?null:m.nf);toast((hit?m.y:m.no)+(c?` ${c>0?'+':'−'}${$m(Math.abs(c))}`:''),hit?'good':'bad');if(hit&&c>0){const t=W.tile(S,s.x,s.y),r=blockRect(t);floats.push({X:r.cx,Y:pinY(r)-60,s:'+'+$m(c),t:performance.now()})}hud()}
+function tapDone(hit){const {m,s}=MO.tap;hideTapme();const x=W.impact(S,s,hit?m.fx:S.diff==='br'?null:m.nf),c=x.c;toast([hit?m.y:m.no,c?`${c>0?'+':'−'}${$m(Math.abs(c))}.`:'',...x.n.map(n=>n[0]+'.')].filter(Boolean).join(' '),hit?'good':'bad');if(hit&&c>0){const t=W.tile(S,s.x,s.y),r=blockRect(t);floats.push({X:r.cx,Y:pinY(r)-60,s:'+'+$m(c),t:performance.now()})}hud()}
 function phoneNew(s,fits){const i=fresh(MOMENTS.PHONE,'phone',fits);if(i<0)return;const D=MOMENTS.PHONE[i],p=person(D.w),v=moVars(s);S.feed=(S.feed||[]).concat({id:S.nextId++,i,t:S.t,v,s:s.id}).slice(-24);$('dotNews').classList.add('on');const el=$('ping');el.innerHTML=`<span class="av" style="background:${p[2]};color:#fff">${p[1]}</span><span><b>${esc(p[0])}${D.k==='post'?' posted':''}</b>${MOMENTS.fill(D.x,v)}</span>`;el.classList.add('on');clearTimeout(MO.pt);MO.pt=setTimeout(()=>el.classList.remove('on'),9000)}
 function dramaNew(s,fits){const staff=s.emps.length&&Math.random()<.45,list=staff?MOMENTS.STAFF:MOMENTS.DRAMA,m=list[fresh(list,staff?'staff':'drama',fits)];if(!m)return;const e=s.emps.length?any(s.emps):null,v=moVars(s,e);MO.d={m,v,s,e};
  queueModal(()=>sheet(`<h2>${MOMENTS.fill(m.h,v)}</h2><p class="quote">${MOMENTS.fill(m.x,v)}</p>${m.o.map((o,i)=>`<button class="opt" data-act="dramaPick" data-i="${i}">${MOMENTS.fill(o[0],v)}${o[3]?'<span class="sh">🤫 SHADY</span>':''}</button>`).join('')}`))}
@@ -565,7 +581,7 @@ function oneHour(){
  if(fresh.length&&panelTab!=='news')$('dotNews').classList.add('on');
  if(S.months.length>months)queueModal(()=>monthModal(S.months[S.months.length-1]));
  if(S.style==='story'&&storyKey()!==story)queueModal(storyModal);
- if(S.queue.length)queueModal(eventModal);
+ if(S.queue.length)queueModal(eventModal);echoes();
  hud();
 }
 
@@ -655,8 +671,8 @@ function shopPanel(){
  <div class="sec"><div class="row"><div class="lab"><b style="font-size:18px">${esc(s.name)}</b><small>${T.label} · ${ZONE[W.zone(s.x,s.y)]} · open ${hrs(T.open)}–${hrs(T.close)} · ${s.own?'you own the building':`rent ${$m(s.rent)}/mo`}</small></div><div class="big" style="font-size:22px">${W.stars(s)}★</div></div>
   <div class="kpis" style="margin-top:8px"><div class="kpi"><small>${cap1(T.units)} today</small><b>${num(s._d||0)}</b></div><div class="kpi"><small>Walked out today</small><b class="${(s._l||0)>0?'neg':''}">${num(s._l||0)}</b></div>
   <div class="kpi"><small>Can serve per hour</small><b>${cap}</b></div><div class="kpi"><small>People who know you</small><b>${Math.round(s.aw)}%</b></div></div>
-  <p class="note">${starNote(s)}</p>
-  ${lostPct>15?`<p class="note" style="color:var(--bad)">Yesterday ${lostPct}% of customers left because the line was too long. Hire another ${T.worker} or upgrade the ${T.gear.toLowerCase()}.</p>`:''}${rush}</div>
+  <p class="note">${starNote(s)}</p>${W.buffsOf(S,s).length?`<div class="fx" style="margin-top:8px">${W.buffsOf(S,s).map(b=>`<span class="${b.k>1?'up':'dn'}">${b.k>1?'+':'−'}${Math.round(Math.abs(b.k-1)*100)}% customers · ${esc(b.why)} · ${Math.max(1,Math.ceil((b.until-S.t)/24))} day${b.until-S.t>24?'s':''} left</span>`).join('')}</div>`:''}
+  ${lostPct>15&&s.age!=null&&s.age<21&&!s.emps.length?`<p class="note">Yesterday ${lostPct}% of customers didn’t wait. One busy day isn’t a reason to put somebody on payroll. If it keeps happening after a few weeks, THEN hire.</p>`:lostPct>15?`<p class="note" style="color:var(--bad)">Yesterday ${lostPct}% of customers left because the line was too long. Hire another ${T.worker} or upgrade the ${T.gear.toLowerCase()}.</p>`:''}${rush}</div>
  <div class="sec"><h4>Menu</h4>
   <div class="row"><div class="lab">Price per ${T.unit}<small>Most people expect about ${$m(T.ref)}</small></div><div class="step"><button data-act="price" data-d="-1" aria-label="Lower price">−</button><b>${$m(s.price)}</b><button data-act="price" data-d="1" aria-label="Raise price">+</button></div></div>
   <div class="seg" style="margin-top:6px">${T.qual.map((x,i)=>`<button class="${i===s.q?'on':''}" data-act="qual" data-q="${i}">${x.name}<small>${$m(x.cogs)} each</small></button>`).join('')}</div>
@@ -816,7 +832,7 @@ function goalsPanel(){
  return `<div class="sec"><h4>Sandbox</h4><p style="margin:0">No script, just you and the city. Milestones to chase:</p></div><ul class="steps" style="margin-top:10px">${M.map(([g,d])=>`<li class="${d?'done':''}"><span class="ck">${d?'✓':''}</span><div>${g}</div></li>`).join('')}</ul>`;
 }
 function person(k){return MOMENTS.PEOPLE[k]||['Unknown','?','#555']}
-function phoneBox(){const F=S.feed||[];return F.slice().reverse().slice(0,14).map(f=>{const D=MOMENTS.PHONE[f.i];if(!D)return '';const p=person(D.w),v=f.v;return `<div class="msg"><span class="av" style="background:${p[2]}">${p[1]}</span><div><b>${esc(p[0])}</b> <small>${D.k==='post'?'posted':'texted you'} · ${dayStr(f.t)}</small><p>${MOMENTS.fill(D.x,v)}</p>${f.d==null?`<div class="rp">${D.o.map((o,i)=>`<button data-act="phoneR" data-f="${f.id}" data-i="${i}">${MOMENTS.fill(o[0],v)}</button>`).join('')}</div>`:`<div class="did"><b>${MOMENTS.fill(D.o[f.d][0],v)}</b><br>${MOMENTS.fill(D.o[f.d][1],v)}${f.c?` <b class="${f.c>0?'pos':'neg'}">${f.c>0?'+':'−'}${$m(Math.abs(f.c))}</b>`:''}</div>`}</div></div>`}).join('')}
+function phoneBox(){const F=S.feed||[];return F.slice().reverse().slice(0,14).map(f=>{const D=MOMENTS.PHONE[f.i];if(!D||(f.d!=null&&!D.o[f.d]))return '';const p=person(D.w),v=f.v;return `<div class="msg"><span class="av" style="background:${p[2]}">${p[1]}</span><div><b>${esc(p[0])}</b> <small>${D.k==='post'?'posted':'texted you'} · ${dayStr(f.t)}</small><p>${MOMENTS.fill(D.x,v)}</p>${f.d==null?`<div class="rp">${D.o.map((o,i)=>`<button data-act="phoneR" data-f="${f.id}" data-i="${i}">${MOMENTS.fill(o[0],v)}</button>`).join('')}</div>`:`<div class="did"><b>${MOMENTS.fill(D.o[f.d][0],v)}</b><br>${MOMENTS.fill(f.r||D.o[f.d][1],v)}${chips(f.c||0,f.n||[])}</div>`}</div></div>`}).join('')}
 function newsPanel(){
  const dt=t=>`${dayStr(t)} · ${hourStr(t%24)}`;
  return `${phoneBox()}<h4 style="margin:14px 4px 8px;color:var(--dim);font-size:13px">WHAT HAPPENED</h4><ul class="news">${S.log.slice(0,80).map(l=>`<li class="${l.kind}"><i></i><div>${esc(l.text)}<small>${dt(l.t)}</small></div></li>`).join('')}</ul>`;
@@ -1068,7 +1084,7 @@ document.addEventListener('click',e=>{
   case 'ivEnd':{const v=W.endInterview(S,IV.id,IV.m),c=S.board.find(c=>c.id===IV.id);save();sheet(`<h2>You read ${v.right} of ${v.qs.length} right</h2><p class="quote">${esc(v.verdict)}</p>${v.qs.filter(q=>q.bad||!q.got).map(q=>`<p style="font-size:14px"><b style="color:${q.got?'var(--money)':'var(--bad)'}">${q.bad?q.got?'Caught it':'You missed it':'That one was honest'}:</b> “${esc(q.a)}” ${esc(q.why||'')}</p>`).join('')}${(no=>`<button class="btn ${no?'':'pri'} wide" data-act="ivHire" data-c="${c.id}" style="order:${no?2:1}">Hire ${esc(c.name)}${no?' anyway':''}</button><button class="btn ${no?'pri':''} wide" data-act="ok" style="order:${no?1:2}">Pass</button>`)(/Hard pass/.test(v.verdict))}`);break}
   case 'ivHire':{const x=W.hire(S,shopSel,+b.dataset.c);fail(x);if(x.ok)toast(`${x.e.name} starts tomorrow.`,'good');doneModal();break}
   case 'buyBldg':{const sh=S.shops.find(x=>x.id===id),q=W.buildingTerms(S,sh);queueModal(()=>sheet(`<h2>Buy the building?</h2><p>${$m(q.down)} today, then ${$m(q.pmt)} a month for 20 years. No more rent at ${esc(sh.name)}, and you get your ${$m(sh.deposit)} deposit back.</p>${S.cash-q.down<8000?'<p class="note" style="color:var(--gold)">That leaves you light on cash. Payroll doesn’t accept bricks.</p>':''}<button class="btn pri wide" data-act="buyDo" data-id="${id}">Sign the papers</button><button class="btn wide" data-act="ok">Not yet</button>`));break}
-  case 'buyDo':{const x=W.buyBuilding(S,id);save();sheet(x.ok?'<h2>You’re a property owner 🔑</h2><p class="quote">No landlord. No rent. If the toilet breaks at 2 AM, that’s you, babe.</p><button class="btn pri wide" data-act="ok">Worth it</button>':`<h2>Not yet</h2><p class="quote">${esc(x.msg)}</p><button class="btn pri wide" data-act="ok">OK</button>`);hud();break}
+  case 'buyDo':{const x=W.buyBuilding(S,id);save();sheet(x.ok?'<h2>You’re a property owner 🔑</h2><p class="quote">No landlord. No rent. If the toilet breaks at 2 AM, that’s YOU.</p><button class="btn pri wide" data-act="ok">Worth it</button>':`<h2>Not yet</h2><p class="quote">${esc(x.msg)}</p><button class="btn pri wide" data-act="ok">OK</button>`);hud();break}
   case 'mkGen':{const g=b.dataset.k;MK.m=MK.touched?{...MK.m,g}:{...MK.m,...JSON.parse(JSON.stringify(START[g])),g};makerTab(MK.tab);break}
   case 'mkTab':{const y=$('mkS').querySelector('.say');if(y)y.classList.add('off')}makerTab(b.dataset.k);break;
   case 'mkCol':MK.m[b.dataset.f]=+b.dataset.i;markOn();makerShow();makerThumbs();break;
@@ -1082,11 +1098,11 @@ document.addEventListener('click',e=>{
   case 'codeQuick':makeCode().then(copy).then(ok=>{if(ok){b.textContent='Copied ✓ Now add the icon';toast('Your game is copied.','good')}else codeModal()});break;
   case 'codeIn':restoreModal();break;
   case 'codeDo':restoreCode();break;
-  case 'fb':sheet('<h2>Tell me everything</h2><p>What’s fun, what’s broken, what made you scream. Your mode, game day and cash get added so I know what you were up to.</p><textarea class="code" id="fbT" style="font:16px system-ui" placeholder="Be honest, babe"></textarea><button class="btn pri wide" data-act="fbGo">Send it</button><button class="btn wide" data-act="ok">Never mind</button>');break;
+  case 'fb':sheet('<h2>Tell me everything</h2><p>What’s fun, what’s broken, what made you scream. Your mode, game day and cash get added so I know what you were up to.</p><textarea class="code" id="fbT" style="font:16px system-ui" placeholder="Be honest. Like, really honest"></textarea><button class="btn pri wide" data-act="fbGo">Send it</button><button class="btn wide" data-act="ok">Never mind</button>');break;
   case 'fbGo':feedback();break;
   case 'tapme':if(MO.tap)tapDone(true);break;
-  case 'dramaPick':{const {m,v,s:sh,e:em}=MO.d,o=m.o[+b.dataset.i],c=W.applyMoment(S,sh,{...o[2],e:em&&em.id});save();hud();sheet(`<h2>${c?`<span class="${c>0?'pos':'neg'}">${c>0?'+':'−'}${$m(Math.abs(c))}</span>`:MOMENTS.fill(m.h,v)}</h2><p class="quote">${MOMENTS.fill(o[1],v)}</p><button class="btn pri wide" data-act="ok">${any(['Next','Iconic','Back to it','Anyway'])}</button>`);break}
-  case 'phoneR':{const f=(S.feed||[]).find(f=>f.id===+b.dataset.f);if(!f||f.d!=null)break;const sh=S.shops.find(x=>x.id===f.s)||S.shops[0];f.d=+b.dataset.i;if(sh)f.c=W.applyMoment(S,sh,MOMENTS.PHONE[f.i].o[f.d][2]);save();hud();renderPanel(true);break}
+  case 'dramaPick':{const {m,v,s:sh,e:em}=MO.d,x=choose(sh,m.o[+b.dataset.i],em);W.note(S,`${MOMENTS.fill(m.h,v)}: ${MOMENTS.fill(x.text,v)}`,x.c<0?'bad':'info');save();hud();sheet(`<h2>${MOMENTS.fill(m.h,v)}</h2><p class="quote">${MOMENTS.fill(x.text,v)}</p>${chips(x.c,x.n)}<button class="btn pri wide" data-act="ok">${any(['Next','Okay THEN','Back to it','Moving on'])}</button>`);break}
+  case 'phoneR':{const f=(S.feed||[]).find(f=>f.id===+b.dataset.f);if(!f||f.d!=null)break;const sh=S.shops.find(x=>x.id===f.s)||S.shops[0];f.d=+b.dataset.i;if(sh){const x=choose(sh,MOMENTS.PHONE[f.i].o[f.d]);f.c=x.c;f.n=x.n;f.r=x.text}save();hud();renderPanel(true);break}
   case 'shareGame':shareGame();break;
   case 'home':homeModal();break;
   case 'help':queueModal(helpModal);break;
@@ -1135,86 +1151,109 @@ $('goal').onclick=()=>openPanel('goals');
 
 function storyCheck(){if(S.style!=='story')return;const k=storyKey();W.checkStory(S);if(storyKey()!==k){queueModal(storyModal);hud()}}
 /* ---------------- rush mini-game ---------------- */
-/* ---------------- the rush: tickets and a register ---------------- */
-// g = menu tab, s = words a picky customer might use ("something with tequila")
-const MENU={
- bar:{board:'bar',charge:'Send & charge',tabs:['Classics','Fun','Easy','Shots & beer'],mods:['No ice','Double','Extra lime','Light','Spicy'],items:{
-  marg:['Margarita',0,'tequila'],oldf:['Old fashioned',0,'whiskey'],mart:['Martini',0,'gin or vodka'],negroni:['Negroni',0,'something bitter'],wsour:['Whiskey sour',0,'whiskey'],cosmo:['Cosmo',0,'something pink'],
-  espr:['Espresso martini',1,'caffeine'],mojito:['Mojito',1,'rum'],spritz:['Orange spritz',1,'something bitter'],pina:['Piña colada',1,'rum'],daiq:['Strawberry daiquiri',1,'something frozen'],paloma:['Paloma',1,'tequila'],mule:['Mule',1,'gin or vodka'],
-  liit:['Long Island',2,'bad decisions'],rumc:['Rum & cola',2,'rum'],vsoda:['Vodka soda',2,'gin or vodka'],gt:['Gin & tonic',2,'gin or vodka'],bloody:['Bloody Mary',2,'a vegetable'],mock:['Cherry mocktail',2,'no alcohol'],
-  tequila:['Tequila shot',3,'tequila'],lemond:['Lemon drop',3,'a shot, but cute'],beer:['Draft beer',3,'a beer'],wine:['Red wine',3,'wine'],champ:['Champagne',3,'something bubbly']},
-  easy:['marg','beer','wine','espr','vsoda','tequila','cosmo','mojito']},
- pizza:{board:'pizza',charge:'Fire & charge',tabs:['Pizzas','Sides'],mods:['Extra cheese','Well done','Gluten free','Light sauce','Half size'],items:{
-  p_pep:['Pepperoni',0,'meat'],p_cheese:['Cheese',0,'no surprises'],p_marg:['Margherita',0,'something fancy'],p_veg:['Veggie',0,'vegetables'],p_haw:['Hawaiian',0,'an argument'],p_meat:['Meat lovers',0,'meat'],p_mush:['Mushroom',0,'vegetables'],p_white:['White pie',0,'something fancy'],
-  knots:['Garlic knots',1,'a snack'],wings:['Wings',1,'something spicy'],salad:['Caesar salad',1,'vegetables'],tira:['Tiramisu',1,'dessert']},easy:['p_pep','p_cheese','p_marg','p_haw','knots','wings']},
- boutique:{board:'boutique',charge:'Bag & charge',tabs:['Dresses & tops','Coats & bottoms','Shoes & bags','Extras'],mods:['Size S','Size M','Size L','Size XL','Gift wrap'],items:{
-  slip:['Satin slip dress',0,'a dress'],gown:['Sequin gown',0,'a dress'],sun:['Sundress',0,'a dress'],blouse:['Silk blouse',0,'something for work'],pblaz:['Pink blazer',0,'something for work'],
-  trench:['Trench coat',1,'a coat'],moto:['Moto jacket',1,'a coat'],bjean:['High-waist jeans',1,'pants'],skirt:['Pleated skirt',1,'something for work'],
-  rheel:['Red heels',2,'shoes'],boots:['Tall boots',2,'shoes'],kicks:['Chunky sneakers',2,'shoes'],cbag:['Chain bag',2,'a bag'],tote:['Big tote',2,'a bag'],clutch:['Red clutch',2,'a bag'],
-  bshade:['Shades',3,'an accessory'],hat:['Sun hat',3,'an accessory'],scarf:['Silk scarf',3,'an accessory'],ghoop:['Gold hoops',3,'something shiny'],pearl:['Pearls',3,'something shiny'],watch:['Gold watch',3,'something shiny'],dring:['The ring',3,'something shiny'],belt:['Leather belt',3,'an accessory'],perf:['Perfume',3,'a gift']},easy:['slip','bjean','rheel','cbag','bshade','moto','kicks','ghoop']}};
-// a whole look for an occasion: any item that fits each piece counts
-const LOOKS=[['First date','a dress','shoes'],['Job interview','something for work','a bag'],['Gala','a dress','shoes','something shiny'],['Brunch','pants','a bag'],['Seeing my ex','a dress','something shiny'],['Hill internship','something for work','shoes'],['Airport','a coat','an accessory']];
-const mart=k=>`art/menu/${k}.webp`,icon=(k,sz)=>`<img src="${mart(k)}" data-k="${k}" alt="" draggable="false" style="width:${sz}px;height:${sz}px">`;
-function preloadRush(){for(const m of Object.values(MENU))for(const k in m.items){const i=new Image();i.src=mart(k)}}
-const WHO=['Earl','Priya','A Hill staffer','Two nurses','A soccer mom','Brett\u2019s intern','A lobbyist','The mail carrier','A tourist','Marisol','A first date','Some lawyers','A bachelorette party','Your old boss'];
+/* ---------------- the rush: read the ticket, MAKE it, charge it ---------------- */
+// ing: what's on the shelf (in shelf order). items: name, then what goes in it. Each rush picks a short menu so the whole shelf fits on one screen.
+const KIT={
+ bar:{board:'traybar',verb:'Shake it',ing:{vodka:'Vodka',gin:'Gin',rum:'Rum',tequila:'Tequila',whiskey:'Whiskey',triple:'Orange liqueur',bitter:'Red bitter',coffee:'Coffee liqueur',cran:'Cranberry',tomj:'Tomato juice',ginger:'Ginger beer',soda:'Soda',cola:'Cola',coco:'Coconut',lime:'Lime',lemon:'Lemon',orange:'Orange',pine:'Pineapple',straw:'Strawberry',mint:'Mint',cherry:'Cherry',olive:'Olives',salt:'Salt rim',beer:'Draft beer',wine:'Red wine',champ:'Champagne'},items:{
+  marg:['Margarita','tequila triple lime salt'],oldf:['Old fashioned','whiskey bitter orange'],mart:['Martini','gin olive'],negroni:['Negroni','gin bitter orange'],wsour:['Whiskey sour','whiskey lemon cherry'],cosmo:['Cosmo','vodka triple cran lime'],espr:['Espresso martini','vodka coffee'],mojito:['Mojito','rum mint lime soda'],spritz:['Orange spritz','bitter soda orange'],pina:['Piña colada','rum coco pine'],daiq:['Strawberry daiquiri','rum straw lime'],paloma:['Paloma','tequila soda lime salt'],mule:['Mule','vodka ginger lime'],liit:['Long Island','vodka gin rum tequila cola'],rumc:['Rum & cola','rum cola lime'],vsoda:['Vodka soda','vodka soda lime'],gt:['Gin & tonic','gin soda lime'],bloody:['Bloody Mary','vodka tomj olive'],mock:['Cherry mocktail','cran soda cherry'],tequila:['Tequila shot','tequila lime salt'],lemond:['Lemon drop','vodka lemon triple'],beer:['Draft beer','beer'],wine:['Red wine','wine'],champ:['Champagne','champ']},grab:['beer','wine','champ'],easy:['mart','espr','rumc','vsoda','spritz','daiq','mule','beer','wine']},
+ pizza:{board:'pie',verb:'Bake it',ing:{pep:'Pepperoni',saus:'Sausage',bacon:'Bacon',ham:'Ham',cheese:'Extra cheese',mozz:'Fresh mozz',ric:'Ricotta',shroom:'Mushroom',pepper:'Green pepper',onion:'Red onion',tom:'Tomato',olive:'Olives',spin:'Spinach',basil:'Basil',garlic:'Garlic',pine:'Pineapple',jal:'Jalapeño',chili:'Chili',knots:'Garlic knots',wings:'Wings',salad:'Caesar salad',tira:'Tiramisu'},items:{
+  p_pep:['Pepperoni','pep cheese'],p_marg:['Margherita','mozz tom basil'],p_veg:['Veggie','pepper onion tom olive'],p_haw:['Hawaiian','ham pine'],p_meat:['Meat lovers','pep saus bacon'],p_mush:['Mushroom','shroom garlic'],p_white:['White pie','ric spin garlic'],p_cheese:['Extra cheese','cheese mozz'],
+  x_hot:['The Regret','saus jal chili'],x_ex:['The Ex','olive onion chili'],x_brunch:['The Brunch','bacon spin mozz'],x_earl:['The Earl','pep onion jal'],
+  knots:['Garlic knots','knots'],wings:['Wings','wings'],salad:['Caesar salad','salad'],tira:['Tiramisu','tira']},grab:['knots','wings','salad','tira'],easy:['p_pep','p_haw','p_mush','p_cheese','p_marg','knots','wings']},
+ boutique:{board:'rack',verb:'Bag it',ing:{slip:'Satin slip',gown:'Sequin gown',sun:'Sundress',blouse:'Silk blouse',pblaz:'Pink blazer',trench:'Trench coat',moto:'Moto jacket',bjean:'Jeans',skirt:'Pleated skirt',rheel:'Red heels',boots:'Tall boots',kicks:'Sneakers',cbag:'Chain bag',tote:'Big tote',clutch:'Red clutch',hat:'Sun hat',bshade:'Shades',scarf:'Silk scarf',ghoop:'Gold hoops',pearl:'Pearls',watch:'Gold watch',dring:'The ring',belt:'Belt',perf:'Perfume'},items:{
+  l_date:['First date','slip rheel ghoop'],l_gala:['Gala','gown rheel clutch dring'],l_brunch:['Brunch','sun hat tote'],l_job:['Job interview','pblaz bjean watch'],l_air:['Airport look','trench kicks bshade'],l_girls:['Girls’ night','moto skirt boots'],l_ex:['Seeing my ex','gown bshade perf'],l_hill:['Hill internship','blouse skirt watch'],l_wed:['Wedding guest','sun rheel pearl'],l_err:['Errands','bjean blouse kicks'],l_mom:['Meeting his mom','blouse skirt pearl'],l_show:['Concert','moto bjean boots'],l_boss:['Quitting my job','pblaz skirt rheel'],l_rain:['Rainy day','trench boots scarf']},grab:[],easy:['l_date','l_brunch','l_air','l_err','l_girls','l_wed']}};
+// for "style me" customers: any piece from each group works
+const KIND={dress:['a dress','slip gown sun'],top:['a top','blouse pblaz moto trench'],bottom:['a bottom','bjean skirt'],shoe:['shoes','rheel boots kicks'],extra:['an accessory','hat bshade scarf ghoop pearl watch dring belt cbag tote clutch perf']};
+const STYLE=[['Surprise me','dress shoe extra'],['Something cute','top bottom shoe'],['I trust you','top bottom extra'],['Make me hot','dress shoe']];
+const kindOf=k=>Object.keys(KIND).find(g=>KIND[g][1].split(' ').includes(k));
+const ONMENU='beer wine champ knots wings salad tira slip gown sun blouse pblaz trench moto bjean skirt rheel boots kicks cbag tote clutch hat bshade scarf ghoop pearl watch dring belt perf'.split(' ');
+const mart=k=>`art/menu/${k}.webp`,rart=k=>ONMENU.includes(k)?mart(k):`art/rush/${k}.webp`,icon=(k,sz)=>`<img src="${rart(k)}" data-k="${k}" alt="" draggable="false" style="width:${sz}px;height:${sz}px">`;
+const DONEART=k=>k.startsWith('x_')?'p_meat':k;
+function preloadRush(){const go=u=>{const i=new Image();i.src=u};for(const [t,m] of Object.entries(KIT)){for(const k in m.ing)go(rart(k));if(t!=='boutique')for(const k in m.items)if(!k.startsWith('x_'))go(mart(k))}for(const k of ['pizza','tray','shaker','rack'])go(`art/rush/${k}.webp`)}
+const WHO=['Earl','Priya','A Hill staffer','Two nurses','A soccer mom','Somebody’s intern','A lobbyist','The mail carrier','A tourist','A first date','Your old boss'];
+const HOW={bar:['Tap a ticket. That’s who you’re serving','Tap what goes in the drink. The recipe is right there','Shake it, then charge them'],pizza:['Tap a ticket. That’s who you’re feeding','Put on the toppings. The recipe is right there','Bake it, then charge them'],boutique:['Tap a ticket. That’s who you’re dressing','Pull the pieces and hang the look','Bag it, then charge them']};
 let R=null;
-const any=a=>a[Math.floor(Math.random()*a.length)];
+const any=a=>a[Math.floor(Math.random()*a.length)],shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const GROUPS=['A bachelorette party','Some lawyers','The softball team','A birthday party','An entire office','A film crew','Somebody’s family reunion','A Hill staffer’s whole team'];
+const customer=big=>{if(big)return any(GROUPS);const mine=S.shops.flatMap(s=>s.emps.map(e=>e.name));return any(Math.random()<.5?MOMENTS.NAMES.filter(n=>!mine.includes(n)):WHO)};
+function tonight(M,br,fb){const cap=br?8:12,want=br?5:fb?8:6,L=[],ing=new Set();let grabs=0;
+ for(const k of shuffle(br?M.easy:Object.keys(M.items))){if(L.length>=want)break;const g=M.grab.includes(k);if(g&&grabs>=(br?1:2))continue;const n=M.items[k][1].split(' ').filter(x=>!ing.has(x));if(ing.size+n.length>cap)continue;n.forEach(x=>ing.add(x));L.push(k);if(g)grabs++}
+ return{menu:L,shelf:Object.keys(M.ing).filter(k=>ing.has(k))}}
 function startRush(id){
- const s=S.shops.find(x=>x.id===id),w=rushWin(s);if(!s||!w||!rushOpen(s))return;s.rushKey=rushDay(s)*2+w.k;
- const T=W.T_(s),M=MENU[s.type]||MENU.pizza,h=S.t%24<T.open?S.t%24+24:S.t%24,win=T.rush[w.k],left=Math.max(1,win[1]-h),sec=Math.max(9,Math.min(16,54/left)),d={br:{gap:4.2,pat:26,max:1},n:{gap:4.3,pat:24,max:3},fb:{gap:3.7,pat:20,max:4}}[S.diff];
- R={s,T,M,win,h0:h,left,sec,len:left*sec,t:0,next:.3,d,tk:[],id:0,cur:[],sel:null,tab:0,units:0,sales:0,tips:0,orders:0,missed:0,wrong:0,size:W.rushSize(S,s,left*sec/d.gap*.8),last:performance.now()};
- $('rush').className='on rz-'+(s.type||'pizza');$('rT').textContent=`${w.label}`;rushOn=true;closePanel();sel=null;$('card').classList.remove('on');hideTapme();
- $('rBake').textContent=M.charge;msg(S.diff==='br'?'Tap what they want. That’s the whole job.':'Read the ticket, ring it up, charge it.');drawMenu();drawTickets();drawCheck();$('rS').textContent='$0';requestAnimationFrame(rushLoop);
+ const s=S.shops.find(x=>x.id===id),w=rushWin(s);if(!s||!w||!rushOpen(s))return;s.rushKey=rushDay(s)*2+w.k;const type=s.type||'pizza';
+ const T=W.T_(s),M=KIT[type],br=S.diff==='br',fb=S.diff==='fb',h=S.t%24<T.open?S.t%24+24:S.t%24,win=T.rush[w.k],left=Math.max(1,win[1]-h),sec=Math.max(15,Math.min(27,84/left)),d={br:{gap:8.5,pat:70,max:1},n:{gap:10.5,pat:58,max:2},fb:{gap:8.5,pat:44,max:3}}[S.diff];
+ R={s,type,T,M,win,h0:h,left,sec,len:left*sec,t:0,next:.3,d,tk:[],id:0,cur:[],sel:null,units:0,sales:0,tips:0,orders:0,missed:0,wrong:0,made:0,peek:false,flash:null,wait:true,size:W.rushSize(S,s,left*sec/d.gap*.85),last:performance.now(),...tonight(M,br,fb)};
+ $('rush').className='on rz-'+type;$('rT').textContent=w.label;rushOn=true;closePanel();sel=null;$('card').classList.remove('on');hideTapme();$('ping').classList.remove('on');
+ msg('');drawShelf();drawTickets();drawBoard();$('rS').textContent='$0';
+ S.tips=S.tips||{};const first=!S.tips['how_'+type];S.tips['how_'+type]=1;
+ $('rCard').innerHTML=`<div><h3>${type==='boutique'?'Today’s looks':type==='bar'?'Tonight’s drinks':'Today’s menu'}</h3>${first?`<ol>${HOW[type].map(x=>`<li>${x}</li>`).join('')}</ol>`:''}<div class="rl">${R.menu.map(k=>`<div><b>${M.items[k][0]}</b><span>${M.items[k][1].split(' ').map(x=>icon(x,30)).join('')}</span></div>`).join('')}</div>${fb?'<p>Make something twice and the recipe disappears. You can peek, but they notice.</p>':''}<button id="rGo">Open the doors</button></div>`;$('rCard').className='on';$('rCard').scrollTop=0;
+ requestAnimationFrame(rushLoop);
 }
+$('rCard').addEventListener('click',e=>{if(e.target.id==='rGo'&&R){R.wait=false;$('rCard').className='';msg(S.diff==='br'?'Tap what’s glowing. You got this.':'Here they come.')}});
 // a rush builds, peaks, then lets you breathe
-const heat=()=>{const x=(R.h0+R.t/R.sec-R.win[0])/(R.win[1]-R.win[0]);return .5+1.05*Math.sin(Math.PI*Math.min(1,Math.max(0,x*.92+.04)))};
+const heat=()=>{const x=(R.h0+R.t/R.sec-R.win[0])/(R.win[1]-R.win[0]);return .6+.85*Math.sin(Math.PI*Math.min(1,Math.max(0,x*.92+.04)))};
 function newTicket(){
- const M=R.M,br=S.diff==='br',fb=S.diff==='fb',keys=br?M.easy:Object.keys(M.items),who=Math.random()<.5?any(MOMENTS.NAMES):any(WHO),L=[],used=new Set(),want=Math.max(1,Math.round(R.size*(.7+Math.random()*.6)));
- if(!br&&R.s.type==='boutique'&&Math.random()<.4){const l=any(LOOKS);l.slice(1).forEach(c=>L.push({any:c,label:c,q:1}));return finish({who,note:'Look: '+l[0],L})}
- const n=br?1:Math.min(R.d.max,Math.max(Math.ceil(want/4),1+Math.floor(Math.random()*Math.min(R.d.max,want+1))));
- for(let i=0;i<n;i++){let k=any(keys);while(used.has(k))k=any(keys);used.add(k);const it=M.items[k];if(!br&&i===0&&Math.random()<(fb?.25:.15))L.push({any:it[2],label:(R.s.type==='pizza'?'Something with ':'')+it[2],q:1});else L.push({k,label:it[0],q:1,mod:fb&&Math.random()<.4?any(M.mods):''})}
- return finish({who,L});
- function finish(t){let extra=want-t.L.length;while(extra-->0)any(t.L).q++;const pat=R.d.pat+(t.L.length-1)*5;return Object.assign(t,{id:++R.id,life:pat,max:pat,total:t.L.reduce((a,l)=>a+l.q,0)*R.s.price})}
+ const M=R.M,br=S.diff==='br',fb=S.diff==='fb',bq=R.type==='boutique',L=[],want=Math.max(1,Math.round(R.size*(.7+Math.random()*.6)));
+ const can=STYLE.filter(st=>st[1].split(' ').every(g=>R.shelf.some(x=>kindOf(x)===g)));if(bq&&!br&&can.length&&Math.random()<.35){const st=any(can);L.push({label:st[0],style:st[1].split(' '),q:1})}
+ else{const n=br||bq?1:Math.min(R.d.max,Math.max(want>3?2:1,1+Math.floor(Math.random()*R.d.max)));for(const k of shuffle(R.menu).slice(0,n)){const l={k,label:M.items[k][0],need:M.items[k][1].split(' '),q:1};if(fb&&l.need.length>2&&Math.random()<.3){const no=l.need[l.need.length-1];l.need=l.need.slice(0,-1);l.mod='No '+M.ing[no].toLowerCase()}L.push(l)}}
+ const per=l=>bq?(l.need||l.style).length:1;let extra=Math.round((want-L.reduce((a,l)=>a+per(l),0))/(bq?3:1));while(extra-->0)any(L).q++;
+ const pat=R.d.pat+(L.length-1)*16,units=L.reduce((a,l)=>a+l.q*per(l),0);return{who:customer(units>(bq?6:5)),L,id:++R.id,life:pat,max:pat,units,total:L.reduce((a,l)=>a+l.q*per(l),0)*R.s.price}
 }
 function rushLoop(now){
- if(!R)return;const dt=Math.min(.1,(now-R.last)/1000);R.last=now;R.t+=dt;R.next-=dt;const H=heat(),x=R.t/R.len;
- if(R.next<=0&&R.tk.length<4&&R.t<R.len-5){R.next=R.d.gap*(.75+Math.random()*.5)/H;R.tk.push(newTicket());if(!R.sel)pickTicket(R.tk[0].id);drawTickets()}
- let gone=false;for(const k of R.tk){k.life-=dt;if(k.life<=0){k.gone=1;gone=true;R.missed++;msg(`${k.who} gave up and left.`)}}
+ if(!R)return;const dt=Math.min(.1,(now-R.last)/1000);R.last=now;if(R.wait){requestAnimationFrame(rushLoop);return}R.t+=dt;R.next-=dt;const H=heat(),x=Math.min(1,R.t/R.len);
+ if(R.next<=0&&R.tk.length<4&&R.t<R.len-9){R.next=R.d.gap*(.8+Math.random()*.4)/H;R.tk.push(newTicket());if(!R.sel)pickTicket(R.tk[0].id);drawTickets()}
+ let gone=false;for(const k of R.tk){k.life-=dt;if(k.life<=0){k.gone=1;gone=true;R.missed++;msg(any([`${k.who} left. Out loud.`,`${k.who} gave up on you.`,`${k.who} is gone. So is that money.`]))}}
  if(gone){R.tk=R.tk.filter(k=>!k.gone);if(!R.tk.some(k=>k.id===R.sel))pickTicket(R.tk[0]&&R.tk[0].id);drawTickets()}
  document.querySelectorAll('#rTk .tk').forEach(el=>{const k=R.tk.find(t=>t.id===+el.dataset.id);if(k){const i=el.querySelector('.pat i');i.style.width=Math.max(0,100*k.life/k.max)+'%';i.style.background=k.life/k.max<.3?'#e0533d':'#2fa65a'}});
- const c=R.h0+R.t/R.sec,hh=Math.floor(c)%24,mm=Math.floor(c%1*4)*15;$('rClk').textContent=`${hh%12||12}:${String(mm).padStart(2,'0')} ${hh<12?'AM':'PM'}`;
- const lvl=x>.85?['Last few','#7ee28f']:H>1.25?['SLAMMED','#ff6b5a']:H>.9?['Busy','#ffb347']:['Warming up','#7ee28f'];$('rLvl').textContent=lvl[0];$('rLvl').style.background=lvl[1];$('rBar').style.width=100*x+'%';
- if(R.t>=R.len||(x>.9&&!R.tk.length))return endRush();
+ const c=Math.min(R.win[1],R.h0+R.t/R.sec),hh=Math.floor(c)%24,mm=Math.floor(c%1*4)*15;$('rClk').textContent=`${hh%12||12}:${String(mm).padStart(2,'0')} ${hh<12?'AM':'PM'}`;
+ const lvl=x>.85?['Last few','#7ee28f']:H>1.25?['SLAMMED','#ff6b5a']:H>.95?['Busy','#ffb347']:['Warming up','#7ee28f'];$('rLvl').textContent=lvl[0];$('rLvl').style.background=lvl[1];$('rBar').style.width=100*x+'%';
+ if((R.t>=R.len-9&&!R.tk.length)||R.t>R.len+25)return endRush(); // finish whoever is already in line
  requestAnimationFrame(rushLoop);
 }
 function msg(t){$('rMsg').textContent=t}
-function pickTicket(id){R.sel=id||null;R.cur=[];drawCheck()}
-function drawTickets(){$('rTk').innerHTML=R.tk.map(k=>`<button class="tk ${k.id===R.sel?'on':''}" data-id="${k.id}"><b>${esc(k.who)}</b>${k.note?`<em>${esc(k.note)}</em>`:''}${k.L.map(l=>`<span class="ln">${S.diff==='br'?icon(l.k,46):''}<span>${l.q>1?`<i class="q">${l.q}×</i> `:''}${esc(l.label)}${l.mod?`<u>${esc(l.mod)}</u>`:''}</span></span>`).join('')}<span class="pat"><i style="width:${100*k.life/k.max}%"></i></span></button>`).join('')||'<p class="wait">Nobody at the counter yet. Breathe.</p>'}
-function drawMenu(){const M=R.M,br=S.diff==='br';$('rTabs').style.display=br?'none':'';$('rTabs').innerHTML=M.tabs.map((t,i)=>`<button class="${i===R.tab?'on':''}" data-tabn="${i}">${t}</button>`).join('');
- $('rTops').innerHTML=(br?M.easy:Object.keys(M.items).filter(k=>M.items[k][1]===R.tab)).map(k=>`<button data-top="${k}">${icon(k,58)}<span>${M.items[k][0]}</span></button>`).join('');$('rFoot').style.display=br?'none':'';$('rTops').className=br?'big':'';$('rTops').scrollTop=0}
-const fitsLine=(c,l)=>(l.k?c.k===l.k:R.M.items[c.k][2]===l.any)&&(c.mod||'')===(l.mod||'');
-function drawCheck(){const k=R.tk.find(t=>t.id===R.sel),fb=S.diff==='fb';if(S.diff==='br'){$('rChk').style.display='none';return}$('rChk').style.display='';
- $('rChk').innerHTML=`<div class="ck1"><b>${k?'Check for '+esc(k.who):'No ticket picked'}</b><span>${k?$m(k.total):''}</span></div>${R.cur.length?R.cur.map((c,i)=>`<button data-un="${i}">${esc(R.M.items[c.k][0])}${c.mod?` · ${esc(c.mod)}`:''} <i>✕</i></button>`).join(''):`<small>${k?'Tap items below to ring them up.':'Tickets show up above.'}</small>`}${fb&&R.cur.length?`<div class="mods">${R.M.mods.map(m=>`<button data-mod="${m}" class="${R.cur[R.cur.length-1].mod===m?'on':''}">${m}</button>`).join('')}</div>`:''}`}
-function serve(k){R.tk=R.tk.filter(t=>t!==k);R.orders++;const u=k.L.reduce((a,l)=>a+l.q,0),q=k.life/k.max,tip=k.total*(S.diff==='br'?.22:.08+.17*q)*(k.miss?.5:1);R.units+=u;R.sales+=k.total;R.tips+=tip;
- msg(tip>k.total*.19?`${k.who} tipped ${$m(tip)}. Obsessed with you.`:`${k.who} tipped ${$m(tip)}.`);$('rS').textContent=$m(R.sales+R.tips);const f=document.createElement('span');f.className='pop';f.textContent='+'+$m(k.total+tip);$('rush').appendChild(f);setTimeout(()=>f.remove(),900);
- pickTicket(R.tk[0]&&R.tk[0].id);drawTickets();if(R.next>2.5&&!R.tk.length)R.next=1}
-function oops(k){R.wrong++;if(k){k.miss=1;k.life-=k.max*.15}msg(any(['That’s not what they ordered.','They’re staring at you. Read it again.','Close! Not right, but close.']));if(navigator.vibrate)try{navigator.vibrate(40)}catch(_){}}
-$('rTk').addEventListener('click',e=>{const b=e.target.closest('.tk');if(b&&R){pickTicket(+b.dataset.id);drawTickets()}});
-$('rTabs').addEventListener('click',e=>{const b=e.target.closest('[data-tabn]');if(b&&R){R.tab=+b.dataset.tabn;drawMenu()}});
-$('rTops').addEventListener('click',e=>{const b=e.target.closest('[data-top]');if(!b||!R)return;const k=b.dataset.top;
- if(S.diff==='br'){const t=R.tk.filter(t=>t.L[0].k===k).sort((a,b)=>a.life-b.life)[0];if(t)serve(t);else oops(R.tk[0]);return}
- if(!R.sel){msg('Wait for a ticket first.');return}if(R.cur.length>=6)return;R.cur.push({k,mod:''});drawCheck()});
-$('rChk').addEventListener('click',e=>{if(!R)return;const u=e.target.closest('[data-un]'),m=e.target.closest('[data-mod]');if(u)R.cur.splice(+u.dataset.un,1);else if(m){const c=R.cur[R.cur.length-1];c.mod=c.mod===m.dataset.mod?'':m.dataset.mod}else return;drawCheck()});
-$('rToss').addEventListener('click',()=>{if(!R)return;R.cur=[];drawCheck()});
-$('rBake').addEventListener('click',()=>{if(!R)return;const k=R.tk.find(t=>t.id===R.sel);if(!k)return msg('Pick a ticket first.');if(!R.cur.length)return msg('Ring something up first.');
- const need=k.L.slice().sort((a,b)=>!!a.any-!!b.any),got=R.cur.slice();let ok=need.length===got.length;for(const l of need){const i=got.findIndex(c=>fitsLine(c,l));if(i<0){ok=false;break}got.splice(i,1)}
- if(!ok)return oops(k);serve(k)});
+const tkt=()=>R.tk.find(t=>t.id===R.sel),line=()=>{const t=tkt();return t&&t.L.find(l=>!l.done)};
+function pickTicket(id){R.sel=id||null;R.cur=[];R.peek=false;drawBoard()}
+function drawTickets(){$('rTk').innerHTML=R.tk.map(k=>`<button class="tk ${k.id===R.sel?'on':''}" data-id="${k.id}"><b>${esc(k.who)}</b>${k.L.map(l=>`<span class="ln ${l.done?'ok':''}">${l.q>1?`<i class="q">${l.q}×</i> `:''}${esc(l.label)}${l.mod?`<u>${esc(l.mod)}</u>`:''}</span>`).join('')}<span class="tot">${$m(k.total)}</span><span class="pat"><i style="width:${100*k.life/k.max}%"></i></span></button>`).join('')||'<p class="wait">Nobody at the counter yet. Breathe.</p>'}
+function drawShelf(){const n=R.shelf.length;$('rTops').className=n<=8?'n8':'';$('rTops').innerHTML=R.shelf.map(k=>`<button data-top="${k}">${icon(k,54)}<span>${R.M.ing[k]}</span></button>`).join('')}
+// golden-angle scatter so every topping spreads evenly across the pie
+const SPOTS=Array.from({length:48},(_,i)=>{const a=i*2.39996,r=14+60*Math.sqrt((i+.5)/48);return[Math.cos(a)*r,Math.sin(a)*r,(i*47)%360]});
+const TOPSIZE={pep:15,shroom:15,pepper:16,onion:15,pine:13,olive:11,mozz:17,basil:14,tom:16,ham:17,saus:13,bacon:17,spin:15,ric:14,garlic:10,jal:12,cheese:19,chili:14};
+const HANGS='slip gown sun blouse pblaz trench moto bjean skirt'.split(' ');
+function onBoard(cur){const b=R.M.board,n=cur.length;
+ if(b==='pie'&&cur.some(k=>R.M.grab.includes(k)))return cur.map((k,j)=>`<img src="${rart(k)}" alt="" style="left:${50+(j-(n-1)/2)*30}%;top:50%;width:52%">`).join('');
+ if(b==='pie')return cur.map((k,j)=>Array.from({length:7},(_,i)=>{const p=SPOTS[(i*6+j)%48];return `<img src="${rart(k)}" alt="" style="left:${(50+p[0]*.4).toFixed(1)}%;top:${(50+p[1]*.4).toFixed(1)}%;width:${TOPSIZE[k]||14}%;rotate:${p[2]}deg">`}).join('')).join('');
+ if(b==='traybar'){const w=Math.min(23,72/Math.max(1,n));return '<img class="shk" src="art/rush/shaker.webp" alt="">'+cur.map((k,j)=>`<img src="${rart(k)}" alt="" style="left:${50+(j-(n-1)/2)*w}%;width:${w+3}%">`).join('')}
+ const up=cur.filter(k=>HANGS.includes(k)),dn=cur.filter(k=>!HANGS.includes(k)),put=(L,c,max)=>{const w=Math.min(max,74/Math.max(1,L.length));return L.map((k,j)=>`<img class="${c}" src="${rart(k)}" alt="" style="left:${50+(j-(L.length-1)/2)*w}%;width:${w-2}%">`).join('')};return put(up,'hang',34)+put(dn,'floor',24)}
+const known=l=>S.diff==='fb'&&l.k&&((S.known||{})[l.k]||0)>=2&&!R.peek;
+function drawBoard(){
+ const t=tkt(),l=line(),br=S.diff==='br',f=R.flash;$('rPie').className=R.M.board+(f?' done':'')+(R.M.board==='pie'&&(l&&R.M.grab.includes(l.k))?' plate':'');
+ $('rPie').innerHTML=f?(R.type==='boutique'?onBoard(f.cur):`<img class="fin" src="${mart(DONEART(f.k))}" alt="">`):onBoard(R.cur);
+ let chips='';if(l){if(l.style){const left=R.cur.map(kindOf);chips=l.style.map(g=>{const i=left.indexOf(g);if(i>=0)left.splice(i,1);return `<span class="${i>=0?'in':''}">${KIND[g][0]}</span>`}).join('')}
+  else if(known(l))chips=`<span>You know this one.</span>`;else chips=l.need.map(k=>`<span class="${R.cur.includes(k)?'in':''}">${icon(k,20)}${R.M.ing[k]}</span>`).join('')}
+ $('rChk').innerHTML=!t?'<div class="ck1"><b>No ticket yet</b></div>':l?`<div class="ck1"><b>${l.q>1?l.q+'× ':''}${esc(l.label)}${l.mod?` <u>${esc(l.mod)}</u>`:''}</b>${known(l)?'<button id="rPeek">Peek</button>':''}</div><div class="rcp">${chips}</div>`:`<div class="ck1"><b>${esc(t.who)}’s order is ready</b><span>${$m(t.total)}</span></div>`;
+ const go=$('rBake');go.textContent=t&&!l?`Charge ${$m(t.total)}`:R.M.verb;go.className=t&&!l?'pay':'';$('rFoot').style.display=br?'none':'';
+ document.querySelectorAll('#rTops button').forEach(b=>{const k=b.dataset.top;b.classList.toggle('on',R.cur.includes(k));b.classList.toggle('glow',br&&!!l&&!!l.need&&l.need.includes(k)&&!R.cur.includes(k))})}
+const rightOne=l=>{if(l.style){const left=R.cur.map(kindOf);return left.length===l.style.length&&l.style.every(g=>{const i=left.indexOf(g);if(i<0)return false;left.splice(i,1);return true})}return R.cur.length===l.need.length&&l.need.every(k=>R.cur.includes(k))};
+function makeIt(){const t=tkt(),l=line();if(!t||!l)return;l.done=1;R.made++;if(l.k){S.known=S.known||{};S.known[l.k]=(S.known[l.k]||0)+1}
+ const f=R.flash={k:l.k,cur:R.cur};R.cur=[];R.peek=false;const last=!line();msg(last?any(['That’s the whole order. Charge them.','Beautiful. Now get PAID.','Done. Take their money.']):any(['One down.','Gorgeous. Next one.','Who taught you that? Keep going.']));drawTickets();drawBoard();
+ if(S.diff==='br'&&last)setTimeout(()=>{if(R&&R.tk.includes(t))serve(t)},420);setTimeout(()=>{if(R&&R.flash===f){R.flash=null;drawBoard()}},620)}
+function serve(k){R.tk=R.tk.filter(t=>t!==k);R.orders++;const q=k.life/k.max,tip=k.total*(S.diff==='br'?.22:.09+.18*q)*(k.miss?.5:1);R.units+=k.units;R.sales+=k.total;R.tips+=tip;
+ msg(tip>k.total*.2?any([`${k.who} tipped ${$m(tip)}. As they SHOULD.`,`${k.who} left ${$m(tip)}. Marry them.`,`${$m(tip)} from ${k.who}. That’s a good person.`]):`${k.who} tipped ${$m(tip)}.`);$('rS').textContent=$m(R.sales+R.tips);const f=document.createElement('span');f.className='pop';f.textContent='+'+$m(k.total+tip);$('rush').appendChild(f);setTimeout(()=>f.remove(),900);
+ pickTicket(R.tk[0]&&R.tk[0].id);drawTickets();if(R.next>2.5&&!R.tk.length)R.next=1.2}
+function oops(k){R.wrong++;if(k){k.miss=1;k.life-=k.max*.12}msg(any(['That’s NOT what they ordered.','Read the ticket. Then read it again.','Like, no. Look at the recipe.']));$('rPie').classList.remove('no');void $('rPie').offsetWidth;$('rPie').classList.add('no');if(navigator.vibrate)try{navigator.vibrate(40)}catch(_){}}
+$('rTk').addEventListener('click',e=>{const b=e.target.closest('.tk');if(b&&R&&+b.dataset.id!==R.sel){pickTicket(+b.dataset.id);drawTickets()}});
+$('rTops').addEventListener('click',e=>{const b=e.target.closest('[data-top]');if(!b||!R||R.wait)return;const k=b.dataset.top,l=line();if(!tkt())return msg('Nobody ordered yet. Relax.');if(!l)return msg('That order is ready. Charge them!');R.flash=null;
+ if(S.diff==='br'){if(!l.need.includes(k)){msg('Not that one. The glowing one.');return}if(!R.cur.includes(k))R.cur.push(k);drawBoard();if(rightOne(l))makeIt();return}
+ if(R.cur.includes(k))R.cur=R.cur.filter(x=>x!==k);else if(R.cur.length<6)R.cur.push(k);drawBoard()});
+$('rChk').addEventListener('click',e=>{if(e.target.id==='rPeek'&&R){const t=tkt();R.peek=true;if(t)t.life-=t.max*.1;msg('They saw you check the recipe.');drawBoard()}});
+$('rToss').addEventListener('click',()=>{if(!R)return;R.cur=[];drawBoard()});
+$('rBake').addEventListener('click',()=>{if(!R||R.wait)return;const t=tkt(),l=line();if(!t)return msg('Pick a ticket first.');if(!l)return serve(t);if(!R.cur.length)return msg('You have to put something IN it.');if(rightOne(l))makeIt();else oops(t)});
 $('rQuit').addEventListener('click',()=>{if(R)endRush()});
 function endRush(){
- const r=R;R=null;rushOn=false;$('rush').classList.remove('on');const hrs=Math.max(1,Math.min(r.left,Math.round(r.t/r.sec)));
+ const r=R;R=null;rushOn=false;$('rush').classList.remove('on');$('rCard').className='';const hrs=Math.max(1,Math.min(r.left,Math.round(r.t/r.sec)));
  W.rushServe(S,r.s.id,r.units,r.orders,r.missed,r.wrong,r.tips);
  const T=r.T,ln=(a,v,c)=>`<div><span>${a}</span><b class="${c||''}">${v}</b></div>`;
- const t0=S.t;queueModal(()=>sheet(`<h2>${r.orders&&!r.missed&&!r.wrong?'Perfect rush!':r.orders?'Rush over!':'You just watched?'}</h2><div class="big pos" style="font-size:40px;text-align:center">+${$m(r.sales+r.tips)}</div><div class="lines">${ln('Tickets',r.orders)}${ln(T.units==='sales'?'Pieces sold':T.units[0].toUpperCase()+T.units.slice(1)+' sold',num(r.units))}${ln('Sales',$m(r.sales))}${ln('Tips',$m(r.tips),'pos')}${S.diff==='br'?'':ln('Mistakes',r.wrong)+ln('Walked out',r.missed,r.missed?'neg':'')}</div><p class="note">${r.missed?'Every walkout costs you a little of your stars.':r.orders?'Nobody walked out. The reviews are going to be glowing.':'Next time, tap a ticket and ring it up.'} It’s ${hourStr((t0+hrs)%24)} now.</p><button class="btn pri wide" data-act="ok">Count it again</button>`));
+ const t0=S.t;queueModal(()=>sheet(`<h2>${r.orders&&!r.missed&&!r.wrong?'Perfect rush!':r.orders?'Rush over!':'You just watched?'}</h2><div class="big pos" style="font-size:40px;text-align:center">+${$m(r.sales+r.tips)}</div><div class="lines">${ln('Tickets',r.orders)}${ln(T.units==='sales'?'Pieces sold':T.units[0].toUpperCase()+T.units.slice(1)+' sold',num(r.units))}${ln('Sales',$m(r.sales))}${ln('Tips',$m(r.tips),'pos')}${S.diff==='br'?'':ln('Mistakes',r.wrong)+ln('Walked out',r.missed,r.missed?'neg':'')}</div><p class="note">${r.missed?'Every walkout costs you a little of your stars.':r.orders?'Nobody walked out. NOBODY.':'Next time, tap a ticket and make what’s on it.'} It’s ${hourStr((t0+hrs)%24)} now.</p><button class="btn pri wide" data-act="ok">Count it again</button>`));
  r.s.busyCut=.5;for(let i=0;i<hrs;i++)oneHour();delete r.s.busyCut;hud();save();storyCheck();
 }
 
@@ -1222,7 +1261,7 @@ function endRush(){
 const FEED=[
  {bg:'linear-gradient(160deg,#5b2be0,#120636)',f:'BB',n:'@bandswithbenj',t:'“I made 40K before breakfast. Comment Kitty coin for the course”',c:'2.1M likes · filmed in his mom’s car'},
  {bg:'linear-gradient(160deg,#e0562b,#360f06)',f:'TT',n:'@TARAble',t:'“How I lost my liquor money to Bands with Benj”',c:'Story time, part 1 of 47 · 3.8M likes'},
- {bg:'linear-gradient(160deg,#ff4f8b,#4a0d2c)',f:'TM',tm:1,n:'@taxmamichris · Finance for Clicks Chris',t:'“Put the phone down, babe. They’re selling courses. You could sell something REAL.”',c:'Hey! Welcome to FinanceTok with Tax Mamí Chris!'},
+ {bg:'linear-gradient(160deg,#ff4f8b,#4a0d2c)',f:'TM',tm:1,n:'@taxmamichris · Finance for Clicks Chris',t:'“Put the phone DOWN. They’re selling courses. You could sell something REAL.”',c:'Hey! Welcome to FinanceTok with Tax Mamí Chris!'},
  {bg:'linear-gradient(160deg,#2b3a55,#0b111d)',f:'',me:1,n:'You, 1:47 AM',t:'Honestly? Your business idea beats posting content.',c:'You put the phone down. You write the resignation email. You hit send.'}];
 let feedAt=0;
 function startFeed(){feedAt=0;rushOn=true;$('feed').innerHTML=FEED.map((c,i)=>`<div class="fc" style="background:${c.bg};transform:translateY(${i*100}%)"><span class="face ${c.tm?'tmx':''}">${c.me?esc((S.founder||'You')[0].toUpperCase()):c.f}</span><h3>${esc(c.n)}</h3><p>${esc(c.t)}</p><small>${esc(c.c)}</small></div>`).join('')+'<button class="btn" id="feedSkip" data-act="feedSkip">Skip</button><button class="btn pri" id="feedGo" data-act="feedNext">Keep scrolling</button>';$('feed').classList.add('on')}
@@ -1236,7 +1275,7 @@ const byMode=x=>typeof x==='string'?x:(x[S.diff]||x.n);
 const TOUR=[
  {at:()=>'#card .go',pos:'top',say:{br:'Hi, I’m Tax Mamí Chris! Tap <i>Open here</i>. That’s it. That’s the step.',n:'Hi, I’m Tax Mamí Chris! Every empire needs a storefront. Tap <i>Open here</i>, or pick another red FOR LEASE pin.',fb:'I’m Tax Mamí Chris. Rent is a fixed cost: you owe it even on a slow day. Busy corners cost more. Tap <i>Open here</i> or compare other FOR LEASE pins.'},done:()=>S.shops.length>0},
  {at:()=>panelTab==='shop'?'[data-act=price][data-d="1"]':'[data-tab=shop]',pos:()=>panelTab==='shop'?'bot':'top',say:()=>panelTab==='shop'?byMode(his('Babe… you’re fueling the economy. Know your worth.',{br:'This is your price. It’s fine where it is.',n:'This is your price. Too high and people walk, too low and you work for free.',fb:'Price minus cost is your contribution margin. It pays the rent.'})):'You’re OPEN! Now tap <i>Shop</i> so we can talk about money.',next:()=>panelTab==='shop'},
- {at:()=>panelTab==='office'?null:'[data-tab=office]',pos:'top',enter:()=>{closePanel();offMain='team'},say:()=>panelTab==='office'?byMode({br:'It’s just you right now. Hire somebody cute. Or don’t, the auto-manager will.',n:'It’s just you right now. Interview a few people, spot the red flags, then hire your favorite. Fridays need hands.',fb:'It’s just you right now. Staff to your peak, not your average, and interview first: the wrong hire has access to your register.'}):'You’re the whole staff. Tap <i>Office</i> and let’s fix that.',next:()=>panelTab==='office'},
+ {at:()=>panelTab==='office'?null:'[data-tab=office]',pos:'top',enter:()=>{closePanel();offMain='team'},say:()=>panelTab==='office'?byMode({br:'It’s just you right now, and that’s FINE. When it gets busy, the auto-manager hires somebody.',n:'It’s just you right now, and that’s normal. Do NOT hire anybody yet. When the line keeps getting too long, this is where you interview people.',fb:'It’s just you right now, and that’s correct. A wage is a fixed bet on traffic you don’t have yet. Hire when the walkouts cost more than the paycheck.'}):'You’re the whole staff. The owner, the janitor, all of it. Tap <i>Office</i> to see where a team would go.',next:()=>panelTab==='office'},
  {at:()=>null,pos:'top',enter:()=>closePanel(),say:his('If money’s tight, play the rush! You get extra tips. If not, that’s okay, the work continues.',{br:'Look for the 🔥 on your shop. Always optional.',n:'Look for the 🔥 on your shop. Rushes are always optional.',fb:'Look for the 🔥 on your shop. Always optional, but it’s real sales plus tips.'}),next:()=>true},
  {at:()=>panelTab==='office'?null:'[data-tab=office]',enter:()=>{offMain='money'},pos:'top',say:()=>panelTab==='office'?byMode(his('Being a CEO starts with: what do we do next, and where does the money go?',{br:'Your money lives here. Line go up, good.',n:'This is where you find out. Your team lives here too.',fb:'The P&L says if you’re profitable. Cash flow says if you’re alive.'})):'Last stop. Tap <i>Office</i>.',next:()=>panelTab==='office'} ];
 const WIN={br:['Open a shop. The auto-manager runs it.','Tap a 🔥 rush when you feel like it.','Watch the number go up. Open another one.'],n:['Keep people from walking out: hire when the line gets long.','Charge what you’re worth, and keep the stars up.','Save cash for taxes and rent. Then open shop number two.'],fb:['Protect your cash. Profit on paper doesn’t make payroll.','Watch wages against sales. Your team is your biggest cost.','Lock a budget, beat it, and use good books to raise or borrow for growth.']};
@@ -1246,7 +1285,7 @@ const inv0=()=>S.months[S.months.length-1];
 // Each tip shows once per save, the first time it matters.
 const TIPS={
  open:{when:()=>false},
- walk:{when:()=>S.stats.lost>=3,say:his('Service sucks! Either pay for help, upgrade your life, or get it together STAT.',{br:'The auto-manager is on it.',n:'Hire in Office, Team.',fb:'Hire when one more wage costs less than the sales walking out.'})},
+ walk:{when:()=>S.shops.some(s=>(s.age==null||s.age>=21)&&(s._yl||0)>.15*((s._yd||0)+(s._yl||0))&&(s._yl||0)>=3),say:his('Service sucks! Either pay for help, upgrade your life, or get it together STAT.',{br:'The auto-manager is on it.',n:'Hire in Office, Team.',fb:'Hire when one more wage costs less than the sales walking out.'})},
  profit:{when:()=>inv0()&&inv0().pl.ni>0,say:his('BIRKIN BAGS OTW! But we have to make it last first.',{fb:'Net income isn’t cash: loan principal and deposits never show up on the P&L.'})},
  loss:{when:()=>inv0()&&inv0().pl.ni<=0,say:his('Every rose has its thorn. Either we get it together or ask ChadGPT if we can pay employees and bills with MasterCharge.',{n:'See where it went in the Office.',fb:'Start with the biggest cost on the P&L. It’s usually wages.'})},
  hire:{when:()=>S.shops.some(s=>s.emps.length),say:his('Your first employee! Pay them right, treat them right, and check those timecards… for reasons.',{fb:'Their real cost is wage plus 7.65% payroll tax.'})},
@@ -1255,7 +1294,7 @@ const TIPS={
  skim:{when:()=>S.diff==='br'?S.log.some(l=>/Cat cam/.test(l.text)):S.diff==='n'?S.log.some(l=>/Register’s short again/.test(l.text)):S.shops.some(s=>s.emps.some(e=>(e.os||0)<-60)),say:his('The register’s short again 👀 Money doesn’t just walk out the door… unless somebody’s walking it out.',{br:'The cat cam handled it.',n:'Look in Office, Team.',fb:'Check over/short by closer in Office, Team. One person should never both count and deposit.'})},
  tax:{when:()=>S.bills.length>0||(S.diff==='br'&&S.log.some(l=>/Auto-filer paid/.test(l.text))),say:his('Uncle Sam got me! I owe him 10K in taxes and they don’t take Pay in 4! I’m letting you know TODAY, you gotta start thinking about your taxes.',{br:'Your auto-filer has you covered.',n:'File at the county building.',fb:'Sales tax was never your money. File at the county building.'})},
  year:{when:()=>S.diff==='fb'&&S.tax.ask&&S.months.length>=9,say:his('New year, new tax strategy! Cheap preparer or fancy CPA? Pay quarterly or one big bill at year end? Choose wisely.',{fb:'Set it at the county building.'})},
- rival:{when:()=>S.rivals.length>0,say:{br:'A rival opened! They will embarrass themselves. Watch.',n:'Competition, babe. They take customers within a few blocks. Out-star them, or tap their building if you’re feeling… creative.',fb:'A real competitor. They take share within a few blocks. Quality defends better than a price war, because cutting price cuts your margin too.'}},
+ rival:{when:()=>S.rivals.length>0,say:{br:'A rival opened! They will embarrass themselves. Watch.',n:'Competition. They take customers within a few blocks. Out-star them, or tap their building if you’re feeling… creative.',fb:'A real competitor. They take share within a few blocks. Quality defends better than a price war, because cutting price cuts your margin too.'}},
  vote:{when:()=>!!S.prop,say:'The county is up to something. Go to the county building and fight it with paperwork. You only get one shot per vote.'},
  season:{when:()=>S.shops.some(s=>W.prepFor(S,s)),say:{br:'Busy season soon! The auto-manager’s on it.',n:'Busy season is coming. Book temps in the Shop tab or watch people walk out with their wallets.',fb:'Seasonal demand is coming. Temps are a variable cost: you pay for the busy weeks, not the slow ones. Book them in the Shop tab.'}},
  upg:{when:()=>S.shops.length&&S.cash>9000&&S.t>24*8,say:{br:'You’re flush. Things will get prettier by themselves.',n:'Look at you with savings. Shop upgrades bring more people and more stars. Pick one that fits your vibe.',fb:'Got idle cash? Check the payback months on each upgrade in the Shop tab. Shortest payback first, unless you need the runway.'}},
@@ -1346,7 +1385,7 @@ async function readCode(t){t=t.replace(/\s+/g,'');const m=/^WSM([01])\.(.+)$/.ex
 function codeModal(){sheet('<h2>Your save code</h2><p>This is your whole game. Paste it anywhere you open me, like your Home Screen icon or a new phone, and you’re right back where you left off.</p><textarea class="code" id="codeT" readonly>One second…</textarea><button class="btn pri wide" data-act="codeCopy">Copy the code</button><button class="btn wide" data-act="ok">Done</button>');makeCode().then(c=>{if($('codeT'))$('codeT').value=c})}
 // phones give Safari, the Home Screen icon and links inside other apps their own separate saves, so a missing game is usually just somewhere else
 const isApp=()=>matchMedia('(display-mode: standalone)').matches||!!navigator.standalone;
-function findModal(){const app=isApp();sheet(`<div class="said"><span class="tm">TM</span><span><b>Don’t panic, babe. Your game isn’t here, but that doesn’t mean it’s gone.</b></span></div>
+function findModal(){const app=isApp();sheet(`<div class="said"><span class="tm">TM</span><span><b>Don’t panic! Your game isn’t here, but that doesn’t mean it’s gone.</b></span></div>
  <p>Your phone keeps a separate save in each place you open me: Safari, Chrome, the Home Screen icon, and links tapped inside other apps.</p>
  <ul class="steps">${(app?['Open the browser where you were playing, like Safari','Go to <b>wall-street-mogul.vercel.app</b>. Your game should be there','In Office, tap ⚙︎, then <b>Move or back up my game</b>, and copy the code','Come back here and paste it']:['Used the <b>Home Screen icon</b>? Open that instead of this page','Used <b>Safari or Chrome</b>? Open it yourself and type <b>wall-street-mogul.vercel.app</b>','Don’t delete the icon or clear your browser data until you find it']).map((t,i)=>`<li><span class="ck">${i+1}</span><div>${t}</div></li>`).join('')}</ul>
  <button class="btn pri wide" data-act="codeIn">I have a save code</button><button class="btn wide" data-act="ok">Start a new game</button>`)}
@@ -1463,7 +1502,7 @@ function boot(){
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else if(S){const sec=(Date.now()-(S.lastReal||Date.now()))/1000;catchUp(sec)}});
 addEventListener('pagehide',save);
 function catchUp(sec){
- if(!S||sec<60||!S.speed)return;
+ if(!S||sec<60||!S.speed||waiting())return;
  const r=W.offline(S,sec,BASE);save();
  if(r&&r.hours>0){for(const s of S.shops){s._d=0;s._l=0}queueModal(()=>welcomeModal(r))}
  hud();

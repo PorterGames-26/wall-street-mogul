@@ -4,9 +4,7 @@ module.exports = ({ test, fixture, assert }) => {
     await p.start({ 'wsm-save-v1': JSON.stringify(s) }); await p.dismiss();
     await p.page.click('[data-tab=office]'); await p.page.locator('#bank').evaluate(e => e.scrollIntoView({ block: 'center' })); await p.shot('bank');
     assert(/history/.test(await p.page.textContent('#bank')));
-    await p.page.click('[data-tab=office]'); await p.page.click('[data-tab=shop]'); await p.page.click('[data-act=rush]'); await p.skip(1500);
-    const keys = await p.page.evaluate(() => [...document.querySelector('#rTk .tk').querySelectorAll('[data-k]')].map(i => i.dataset.k));
-    for (const k of keys) await p.page.click(`#rTops [data-top="${k}"]`);
-    await p.skip(2000); assert(await p.page.locator('#rTk .tk').count() > 0); await p.page.click('#rQuit'); await p.page.waitForSelector('#modal.on'); await p.dismiss();
+    await p.page.click('[data-tab=office]'); await p.page.click('[data-tab=shop]'); await p.page.click('[data-act=rush]'); await p.page.click('#rGo'); await p.skip(1500); assert(await p.page.locator('#rChk .rcp span').count() > 0, 'shows what goes in it');
+    await p.page.locator('#rTops button').first().click(); await p.skip(2000); assert(await p.page.locator('#rTk .tk').count() > 0); await p.page.click('#rQuit'); await p.page.waitForSelector('#modal.on'); await p.dismiss();
   });
 };

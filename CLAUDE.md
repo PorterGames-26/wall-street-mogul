@@ -38,11 +38,13 @@ Odds philosophy: Brain Rot = comedy and ease, Normal = board-game odds, Finance 
 - Rushes pay real sales plus tips, limited to the real rush hours, and always optional.
 - Something small happens every 60–90 real seconds (`moments.js`). If Chris gets bored, it's broken.
 - New shops open at 0 stars with no staff. Stars come from ads, upgrades, equipment, quality, price and crew mood (`starGoal`), and more stars bring more customers.
+- **Hiring comes later (Chris's rule):** a first-time owner doesn't have steady enough traffic to need staff. Weeks 1 to 3 are doable alone, weekends get tight around weeks 4 to 6, and the first hire makes sense around month 2. New shops build a following over about 10 weeks (`buzz`). Nothing should push hiring before week 3.
 - Brain Rot is generous, Finance Bro is tight.
 - Between milestones, the player needs something to do every few minutes, a small win every 20–30 minutes, and a big milestone every few sessions.
 
 ## Voice
 
+- **How Chris talks:** disbelief first ("Like!?!", "wtf", "umm"). Short sentences. CAPS on the one word that matters. Rhetorical questions. Blunt truth, then real money advice. Money and pop references (Birkin, Pay in 4, your 401k). Teases exes and influencers, never the player's looks. **Don't use "babe" as filler**: it stays only in lines Chris wrote himself.
 - Humor: 2 Broke Girls energy, personal and funny. Friends said the banter and the personal descriptions are the selling point. Lean into it.
 - Narrator: **Tax Mamí Chris** (he/him), a gay FinanceTok influencer who also goes by "Finance for Clicks Chris." It's Chris. Lines are in `UPDATE-1-PLAN.md`. **Chris's written lines play word for word in every mode** (`his()` in `index.html`). A mode may add a short practical note after his line, but never reword, shorten or replace it. Anything written without him should match his voice, and he gets to see it.
 
@@ -51,7 +53,8 @@ Odds philosophy: Brain Rot = comedy and ease, Normal = board-game odds, Finance 
 - Static site, no build step. `index.html` = UI, renderer, mini-games. `engine.js` = simulation and accounting engine, no DOM (`window.WSM`). `art/` = sprites. `sw.js` = offline cache (bump the cache name `C` on every release so phones pick up the update). `manifest.webmanifest` + icons = Home Screen app.
 - Saves: 3 slots. Slot 1 is `localStorage` key `wsm-save-v1`, then `wsm-save-v1-s2` and `-s3`; `wsm-active` is the slot being played. `S.v` stays 1 forever; `S.up` counts upgrades (`UP` in `engine.js`). The untouched pre-upgrade text is kept at `wsm-backup-<slot>-u<version>`. A slot is only written by the game loaded from it, and only erased by Delete + confirm. On load the UI calls `W.migrate(S)`. If a save can't be upgraded, show a friendly message and open setup. Never crash.
 - Calendar: 30-day months, weeks start on Monday (`dow`), dates show as "Fri, Mar 05" and "Year 1", never a real year. `S.econ` is 2 once a save has moved to realistic prices. Moving gives old saves a one-time top-up ($110K Brain Rot, $80K Normal, $83K Finance Bro), approved by Chris.
-- Rush = tickets and a register (`MENU` in `index.html`, art in `art/menu/`). Every business type gets the same love: bar, pizza AND boutique.
+- Rush = read the ticket, MAKE it, charge it (`KIT` in `index.html`, art in `art/menu/` and `art/rush/`). **Making it is the fun part. Never remove it.** The recipe is always on screen, every rush uses a short menu that fits one shelf, and only Finance Bro hides a recipe after you've made it twice. Every business type gets the same love: bar, pizza AND boutique.
+- Every scenario must change something the player can see (cash, stars, crowd size for days, mood, a raise, someone quitting, a rival, a follow-up days later). `impact()` in `engine.js` applies it and returns the chips; `s.buffs` = crowd changes, `S.later` = follow-ups, `S.echo` = follow-ups waiting to be shown. No jokes without consequences. Employee scenarios only use real employees; customers never share an employee's name.
 - `moments.js` holds the customer drama, staff drama, tap moments and phone messages. Chris reads and approves these lines. Benj, Tara, Erica, Giselle and Edda are his friends and recurring characters.
 - Tax Mamí's bubble always sits under the top bar and pushes open menus down. It must never cover a button.
 - Time: `BASE = 8` real seconds per open game hour at 1x; closed hours run 6x faster. A game month is 30 days.

@@ -14,31 +14,31 @@ const QUAL = [
 ];
 /* ---------- balance knobs (tune with: node tests/pace.js) ---------- */
 const BAL = { // how busy each business type is, on top of DIFF.demand
-  br: { pizza: 0.72, bar: 1.0, boutique: 0.68 }, n: { pizza: 0.8, bar: 1.52, boutique: 0.95 }, fb: { pizza: 1.12, bar: 1.85, boutique: 1.32 } };
-const EXPAND = { br: 2.6, n: 3.6, fb: 3.6 };        // buildout multiplier once you already run a shop: no secondhand ovens this time
+  br: { pizza: 1.35, bar: 1.9, boutique: 1.3 }, n: { pizza: 1.4, bar: 2.5, boutique: 1.7 }, fb: { pizza: 1.75, bar: 2.95, boutique: 2.05 } };
+const EXPAND = { br: 5.2, n: 7, fb: 6.2 };        // buildout multiplier once you already run a shop: no secondhand ovens this time
 const RUSH_PAY = { br: 0.5, n: 0.3, fb: 0.25 }; // share of a rush that is truly extra sales (the crew would have caught the rest)
 const CREDIT = { br: { extra: 0.03, months: 6, base: 120000 }, n: { extra: 0.08, months: 18, base: 60000 }, fb: { extra: 0.10, months: 24, base: 50000 } };
 const REF_PRICE = 16;
 // power, water, insurance, trash and card fees. Grows with how busy you are.
-const BILLS = .06, bills = s => Math.round(UTIL + (s.type === 'bar' ? .13 : BILLS) /* liquor license and insurance */ * (s.dayLog || []).slice(-30).reduce((a, b) => a + b, 0) * s.price * 30 / Math.max(1, Math.min(30, (s.dayLog || []).length)));
+const BILLS = { br: .14, n: .175, fb: .2 }, bills = (S, s) => Math.round(UTIL + (BILLS[S.diff] + (s.type === 'bar' ? .07 : 0)) /* liquor license and insurance */ * (s.dayLog || []).slice(-30).reduce((a, b) => a + b, 0) * s.price * 30 / Math.max(1, Math.min(30, (s.dayLog || []).length)));
 const OPEN = 11, CLOSE = 23;                    // open 11:00 to 23:00
 const HOUR_W = { 11: .7, 12: 1.5, 13: 1.3, 14: .7, 15: .5, 16: .6, 17: 1.0, 18: 1.6, 19: 1.6, 20: 1.2, 21: .9, 22: .7 };
 const EQUIP_COST = 12000, DEP_MONTHS = 84, UTIL = 1400;
 const TYPES = {
   pizza: { label: 'Pizza shop', unit: 'pizza', units: 'pizzas', icon: '\u{1F355}', art: 'pizza', ref: 16, price: 18, open: 11, close: 23,
     dow: [.8, .8, .85, .95, 1.5, 1.55, 1.2],
-    w: { 11: .7, 12: 1.5, 13: 1.3, 14: .7, 15: .5, 16: .6, 17: 1.0, 18: 1.6, 19: 1.6, 20: 1.2, 21: .9, 22: .7 }, conv: .0182, perStaff: 6, equip: 62000,
+    w: { 11: .7, 12: 1.5, 13: 1.3, 14: .7, 15: .5, 16: .6, 17: 1.0, 18: 1.6, 19: 1.6, 20: 1.2, 21: .9, 22: .7 }, conv: .0182, perStaff: 6.5, equip: 62000,
     qual: [{ name: 'Basic', cogs: 4.5, f: .85 }, { name: 'Classic', cogs: 6, f: 1 }, { name: 'Premium', cogs: 8.5, f: 1.22 }],
     worker: 'cook', workers: 'cooks', gear: 'Oven', gearNote: 'more pizzas per hour', blurb: 'Lunch and dinner crowds. Solid margins, lots of volume.',
     rush: [[11, 14, 'Lunch rush'], [17, 21, 'Dinner rush']], crime: 1 },
   bar: { label: 'Bar', unit: 'drink', units: 'drinks', icon: '\u{1F378}', art: 'bar', ref: 12, price: 13, open: 16, close: 27,
     dow: [.8, .85, .95, 1.3, 6, 6, 1],
-    w: { 16: .5, 17: 1.0, 18: 1.2, 19: .9, 20: .8, 21: 1.1, 22: 1.4, 23: 1.6, 24: 1.5, 25: 1.0, 26: .5 }, conv: .0111, perStaff: 24, equip: 68000,
+    w: { 16: .5, 17: 1.0, 18: 1.2, 19: .9, 20: .8, 21: 1.1, 22: 1.4, 23: 1.6, 24: 1.5, 25: 1.0, 26: .5 }, conv: .0111, perStaff: 28, equip: 68000,
     qual: [{ name: 'Well', cogs: 2.2, f: .85 }, { name: 'Call', cogs: 3.1, f: 1 }, { name: 'Top shelf', cogs: 4.4, f: 1.22 }],
     worker: 'bartender', workers: 'bartenders', gear: 'Bar setup', gearNote: 'more drinks per hour', blurb: 'Open 4 PM to 3 AM. Quiet weeknights, wild weekends. Friday and Saturday pay for everything.',
     rush: [[16, 19, 'Happy hour'], [21, 26, 'Late-night rush']], crime: 1.6 },
   boutique: { label: 'Boutique', unit: 'sale', units: 'sales', icon: '\u{1F457}', art: 'boutique', ref: 45, price: 48, open: 10, close: 20,
-    w: { 10: .5, 11: .8, 12: 1.1, 13: 1.2, 14: 1.1, 15: 1.0, 16: 1.0, 17: 1.4, 18: 1.5, 19: 1.0 }, dow: [.75, .75, .8, .9, 1.15, 1.9, 1.5], conv: .0083, perStaff: 3, equip: 60000,
+    w: { 10: .5, 11: .8, 12: 1.1, 13: 1.2, 14: 1.1, 15: 1.0, 16: 1.0, 17: 1.4, 18: 1.5, 19: 1.0 }, dow: [.75, .75, .8, .9, 1.15, 1.9, 1.5], conv: .0083, perStaff: 3.4, equip: 60000,
     qual: [{ name: 'Fast fashion', cogs: 16, f: .85 }, { name: 'Curated', cogs: 22, f: 1 }, { name: 'Designer', cogs: 31, f: 1.22 }],
     worker: 'stylist', workers: 'stylists', gear: 'Fixtures', gearNote: 'more shoppers helped per hour', blurb: 'Fewer customers, bigger tickets. Daytime hours, calm nights.',
     rush: [[12, 15, 'Lunch shoppers'], [17, 20, 'After-work rush']], crime: 0.8 }
@@ -321,7 +321,8 @@ const D_ = S => DIFF[S.diff] || DIFF.n;
 const dow = (S, late) => Math.floor((S.t - (late && S.t % 24 < 6 ? 24 : 0)) / 24 + 7) % 7;
 const dayMul = (S, s) => T_(s).dow[dow(S, true)];
 // a new place gets a few weeks of curiosity before it has to earn its crowd
-const buzz = s => 1 + 0.75 * Math.max(0, 1 - (s.age == null ? 99 : s.age) / 24);
+// a new place has no regulars yet: traffic builds over about ten weeks, so the owner can run it alone at first
+const buzz = s => 0.8 + 0.45 * Math.min(1, (s.age == null ? 99 : s.age) / 70);
 const clock = S => { const day = Math.floor(S.t / 24); return { day: day + 1, hour: S.t % 24, month: Math.floor(day / 30) + 1, dom: day % 30 + 1 }; };
 
 /* ---------- money posting ---------- */
@@ -383,12 +384,14 @@ function closeShop(S, id, reason) {
 }
 function empSpeed(e) { return (0.7 + 0.15 * e.skill) * (e.q === 'fast' ? 1.15 : e.q === 'late' ? 0.92 : 1) * (e.mood < 30 ? 0.85 : 1); }
 // How many customers per hour a normal day like today brings, before luck.
+// how long the last good (or bad) decision is still echoing: s.buffs = [{ k: crowd size, until, why }]
+const buffsOf = (S, s) => (s.buffs || []).filter(b => b.until > S.t), buffMul = (S, s) => clamp(buffsOf(S, s).reduce((a, b) => a * b.k, 1), .6, 1.7);
 function flow(S, s, day) {
   const T = T_(s), priceF = clamp(Math.pow(T.ref / (s.price * (1 + ((S.rates && S.rates.sales) || 0))), 1.6), 0.15, 1.9);
-  return footTraffic(S, s.x, s.y) * T.conv * (s.aw / 200 + 0.65) * priceF * qualOf(s).f * (0.5 + s.rep * 0.009) * rivalCut(S, s) * (nearKind(S, s.x, s.y, 'transit', 1) ? 1.15 : 1) * busy(S, s) * (1 + upSum(s, 'd')) * seasonMul(S, s) * (day == null ? dayMul(S, s) : T.dow[day]) * buzz(s) * (s.busyCut || 1);
+  return footTraffic(S, s.x, s.y) * T.conv * (s.aw / 200 + 0.65) * priceF * qualOf(s).f * (0.5 + s.rep * 0.009) * rivalCut(S, s) * (nearKind(S, s.x, s.y, 'transit', 1) ? 1.15 : 1) * busy(S, s) * (1 + upSum(s, 'd')) * seasonMul(S, s) * (day == null ? dayMul(S, s) : T.dow[day]) * buzz(s) * buffMul(S, s) * (s.busyCut || 1);
 }
 const peakW = T => Math.max(...Object.values(T.w));
-function speedOf(S, s, crew) { let c = crew.reduce((a, e) => a + empSpeed(e), 0) + (s.founder ? 1.15 : 0); if (crew.some(e => e.role === 'manager')) c *= 1.15; return c * T_(s).perStaff * (1 + 0.35 * s.oven) * (s.broken > 0 ? 0.7 : 1) * (tempsOn(S, s) ? 1.4 : 1); }
+function speedOf(S, s, crew) { let c = crew.reduce((a, e) => a + empSpeed(e), 0) + (s.founder ? 2.4 : 0); if (crew.some(e => e.role === 'manager')) c *= 1.15; return c * T_(s).perStaff * (1 + 0.35 * s.oven) * (s.broken > 0 ? 0.7 : 1) * (tempsOn(S, s) ? 1.4 : 1); }
 // Nobody pays five bartenders on a dead Tuesday: people work (and get paid for) the shifts the day needs.
 function onShift(S, s, day) {
   const need = flow(S, s, day) * peakW(T_(s)) * 1.05, all = (s.emps || []).slice().sort((a, b) => (b.role === 'manager') - (a.role === 'manager') || b.skill - a.skill), on = [];
@@ -461,7 +464,7 @@ function simHour(S) {
     const full = crew.reduce((a, e) => a + e.wage, 0), wages = S.shave ? full * (1 - SHAVE) : full, pt = wages * D.payrollTax;
     if (S.shave) S.shaved = (S.shaved || 0) + full - wages;
     expense(S, 'wages', wages); if (pt) expense(S, 'ptax', pt);
-    s.rep = clamp(s.rep - Math.min(0.5, 0.1 * lost * 20 / T.perStaff / 4), 0, 100); // the rest of the stars move once a day, in starsDay
+    s.rep = clamp(s.rep - 0.35 * lost / Math.max(1, demand), 0, 100); // the share you turned away, so a popular solo shop can still climb. The rest of the stars move once a day, in starsDay
     s.aw = clamp(s.aw + served * 0.05 / T.perStaff * 4, 0, 100);
     s.hour = { demand: r2(demand), served, lost };
     S.today.lost += lost; S.m.lost += lost; S.stats.lost += lost; hourServed += served; hourLost += lost;
@@ -478,7 +481,7 @@ const NIGHT_CREW = 1400;
 function starsDay(S) { for (const s of S.shops) { const n = s.dayLog && s.dayLog.length ? s.dayLog[s.dayLog.length - 1] : 0; s.rep = clamp(s.rep + (starGoal(S, s) - s.rep) * .07 * Math.min(1, n / (T_(s).perStaff * 1.5)), 0, 100); if (s.age != null) s.age++; } }
 // A rush is real work for real money: every item you ring up is a full sale, plus tips.
 // tickets are sized so a great rush adds up to about half a day, and the crew has fewer people left to serve afterward.
-function rushSize(S, s, orders) { const T = T_(s), base = flow(S, s); let d = 0; for (const h in T.w) d += base * T.w[h]; return clamp(Math.round(d * .21 / Math.max(4, orders)), 1, 12); }
+function rushSize(S, s, orders) { const T = T_(s), base = flow(S, s); let d = 0; for (const h in T.w) d += base * T.w[h]; return .72 * (clamp(Math.round(d * .21 / Math.max(4, orders)), 1, 26)); }
 function rushServe(S, id, items, orders, missed, wrong, tips) {
   const s = S.shops.find(x => x.id === id); if (!s) return 0; const T = T_(s), rev = sell(S, s, Math.max(0, Math.round(items))), tip = r2(Math.max(0, Math.min(tips || 0, rev * .3)));
   if (tip) { S.cash += tip; S.m.rev += tip; S.m.cf.op += tip; S.today.rev += tip; S.stats.rev += tip; }
@@ -504,7 +507,7 @@ function endDay(S) {
     s.aw = clamp(s.aw * 0.985, 0, 100); if (s.broken > 0) s.broken--;
   }
   S.tired = (S.tired || 0) * 0.8;
-  nightCrime(S); proposalDay(S); skimDay(S); shaveDay(S); taxDay(S);
+  nightCrime(S); laterDay(S); proposalDay(S); skimDay(S); shaveDay(S); taxDay(S);
   teamDay(S);
   if (S.mods.cogsDays > 0 && --S.mods.cogsDays === 0) { S.mods.cogsMul = 1; log(S, 'Supplier prices are back to normal.'); }
   const grown = growCity(S);
@@ -524,6 +527,7 @@ function autoManage(S) {
   for (const s of S.shops) {
     const d = S.days[S.days.length - 1]; if (!d) continue;
     const lostShare = d.lost / Math.max(1, d.pizzas + d.lost);
+    if (!s.emps.length && s.age != null && s.age < 21) continue; // nobody hires in week one
     if (lostShare > 0.15 && s.emps.length < 7 && S.cash > 4000) { const e = newEmp(S, 'worker', 2 + Math.floor(rng(S) * 3)); s.emps.push(e); syncStaff(S, s); log(S, `Auto-manager hired ${e.name} at ${s.name}.`); }
     else if (S.days.length > 14 && lostShare < .01 && s.emps.length > 2 && onShift(S, s, 4).length < s.emps.length && onShift(S, s, 5).length < s.emps.length) { const e = s.emps.slice().sort((a, b) => a.skill - b.skill)[0]; s.emps = s.emps.filter(x => x !== e); syncStaff(S, s); log(S, `Auto-manager cut ${e.name}\u2019s shifts at ${s.name}. Slow week.`); }
     if (s.aw < 35 && S.cash > 3000 && !s.camp) s.camp = 'flyers';
@@ -559,7 +563,7 @@ function closeMonth(S) {
   for (const s of S.shops) if (s.own) { const d = Math.min(s.own / BLDG_MONTHS, s.own - (s.ownD || 0)); s.ownD = (s.ownD || 0) + d; S.L.bad += d; m.dep += d; }
   if (S.rates.permit) for (const s of S.shops) expense(S, 'other', S.rates.permit);
   // utilities
-  for (const s of S.shops) expense(S, 'util', bills(s));
+  for (const s of S.shops) expense(S, 'util', bills(S, s));
   // loans
   for (const l of S.loans.slice()) {
     if (l.irs && S.cash < l.pmt) { S.loans = S.loans.filter(x => x !== l); S.L.lien = (S.L.lien || 0) + l.bal; log(S, 'You missed your IRS payment plan. ' + LIEN_MSG, 'bad'); continue; }
@@ -680,7 +684,7 @@ function redTape(S, score) { // one try per proposal, so there is nothing to gri
 // Finance Bro: every answer is plausible, and the tells are real ones an auditor listens for. Bad answers carry the reason why.
 const ASK = {
   br: [
-    { q: 'Why did you leave your last job?', ok: ['They moved the whole place to Fredericksburg.', 'My hours got cut in half and I like eating.', 'The owner retired. I cried at the party.'], bad: [['There was a misunderstanding about the safe.', 'The SAFE, babe.'], ['I can\u2019t legally discuss the register.', 'Legally!'], ['We agreed to disagree about what "inventory" means.', 'It means the stuff they took.']] },
+    { q: 'Why did you leave your last job?', ok: ['They moved the whole place to Fredericksburg.', 'My hours got cut in half and I like eating.', 'The owner retired. I cried at the party.'], bad: [['There was a misunderstanding about the safe.', 'The SAFE. Hello??'], ['I can\u2019t legally discuss the register.', 'Legally!'], ['We agreed to disagree about what "inventory" means.', 'It means the stuff they took.']] },
     { q: 'How do you handle cash at close?', ok: ['Count it twice, write it down, go home to my cat.', 'Slowly. I failed math once and I took it personally.'], bad: [['I like to take it home and count it there.', 'Home. With the money.'], ['I round. Life is short.', 'So is your register.'], ['Do you guys really check it every night?', 'We do now.']] },
     { q: 'Can we call your references?', ok: ['Please do. Ask for Denise, she loves gossip.', 'Yep. They\u2019ll say I\u2019m loud. It\u2019s fair.'], bad: [['My references are more of a vibe.', 'A vibe with a record.'], ['Call my cousin. He was also my manager. And my lawyer.', 'Nobody needs a cousin that busy.']] } ],
   n: [
@@ -905,7 +909,7 @@ function forecast(S, plan) {
     const hires = p.hires || 0;
     const r = { id: s.id, units, price, rev: units * 30 * price, cogs: units * 30 * q.cogs * S.mods.cogsMul * snackMul(s), wages: payroll(S, s, hires * (D.wage + S.mods.wageAdj)) };
     r.ptax = r.wages * D.payrollTax; out.shops.push(r);
-    out.rev += r.rev; out.cogs += r.cogs; out.wages += r.wages; out.ptax += r.ptax; out.rent += s.own ? 0 : s.rent; if (s.own) out.dep += s.own / BLDG_MONTHS; out.util += bills(s);
+    out.rev += r.rev; out.cogs += r.cogs; out.wages += r.wages; out.ptax += r.ptax; out.rent += s.own ? 0 : s.rent; if (s.own) out.dep += s.own / BLDG_MONTHS; out.util += bills(S, s);
     out.mkt += (s.camp && MKT[s.camp] ? MKT[s.camp].perDay * 30 : 0); out.dep += Math.min(s.eq / DEP_MONTHS, Math.max(0, s.eq - s.ad));
   }
   out.int = S.loans.reduce((a, l) => a + l.bal * l.rate / 12, 0);
@@ -1029,7 +1033,7 @@ function closeRival(S, r, why) {
 function rivalMonth(S, r) {
   const T = TYPES[r.type], q = T.qual[1], mine = S.shops.some(s => (s.type || 'pizza') === r.type && Math.abs(s.x - r.x) + Math.abs(s.y - r.y) <= 3), hrs = T.close - T.open;
   let units = 0; for (const k in T.w) units += Math.min(2.2 * T.perStaff, footTraffic(S, r.x, r.y) * T.conv * .72 * (.5 + .5 * r.str + .35) * T.w[k] * D_(S).demand * (BAL[S.diff] || BAL.n)[r.type]);
-  const rev = units * 30 * (T.dow.reduce((a, b) => a + b) / 7) * T.ref * (mine ? .85 : 1), cost = rev * q.cogs / T.ref + (r.rent || 8500) + UTIL + rev * BILLS + 1.8 * D_(S).wage * hrs * 30;
+  const rev = units * 30 * (T.dow.reduce((a, b) => a + b) / 7) * T.ref * (mine ? .85 : 1), cost = rev * q.cogs / T.ref + (r.rent || 8500) + UTIL + rev * BILLS[S.diff] + 1.8 * D_(S).wage * hrs * 30;
   return { rev, ni: rev - cost };
 }
 const FLOPS = ['They forgot to unlock the front door for nine days.', 'The founder is "pivoting to wellness."', 'Turns out the investor was the founder\u2019s mom.', 'They hired a DJ instead of a manager.', 'Health inspector found a raccoon. The raccoon was the manager.'];
@@ -1105,7 +1109,7 @@ const CAST = {
   brett:  { name: 'Brett Kessler', role: 'Founder, Big Slice', color: '#e0782f' },
   tanner: { name: 'Tanner Cole', role: 'Founder, Shots & Ladders', color: '#6d4bc2' },
   blaire: { name: 'Blaire Sutton', role: 'Founder, Fad Factory', color: '#d1557f' },
-  marisol:{ name: 'Marisol', role: 'Runs the floor', color: '#3d8f8a' },
+  marisol:{ name: 'You', role: 'The entire staff', color: '#3d8f8a' }, // replaced by one of your real employees when you have any
   earl:   { name: 'Earl', role: 'Your oldest regular (he\u2019s 34)', color: '#8a6bbd' },
   gloria: { name: 'Inspector Gloria', role: 'Health department', color: '#4a6fa8' },
   priya:  { name: 'Priya Shah', role: 'Reporter, the Weekly Slice', color: '#b85c38' },
@@ -1130,15 +1134,15 @@ const EVENTS = {
       { t: 'Lean in and repost it', fx: S => { S.flags.viralBy = S.t; S._s.aw = clamp(S._s.aw + 30, 0, 100); S._s.rep = clamp(S._s.rep + 3, 0, 100); return 'The line is around the block.'; } },
       { t: 'Ask him to take it down', fx: S => { S._s.aw = clamp(S._s.aw + 10, 0, 100); return 'He does. People still saw it.'; } }
     ] },
-  oven: { who: 'marisol', need: S => S.shops.length, title: S => by(S._s, 'The oven died', 'The ice machine died', 'The steamer died'), text: S => `Marisol: "The ${by(S._s, 'oven', 'ice machine', 'steamer')} just made a noise like your ex. It's done."`,
+  oven: { who: 'marisol', need: S => S.shops.length, title: S => by(S._s, 'The oven died', 'The ice machine died', 'The steamer died'), text: S => { const g = by(S._s, 'oven', 'ice machine', 'steamer'); return S._it.crew ? `${S._it.crew}: "The ${g} just made a noise like your ex. It's done."` : `The ${g} just made a noise like your ex. Then it stopped. Like your ex.`; },
     opts: [
       { t: 'Repair it ($1,800)', fx: S => { expense(S, 'other', 1800); return 'Fixed by the next rush.'; } },
       { t: 'Duct tape and prayers', fx: S => { S._s.broken = 5; return 'It works... at 70% for five days.'; } }
     ] },
-  raise: { who: 'marisol', need: S => S.shops.length, title: 'Marisol wants a raise', text: S => `Marisol: "I'm the reason ${by(S._s, 'your crust doesn\'t taste like cardboard', 'your regulars tip', 'your customers leave with two bags')}. I want $2 more an hour."`,
+  raise: { who: 'marisol', need: S => S.shops.some(s => s.emps.some(e => e.days > 14)), title: S => `${S._it.crew || 'Somebody'} wants a raise`, text: S => `${S._it.crew}: "I'm the reason ${by(S._s, 'your crust doesn\'t taste like cardboard', 'your regulars tip', 'your customers leave with two bags')}. I want $2 more an hour."`,
     opts: [
-      { t: 'Give her the raise', fx: S => { S.mods.wageAdj += 0.5; S.shops.forEach(s => s.rep = clamp(s.rep + 3, 0, 100)); return 'Happy staff, happier customers.'; } },
-      { t: 'Say no', fx: S => { if (rng(S) < 0.5) { const s = S._s; if (s.emps.length) { s.emps.pop(); syncStaff(S, s); } s.rep = clamp(s.rep - 4, 0, 100); return 'She quit. Dramatically. On a Friday.'; } return 'She stays, but she\u2019s salty about it.'; } }
+      { t: 'Give the raise', fx: S => { const e = S._s.emps.find(e => e.id === S._it.emp); if (e) { e.wage += 2; e.mood = clamp(e.mood + 25, 0, 100); } S._s.rep = clamp(S._s.rep + 2, 0, 100); return `${S._it.crew} makes $2 more an hour and is acting like it. Customers can tell.`; } },
+      { t: 'Say no', fx: S => { const s = S._s, e = s.emps.find(e => e.id === S._it.emp); if (e && rng(S) < 0.5) { removeEmp(S, s, e); s.rep = clamp(s.rep - 4, 0, 100); return `${e.name} quit. Dramatically. On a Friday.`; } if (e) e.mood = clamp(e.mood - 20, 0, 100); return `${S._it.crew} stayed. ${S._it.crew} is NOT over it.`; } }
     ] },
   donation: { safe: 2, who: 'dottie', need: S => S.shops.length && !S.flags.busStop, title: 'A "community donation"', text: S => `Councilwoman Dottie Pruitt: "A $2,500 donation to my community fund could get a new Metro entrance put right outside your door. Just saying."`,
     opts: [
@@ -1167,7 +1171,7 @@ const EVENTS = {
       { t: `Sponsor the team (${money(SPONSOR_COST)})`, fx: S => { const r = sponsor(S); return r.ok ? 'Go Warriors! Vandalism risk at your shops drops a lot.' : r.msg; } },
       { t: 'Not right now', fx: () => 'Dottie sighs. "Your funeral, sweetie."' }
     ], safe: 1 },
-  cheese: { who: 'marisol', need: S => S.shops.length, title: S => by(S._s, 'Cheese prices spiked', 'Lime prices spiked', 'Fabric prices spiked'), text: S => `Your supplier says ${by(S._s, 'mozzarella costs', 'limes and liquor cost', 'everything on a hanger costs')} 25% more for the next week. "Supply chain, babe."`,
+  cheese: { who: 'marisol', need: S => S.shops.length, title: S => by(S._s, 'Cheese prices spiked', 'Lime prices spiked', 'Fabric prices spiked'), text: S => `Your supplier says ${by(S._s, 'mozzarella costs', 'limes and liquor cost', 'everything on a hanger costs')} 25% more for the next week. "Supply chain." That\u2019s it. That\u2019s the whole explanation.`,
     opts: [
       { t: 'Eat the cost', fx: S => { S.mods.cogsMul = 1.25; S.mods.cogsDays = 7; return S.diff === 'fb' ? 'Margins take a hit this week.' : 'You keep less on every sale this week.'; } },
       { t: 'Raise prices $2', fx: S => { S.mods.cogsMul = 1.25; S.mods.cogsDays = 7; S.shops.forEach(s => { s.price += 2; s.rep = clamp(s.rep - 2, 0, 100); }); return 'Customers grumble on Yowl.'; } }
@@ -1216,12 +1220,28 @@ const EVENTS = {
     ] }
 };
 // small everyday moments: money is a share of what a normal weekday brings in, so they fit a tiny shop and a big one
-function momentCash(S, s, k) { const T = T_(s); let d = 0; for (const h in T.w) d += T.w[h]; const day = flow(S, s, 2) * d * s.price; return Math.round(clamp(day * k, 15 * k * 10, 4000) / 5) * 5; }
-function applyMoment(S, s, fx) {
-  if (!fx) return 0; let c = 0; if (fx.c) { c = Math.sign(fx.c) * momentCash(S, s, Math.abs(fx.c)); if (c < 0 && S.diff === 'br') c = Math.round(c / 2); if (c > 0) { S.cash += c; S.m.rev += c; S.m.cf.op += c; S.today.rev += c; S.stats.rev += c; } else expense(S, 'other', -c); }
-  if (fx.r) s.rep = clamp(s.rep + fx.r, 0, 100); if (fx.a) s.aw = clamp(s.aw + fx.a, 0, 100); if (fx.m) s.emps.forEach(e => { e.mood = clamp(e.mood + fx.m, 0, 100); });
-  if (fx.e && s.emps.length) { const e = s.emps.find(e => e.id === fx.e); if (e) e.mood = clamp(e.mood + (fx.em || 0), 0, 100); }
-  if (fx.quit) { const e = s.emps.find(e => e.id === fx.e); if (e) removeEmp(S, s, e); } return c;
+function momentCash(S, s, k) { const T = T_(s); let d = 0; for (const h in T.w) d += T.w[h]; const day = flow(S, s, 2) / buffMul(S, s) * d * s.price; return Math.round(clamp(day * k, 40, 15000) / 5) * 5; }
+// Applies the consequences and returns { c: cash, n: [[what changed, good?]] } so the player can see them.
+function impact(S, s, fx) {
+  const out = { c: 0, n: [] }; if (!fx) return out; const br = S.diff === 'br', fb = S.diff === 'fb', soft = v => (br && v < 0 ? v / 2 : v), say = (t, good) => out.n.push([t, good]), e = fx.e && s.emps.find(e => e.id === fx.e);
+  if (fx.c) { let c = Math.sign(fx.c) * momentCash(S, s, Math.abs(soft(fx.c))); out.c = c; if (c > 0) { S.cash += c; S.m.rev += c; S.m.cf.op += c; S.today.rev += c; S.stats.rev += c; } else expense(S, 'other', -c); }
+  if (fx.r) { const v = soft(fx.r), b = stars(s); s.rep = clamp(s.rep + v, 0, 100); const a = stars(s); say(a !== b ? `Stars: ${b}\u2605 to ${a}\u2605` : `Stars ${v > 0 ? 'climbing' : 'slipping'}${fb ? ` (${v > 0 ? '+' : ''}${r2(v)} rating)` : ''}`, v > 0); }
+  if (fx.a) { const v = soft(fx.a); s.aw = clamp(s.aw + v, 0, 100); say(`${v > 0 ? 'More' : 'Fewer'} people know you${fb ? ` (${v > 0 ? '+' : ''}${r2(v)}%)` : ''}`, v > 0); }
+  if (fx.b) { const [k0, d, why] = fx.b, k = br && k0 < 1 ? 1 - (1 - k0) / 2 : k0; s.buffs = buffsOf(S, s).filter(b => b.why !== why).concat({ k, until: S.t + d * 24, why }); say(`${Math.round(Math.abs(k - 1) * 100)}% ${k > 1 ? 'more' : 'fewer'} customers for ${d} days`, k > 1); }
+  if (fx.m && s.emps.length) { s.emps.forEach(e => { e.mood = clamp(e.mood + soft(fx.m), 0, 100); }); say(`Crew mood ${fx.m > 0 ? 'up' : 'down'}`, fx.m > 0); }
+  if (e && fx.em) { e.mood = clamp(e.mood + soft(fx.em), 0, 100); say(`${e.name} is ${fx.em > 0 ? 'happier' : 'over it'}`, fx.em > 0); }
+  if (e && fx.w) { e.wage += fx.w; say(`${e.name} now makes ${money(e.wage)}/hr`, false); }
+  if (e && fx.sk && e.skill < 5) { e.skill++; say(`${e.name} got better: ${e.skill} of 5`, true); }
+  if (e && fx.quit) { removeEmp(S, s, e); say(`${e.name} is gone`, false); }
+  if (fx.rv) { const r = rivalsNear(S, s)[0]; if (r) { r.str = clamp(r.str + fx.rv, .1, 1.2); say(`${RIVALS[r.type].name} got ${fx.rv > 0 ? 'stronger' : 'weaker'}`, fx.rv < 0); } }
+  if (fx.later) { const [d, p, text, f] = fx.later; if (rng(S) < (br ? p / 2 : p)) S.later = (S.later || []).concat({ at: S.t + d * 24, s: s.id, text, fx: f }); if (!fx.sure) say(fb ? 'This one could follow you' : 'You might hear about this again', null); }
+  return out;
+}
+const applyMoment = (S, s, fx) => impact(S, s, fx).c;
+// what you did last week shows up at the door
+function laterDay(S) {
+  const due = (S.later || []).filter(l => l.at <= S.t); if (!due.length) return; S.later = S.later.filter(l => l.at > S.t);
+  for (const l of due) { const s = S.shops.find(x => x.id === l.s); if (!s) continue; const o = impact(S, s, l.fx); log(S, l.text, o.c < 0 ? 'bad' : 'good'); S.echo = (S.echo || []).concat({ text: l.text, c: o.c, n: o.n }).slice(-3); }
 }
 function rollEvent(S, forced, type) {
   let id = forced;
@@ -1234,7 +1254,7 @@ function rollEvent(S, forced, type) {
   }
   const ev = EVENTS[id]; if (!ev || !ev.need(S)) return;
   const shop = shopOf(S);
-  const item = { id, shop: shop && shop.id, t: S.t }; if (id === 'rival') { item.type = type || 'pizza'; item.boss = pick(S, BOSSES[item.type]); }
+  const item = { id, shop: shop && shop.id, t: S.t }; if (ev.who === 'marisol' && shop && shop.emps.length) { const e = pick(S, shop.emps); item.crew = e.name; item.emp = e.id; } if (id === 'raise') { const s = S.shops.find(s => s.emps.some(e => e.days > 14)), e = s && s.emps.find(e => e.days > 14); if (!e) return; item.shop = s.id; item.crew = e.name; item.emp = e.id; } if (id === 'rival') { item.type = type || 'pizza'; item.boss = pick(S, BOSSES[item.type]); }
   S.evLast = S.evLast || {}; S.evLast[id] = S.t;
   S.queue.push(item);
   if (!S.popups) resolveEvent(S, ev.safe || 0);
@@ -1242,7 +1262,7 @@ function rollEvent(S, forced, type) {
 function eventView(S, item) {
   const ev = EVENTS[item.id]; S._s = S.shops.find(s => s.id === item.shop) || S.shops[0];
   S._it = item; S._type = item.type || 'pizza'; const who = item.id === 'rival' ? RIVALS[S._type].who : ev.who, title = typeof ev.title === 'function' ? ev.title(S) : ev.title;
-  const v = { id: item.id, who: item.boss ? { ...CAST[who], name: item.boss } : CAST[who], title, text: ev.text(S), opts: ev.opts.map(o => ({ t: o.t, shady: !!o.shady })) };
+  const v = { id: item.id, who: item.boss ? { ...CAST[who], name: item.boss } : item.crew ? { ...CAST[who], name: item.crew, role: 'Works for you' } : CAST[who], title, text: ev.text(S), opts: ev.opts.map(o => ({ t: o.t, shady: !!o.shady })) };
   delete S._s; delete S._type; delete S._it; return v;
 }
 function resolveEvent(S, optIndex) {
@@ -1331,5 +1351,5 @@ root.WSM = { POP, DIFF, QUAL, MKT, CAST, STORY, REF_PRICE, OPEN, CLOSE, W, H, EQ
   newGame, tick, simulate, offline, openShop, closeShop, openCost, upgradeOven, market, takeLoan, creditLimit,
   STORY2, goalText, canBuy, buildingTerms, buyBuilding, taxRates, PROP, PASS, TAPE, redTape, interview, endInterview,
   taxDue, auditRisk, fileTax, taxPlan, payLien, PREP, LIEN_MSG, CONTROLS, buyControl, confront, BG_COST, SHAVE,
-  rushServe, applyMoment, momentCash, bossOf, BOSSES, rushSize, flow, onShift, payroll, bills, dow, dayMul, starGoal, stars, buzz, gearCost, resolveEvent, eventView, TYPES, T_, isOpen, anyOpen, rushWin, qualOf, QUIRKS, INVESTORS, hire, fire, giveRaise, postJob, refreshBoard, forecast, lockBudget, avgUnits, network, pitchQuestions, makeOffer, counter, acceptOffer, pitchStats, UP, migrate, testDrive, empSpeed, capacity, sponsor, SPONSOR_COST, marketRent, blockPop, zone, openCostAt: openCost, buildout, RIVALS, rivalsNear, rivalCut, placeRival, SABOTAGE, SAB_ODDS, sabotage, sabWait, UPGRADES, upsOf, hasUp, upCost, buyUpgrade, SEASONS, seasonAt, seasonMul, seasonEffect, nextSeason, prepFor, hireTemps, tempsOn, TEMP_COST, PRIZE, challengeText, newChallenge, loanRate, loanPay, monthsOpen, BAL, EXPAND, HOUR_W, cityPop, localPop, tile, capacity, stars, clock, money, checkStory, closeMonth };
+  rushServe, note: log, impact, buffsOf, applyMoment, momentCash, bossOf, BOSSES, rushSize, flow, onShift, payroll, bills, dow, dayMul, starGoal, stars, buzz, gearCost, resolveEvent, eventView, TYPES, T_, isOpen, anyOpen, rushWin, qualOf, QUIRKS, INVESTORS, hire, fire, giveRaise, postJob, refreshBoard, forecast, lockBudget, avgUnits, network, pitchQuestions, makeOffer, counter, acceptOffer, pitchStats, UP, migrate, testDrive, empSpeed, capacity, sponsor, SPONSOR_COST, marketRent, blockPop, zone, openCostAt: openCost, buildout, RIVALS, rivalsNear, rivalCut, placeRival, SABOTAGE, SAB_ODDS, sabotage, sabWait, UPGRADES, upsOf, hasUp, upCost, buyUpgrade, SEASONS, seasonAt, seasonMul, seasonEffect, nextSeason, prepFor, hireTemps, tempsOn, TEMP_COST, PRIZE, challengeText, newChallenge, loanRate, loanPay, monthsOpen, BAL, EXPAND, HOUR_W, cityPop, localPop, tile, capacity, stars, clock, money, checkStory, closeMonth };
 })(typeof window !== 'undefined' ? window : globalThis);

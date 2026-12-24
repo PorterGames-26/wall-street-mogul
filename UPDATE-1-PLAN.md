@@ -175,3 +175,7 @@ Reward, based on how you did:
 
 - Update 2: the tech business (dating app: users, subscriptions, churn, server costs), jail, more fraud depth.
 - Later: new cities, more chapters, monetization (itch.io pay-what-you-want and a cosmetic supporter pack first).
+
+## Saved for Update 2
+- **Seasons you can see** (Chris: "for the next BIG update"): fall, winter, spring and summer change how the city looks. Leaves and pumpkins, snow and holiday lights, cherry blossoms, summer patios. Seasonal menus, looks and rushes for bar, pizza and boutique, in all three modes. Update 1 stays about gameplay.
+- Jail, and city projects in a later chapter (see above).

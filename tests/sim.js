@@ -71,5 +71,10 @@ for (const diff of ['br', 'n', 'fb']) { let ch3 = 0, ends = {}, votes = 0, spott
     if (S.story.ch === 3) { ch3++; ends[S.story.end2] = (ends[S.story.end2] || 0) + 1; } if (S.shops[0]) W.closeShop(S, S.shops[0].id, 'test'); W.simulate(S, 720, { autoEvents: true });
     if (!tie(S) || S.L.bldg > .5 || S.loans.some(l => l.mort)) { bad++; console.log('BUILDING BOOKS BROKEN', diff, seed, S.L); } }
   console.log('story', diff, 'finished chapter 2:', ch3 + '/6', 'after months', when.join(','), JSON.stringify(ends), 'votes', votes, 'crooks spotted', spotted + '/' + crooks); if (!ch3) bad++; }
+// a first-time owner can run the place alone at first, and needs help later
+for (const diff of ['n', 'fb']) for (const type of ['pizza', 'bar', 'boutique']) { const w = [0, 0, 0, 0];
+  for (let seed = 1; seed <= 4; seed++) { const S = W.newGame({ diff, seed, style: 'sandbox' }); S.popups = false; S.cash += 2e5; S.L.cap += 2e5; const t = S.city.tiles.filter(t => t.k === 'lease').sort((a, b) => W.localPop(S, b.x, b.y) - W.localPop(S, a.x, a.y))[0]; W.openShop(S, t.x, t.y, null, type); S.shops[0].camp = 'flyers';
+    for (let h = 0; h < 24 * 84; h++) { const i = h < 24 * 14 ? 0 : h >= 24 * 63 ? 2 : -1, l = S.stats.lost, p = S.stats.pizzas; W.tick(S); while (S.queue.length) W.resolveEvent(S, 0); if (i >= 0) { w[i] += S.stats.lost - l; w[i + 1] += S.stats.pizzas - p; } } }
+  const early = w[0] / (w[0] + w[1]), late = w[2] / (w[2] + w[3]), ok = early < .12 && late > early * 1.5; console.log('solo owner', type.padEnd(8), diff.padEnd(2), 'turns away', Math.round(early * 100) + '% in weeks 1-2,', Math.round(late * 100) + '% by month 3', ok ? 'ok' : 'WRONG'); if (!ok) bad++; }
 if (bad) { console.error(bad + ' runs out of balance'); process.exit(1); }
 console.log('All books balance.');
