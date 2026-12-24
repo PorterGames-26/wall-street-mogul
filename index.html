@@ -235,14 +235,14 @@ input[type=range]{width:100%;height:32px}
 #mkS{position:relative;flex:1 1 44%;min-height:0;overflow:hidden;background:radial-gradient(ellipse 60% 55% at 50% 42%,#ffd9ec 0,#f39ac6 38%,#8f4bb0 78%,#5a2f86 100%)}
 #mkS::after{content:"";position:absolute;left:50%;bottom:4%;width:220px;height:34px;translate:-50% 0;border-radius:50%;background:radial-gradient(rgba(40,10,50,.5),transparent 70%)}
 #mkS canvas{position:absolute;left:50%;bottom:7%;height:90%;translate:-50% 0;z-index:1}
-#mkS.close canvas{height:225%;bottom:auto;top:-13%}#mkS .say{transition:opacity .4s}#mkS .say.off{opacity:0;pointer-events:none}#mkS.close::after{display:none}
+#mkS.close canvas{height:250%;bottom:auto;top:-6%}#mkS .say{transition:opacity .4s}#mkS .say.off{opacity:0;pointer-events:none}#mkS.close::after{display:none}
 #mkS .say{position:absolute;left:12px;right:64px;top:calc(12px + env(safe-area-inset-top));z-index:2;padding:9px 12px;font-size:14px}
 #mkR{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:2;border:0;border-radius:14px;width:46px;height:46px;background:rgba(0,0,0,.4);font-size:23px}
 #mkP{flex:1 1 56%;min-height:0;display:flex;flex-direction:column;gap:10px;padding:12px 12px calc(12px + env(safe-area-inset-bottom));background:var(--solid);border-radius:22px 22px 0 0;margin-top:-18px;z-index:2;max-width:560px;width:100%;align-self:center}
 .sws{display:flex;gap:9px;overflow-x:auto;padding:4px;flex:none;scrollbar-width:none}.sws button{flex:none;width:36px;height:36px;border-radius:50%;border:2px solid rgba(255,255,255,.25)}.sws button.on{border-color:#fff;box-shadow:0 0 0 3px var(--brand)}
 #mkO{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-content:start}
 #mkO button{border:2px solid transparent;border-radius:14px;padding:4px 2px 7px;background:#332b40;font-size:11px;font-weight:600;line-height:1.2;display:grid;justify-items:center;align-content:start;gap:4px}
-#mkO button.on{border-color:var(--brand);background:#4a3558}#mkO .th{width:100%;aspect-ratio:1;display:grid;place-items:center;overflow:hidden;border-radius:10px}#mkO .th canvas{width:100%;height:100%;object-fit:contain}#mkO.tall .th{aspect-ratio:.7}#mkO.tall .th canvas{width:172%;height:auto;max-width:none;margin-top:-14%}
+#mkO button.on{border-color:var(--brand);background:#4a3558}#mkO .th{width:100%;aspect-ratio:1;display:grid;place-items:center;overflow:hidden;border-radius:10px}#mkO .th canvas{width:100%;height:100%;object-fit:contain}#mkO.tall .th{aspect-ratio:.7}#mkO.tall .th canvas{width:150%;height:auto;max-width:none;margin-top:-10%}
 .logo img{width:100%;height:100%;border-radius:12px;display:block}.logo{overflow:hidden}
 .you{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:600;color:var(--dim)}.you img{width:42px;height:42px;border-radius:50%;background:#c77fb5}
 textarea.code{width:100%;height:110px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:#fff;font:12px monospace;padding:10px;word-break:break-all;user-select:text;-webkit-user-select:text}
@@ -1263,7 +1263,7 @@ function helpModal(){const h=HELP[panelTab||'city'];sheet(`<div class="said"><sp
 
 /* ---------------- your mini ---------------- */
 let MK=null,ME={};
-const MKT=[['body','Body'],['face','Face'],['hair','Hair'],['fit','Outfit'],['acc','Extras']];
+const MKT=[['body','Body'],['hair','Hair'],['fit','Outfit'],['acc','Extras']];
 function openMaker(m,say,done){MK={m:JSON.parse(JSON.stringify(m)),tab:'body',say,done,n:0};rushOn=true;
  $('maker').innerHTML=`<div id="mkS"><div class="said say"><span class="tm">TM</span><span>${say}</span></div><button id="mkR" data-act="mkRand" aria-label="Surprise me">🎲</button></div>
  <div id="mkP"><div class="seg" id="mkT"></div><div class="sws" id="mkC"></div><div id="mkO"></div><button class="btn pri wide" id="mkDone" data-act="mkDone" style="font-size:17px;padding:13px;flex:none">That’s me</button></div>`;
@@ -1273,7 +1273,7 @@ function makerTab(t){MK.tab=t;const m=MK.m,close=['face','hair','acc'].includes(
  $('mkT').innerHTML=MKT.map(([k,l])=>`<button class="${k===t?'on':''}" data-act="mkTab" data-k="${k}">${l}</button>`).join('');
  const [f,L]=t==='hair'?['hc',MINI.HAIRC]:t==='fit'?['fc',MINI.FITC]:t==='acc'?[null,[]]:['skin',MINI.SKIN];
  $('mkC').innerHTML=L.map((c,i)=>`<button style="background:${c}" class="${m[f]===i?'on':''}" data-act="mkCol" data-f="${f}" data-i="${i}" aria-label="Color ${i+1}"></button>`).join('');$('mkC').style.display=f?'':'none';
- const O={body:MINI.BODY,face:MINI.FACE,hair:MINI.HAIR,fit:MINI.FIT,acc:MINI.ACC}[t];
+ const O={body:MINI.BODY,hair:MINI.HAIR,fit:MINI.FIT,acc:MINI.ACC}[t];
  $('mkO').className=close?'':'tall';$('mkO').innerHTML=Object.entries(O).map(([k,l])=>`<button class="${t==='acc'?m.acc.includes(k)?'on':'':m[t]===k?'on':''}" data-act="mkPick" data-k="${k}"><span class="th"></span>${l}</button>`).join('');$('mkO').scrollTop=0;
  makerShow();makerThumbs()}
 // little previews of you wearing each choice, drawn one at a time so the screen stays smooth
