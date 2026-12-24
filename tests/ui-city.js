@@ -8,7 +8,7 @@ module.exports = ({ test, fixture, assert }) => {
     await p.start({ 'wsm-save-v1': fixture('live-1-n-pizza') });
     await p.dismiss(); assert.deepStrictEqual(missing, []);
     const r = await run(`(()=>{ 
-      const bad=ART.filter(n=>!IMG[n].width||!A[n]||!HIT[n]).concat(Object.keys(CIMG).filter(n=>!CIMG[n].width));
+      const bad=ART.filter(n=>!IMG[n].width||!A[n]||!HIT[n]).concat(Object.keys(CIMG).filter(n=>!CIMG[n].width),DC.filter(n=>!DIMG[n].width));
       cam.z=1;let miss=[];
       // each block alone: its front corner is a hit, just past the curb is not
       const all=S.city.tiles;
@@ -21,5 +21,8 @@ module.exports = ({ test, fixture, assert }) => {
       await run(`S.speed=0;S.t=Math.floor(S.t/24)*24+${h};{const t=S.city.tiles.find(t=>t.k==='shop');centerOn(t.x,t.y,${z})}`);
       await p.page.waitForTimeout(150); await p.shot('city-' + n);
     }
+    // a brand-new city has room to grow
+    await run(`S=W.newGame({diff:'n',seed:7,name:'Fresh start'});S.speed=0;S.t=12;boot();centerOn(4.5,4.5,.62)`); await p.shot('city-new');
+    assert(await run(`S.city.tiles.filter(t=>t.k==='lot').length`) >= 30);
   });
 };

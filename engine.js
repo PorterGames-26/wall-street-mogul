@@ -183,7 +183,9 @@ const r2 = v => Math.round(v * 100) / 100;
 /* ---------- city ---------- */
 // A Northern Virginia / DC style grid: glass and stone towers downtown around the Metro,
 // rowhouses, condos and townhouses in the ring, single-family homes on the edge. Every block has streets on all sides.
-const APT_V = ['condo', 'row', 'garden', 'town', 'pastel', 'highrise'], OFF_V = ['tower', 'stone', 'glass', 'hq'];
+const OFF_V = ['tower', 'stone', 'glass', 'hq'];
+// Each quarter has its own look, the way DC neighborhoods do: colonial brick, bay-front rowhouses, painted rows, newer condos.
+const HOOD = (x, y) => y < 5 ? (x < 5 ? ['row', 'row', 'highrise', 'condo'] : ['condo', 'highrise', 'garden', 'condo']) : (x < 5 ? ['town', 'row', 'garden', 'highrise'] : ['pastel', 'pastel', 'condo', 'highrise']);
 function pick(S, a) { return a[Math.floor(rng(S) * a.length)]; }
 function zone(x, y) { const d = Math.max(Math.abs(x - 4.5), Math.abs(y - 4.5)); return d < 2 ? 'core' : d < 4 ? 'mid' : 'edge'; }
 // S.v stays 1 forever (older versions refuse anything else). S.up counts upgrades: missing = first playable version, 1 = Update 1.
@@ -205,9 +207,9 @@ function testDrive(S) { const c = JSON.parse(JSON.stringify(S)); simulate(c, 48,
 function makeCity(S) {
   const tiles = [];
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const z = zone(x, y); let t = { x, y, k: 'apt', v: pick(S, APT_V) };
+    const z = zone(x, y); let t = { x, y, k: 'apt', v: pick(S, HOOD(x, y)) };
     if (z === 'core') t = { x, y, k: 'office', v: pick(S, OFF_V) };
-    if (z === 'edge') t = rng(S) < 0.62 ? { x, y, k: 'house', v: 'house' } : { x, y, k: 'apt', v: pick(S, ['town', 'pastel', 'row']) };
+    if (z === 'edge') t = rng(S) < 0.62 ? { x, y, k: 'house', v: 'house' } : { x, y, k: 'apt', v: pick(S, HOOD(x, y).slice(0, 1).concat('town')) };
     tiles.push(t);
   }
   const T = (x, y) => tiles[y * W + x];
@@ -229,8 +231,9 @@ function makeCity(S) {
   for (let i = 0; i < 6; i++) take(mid, 'lease', 'lease', { rent: 2800 + Math.round(rng(S) * 9) * 100 });
   for (let i = 0; i < 2; i++) take(core, 'lease', 'lease', { rent: 3800 + Math.round(rng(S) * 5) * 100 });
   // vacant lots the city can build on as it grows
-  for (let i = 0; i < 4; i++) take(mid, 'lot', 'lot');
-  for (let i = 0; i < 4; i++) take(edge, 'lot', 'lot');
+  // starts as a small downtown with open land around it; the blocks farthest from any storefront stay empty until the city grows
+  const spots = tiles.filter(t => t.k === 'lease' || t.k === 'transit'), far = t => Math.min(...spots.map(o => Math.abs(o.x - t.x) + Math.abs(o.y - t.y)));
+  pool(t => (t.k === 'house' || t.k === 'apt') && !core(t)).map(t => [far(t) + 1.2 * rng(S) + (edge(t) ? .8 : 0), t]).sort((a, b) => b[0] - a[0]).slice(0, 36).forEach(([, t]) => { t.k = t.v = 'lot'; });
   tiles.forEach(t => delete t.fixed);
   S.city = { tiles, W, H };
 }
@@ -245,27 +248,28 @@ function localPop(S, x, y) {
 // a great spot is better than a weak one, but no spot is a jackpot or a death sentence
 function footTraffic(S, x, y) { return 600 * Math.pow(localPop(S, x, y) / 600, 0.4); }
 function nearKind(S, x, y, k, r) { return S.city.tiles.some(t => t.k === k && Math.abs(t.x - x) + Math.abs(t.y - y) <= r); }
+// The city starts small and fills in over years. Your shops pull growth toward them: open land near you goes first.
+const DENSER = { house: ['town', 'pastel', 'row'], town: ['row', 'condo'], pastel: ['row', 'condo'], garden: ['condo'], row: ['condo', 'highrise'] };
 function growCity(S) {
-  const parks = S.city.tiles.filter(t => t.k === 'park').length;
-  const transit = S.city.tiles.filter(t => t.k === 'transit').length;
-  const chance = 0.10 + 0.02 * parks + 0.04 * transit + (S.flags.boom || 0);
-  if (rng(S) < chance) {
-    const lots = S.city.tiles.filter(t => t.k === 'lot');
-    if (lots.length) {
-      // prefer lots near transit and parks
-      lots.sort((a, b) => score(b) - score(a));
-      const t = lots[Math.floor(rng(S) * Math.min(4, lots.length))];
-      const r = rng(S), z = zone(t.x, t.y);
-      if (z === 'edge') { if (r < 0.5) { t.k = 'house'; t.v = 'house'; } else { t.k = 'apt'; t.v = pick(S, ['town', 'pastel']); } }
-      else if (r < 0.65 || z === 'mid') { t.k = 'apt'; t.v = pick(S, ['condo', 'garden', 'row', 'highrise']); }
-      else { t.k = 'office'; t.v = pick(S, OFF_V); }
-      t.fresh = S.t;
-      return t;
-    }
+  const T = S.city.tiles, n = k => T.filter(t => t.k === k).length, lots = T.filter(t => t.k === 'lot');
+  const chance = 0.012 + 0.004 * n('park') + 0.005 * n('transit') + 0.012 * Math.min(4, S.shops.length) + (S.flags.boom || 0);
+  if (rng(S) >= (lots.length ? chance : chance * 0.35)) return null;
+  const mine = t => S.shops.some(s => Math.abs(s.x - t.x) + Math.abs(s.y - t.y) <= 3);
+  const best = a => { const r = a.map(t => [(mine(t) ? 2 : 0) + (nearKind(S, t.x, t.y, 'transit', 2) ? 1.5 : 0) + (nearKind(S, t.x, t.y, 'park', 2) ? 1 : 0) + 2 * rng(S), t]).sort((a, b) => b[0] - a[0]); return r.length ? r[0][1] : null; };
+  if (!lots.length) { // no open land left, so blocks get denser instead
+    const t = best(T.filter(t => RESK[t.k] && DENSER[t.v])); if (!t) return null;
+    t.v = pick(S, DENSER[t.v]); t.k = 'apt'; t.fresh = S.t; return t;
   }
-  function score(t) { return (nearKind(S, t.x, t.y, 'transit', 2) ? 2 : 0) + (nearKind(S, t.x, t.y, 'park', 2) ? 1 : 0) + rng(S); }
-  return null;
+  const t = best(lots), z = zone(t.x, t.y), r = rng(S);
+  if (z !== 'edge' && r < 0.14 && n('lease') < 9) { t.k = t.v = 'lease'; t.rent = (z === 'core' ? 3800 : 2800) + Math.round(rng(S) * 9) * 100; }
+  else if (z !== 'edge' && r < 0.3) { t.k = 'biz'; t.v = pick(S, ['bar', 'boutique', 'cafe', 'market']); }
+  else if (z === 'core') { t.k = 'office'; t.v = pick(S, OFF_V); }
+  else if (z === 'edge' && r < 0.45) { t.k = 'house'; t.v = 'house'; }
+  else { t.k = 'apt'; t.v = pick(S, z === 'edge' ? ['town', 'pastel', 'garden'] : HOOD(t.x, t.y)); }
+  t.fresh = S.t;
+  return t;
 }
+const GROWN = { lease: 'A new storefront is up for lease', biz: 'A new neighborhood business opened', office: 'A new office building opened', house: 'New family homes went up', apt: 'New homes went up' };
 function placeNear(S, x, y, k) {
   const c = S.city.tiles.filter(t => t.k === 'lot').sort((a, b) => (Math.abs(a.x - x) + Math.abs(a.y - y)) - (Math.abs(b.x - x) + Math.abs(b.y - y)));
   if (!c.length) return null;
@@ -466,7 +470,7 @@ function endDay(S) {
   teamDay(S);
   if (S.mods.cogsDays > 0 && --S.mods.cogsDays === 0) { S.mods.cogsMul = 1; log(S, 'Cheese prices are back to normal.'); }
   const grown = growCity(S);
-  if (grown) log(S, `New ${grown.k === 'apt' ? 'apartment building' : grown.k} in town. Population ${cityPop(S).total.toLocaleString()}.`);
+  if (grown) log(S, `${GROWN[grown.k]}. Population ${cityPop(S).total.toLocaleString()}.`);
   if (S.autoMgr) autoManage(S);
   seasonDay(S); newChallenge(S);
   // scripted rival

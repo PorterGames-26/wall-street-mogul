@@ -289,16 +289,16 @@ function deleteSlot(n){
 /* ---------------- art ---------------- */
 const ART=['row','town','condo','garden','pastel','highrise','house','tower','stone','glass','hq','gov','metro','park','garage','church','lot','lease','pizza','rival_pizza','rival_bar','rival_boutique','bar','boutique','cafe','market'];
 // Height of each block's center, for a 300-wide sprite. Every sprite is cropped to its sidewalk slab.
-const A={bar:151.7,tower:159.9,row:163.0,town:167.2,condo:232.0,garden:136.4,pastel:133.5,highrise:193.8,house:86.5,stone:193.9,glass:195.0,hq:207.6,gov:111.7,metro:96.3,park:93.8,garage:153.7,church:197.7,lot:88.2,lease:191.2,pizza:144.5,rival_pizza:139.5,rival_bar:125.0,rival_boutique:117.9,boutique:213.1,cafe:138.1,market:167.0};
+const A={bar:151.7,tower:177.5,row:96.5,town:89.6,condo:125.1,garden:84.7,pastel:104.8,highrise:146.9,house:80.4,stone:93.7,glass:113.0,hq:154.8,gov:90.6,metro:85.6,park:89.4,garage:93.9,church:84.2,lot:85.4,lease:117.8,pizza:144.5,rival_pizza:139.5,rival_bar:125.0,rival_boutique:117.9,boutique:127.0,cafe:138.1,market:167.0};
 const IMG={},HIT={};
-const CAR=['red','taxi','blue','van'],CIMG={};
+const CAR=['taxi','hatch','suv','bus'],CIMG={},DC=['capitol','monument','lincoln','jefferson','tree','cherry','boat'],DIMG={};
 // Ready-made half sizes (sharpest first), so small blocks look crisp instead of shimmery.
 function halves(im){const out=[im];let w=im.width,h=im.height,src=im;while(w>70){w=Math.round(w/2);h=Math.round(h/2);const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,w,h);out.push(c);src=c}return out}
 const fit=(im,w)=>{const px=w*cam.z*dpr,a=im.mips;let i=a.length-1;while(i&&a[i].width<px)i--;return a[i]};
 function loadArt(done){
- const all=[...ART.map(n=>['b',n]),...CAR.flatMap(n=>[['c',n+'f','car_'+n+'_f'],['c',n+'b','car_'+n+'_b']])];let left=all.length;
+ const all=[...ART.map(n=>['b',n]),...CAR.flatMap(n=>[['c',n+'f','car_'+n+'_f'],['c',n+'b','car_'+n+'_b']]),...DC.map(n=>['d',n,'dc_'+n])];let left=all.length;
  const fin=()=>{if(--left===0)done()};
- for(const [k,n,f] of all){const i=new Image();i.onload=()=>{i.mips=[i];try{i.mips=halves(i);if(k==='b'){const c=i.mips[1];HIT[n]=c.getContext('2d').getImageData(0,0,c.width,c.height)}}catch(e){}fin()};i.onerror=fin;i.src='art/'+(f||n)+'.webp';(k==='b'?IMG:CIMG)[n]=i}
+ for(const [k,n,f] of all){const i=new Image();i.onload=()=>{i.mips=[i];try{i.mips=halves(i);if(k==='b'){const c=i.mips[1];HIT[n]=c.getContext('2d').getImageData(0,0,c.width,c.height)}}catch(e){}fin()};i.onerror=fin;i.src='art/'+(f||n)+'.webp';({b:IMG,c:CIMG,d:DIMG})[k][n]=i}
 }
 
 /* ---------------- renderer ---------------- */
@@ -308,37 +308,76 @@ let GW=10,GH=10,cam={x:0,y:0,z:1},dpr=1,sel=null,floats=[],cars=[],ground=null;
 const iso=(x,y)=>({X:(x-y)*TW/2,Y:(x+y)*TH/2});
 const art=t=>t.k==='shop'?((shopAt(t)&&W.T_(shopAt(t)).art)||'pizza'):t.k==='rival'?'rival_'+((rivalAt(t)||{}).type||'pizza'):(t.v&&IMG[t.v]?t.v:'lot');
 function poly(c,pts){c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p.X,p.Y):c.moveTo(p.X,p.Y));c.closePath()}
-function makeCars(){cars=[];for(let i=0;i<44;i++){const axis=i%2,line=Math.floor(Math.random()*((axis?GH:GW)+1)),dir=Math.random()<.5?1:-1;cars.push({axis,line,dir,p:Math.random()*(axis?GW:GH),v:.22+Math.random()*.18,n:CAR[i%4]})}}
+// Light traffic: most of it on the two avenues, plus one very important motorcade.
+const AV=5;
+function makeCars(){cars=[];const add=(axis,line,dir,p,v,n)=>cars.push({axis,line,dir,p,v,n}),R=Math.random;
+ for(let i=0;i<8;i++)add(i%2,AV,i%4<2?1:-1,R()*10,.24+R()*.1,['taxi','bus','hatch','taxi'][i>>1]);
+ for(let i=0;i<8;i++){let l=Math.floor(R()*11);if(l===AV)l++;add(i%2,l,R()<.5?1:-1,R()*10,.18+R()*.1,i%3?'hatch':'taxi')}
+ const p=R()*8;for(let i=0;i<3;i++)add(1,AV,1,p+i*.3,.3,'suv')}
 function drawCar(c){
  const lane=c.dir*0.042;let gx,gy,head;
  if(c.axis===0){gx=c.line-lane;gy=c.p;head=c.dir>0?'dl':'ur'}else{gx=c.p;gy=c.line+lane;head=c.dir>0?'dr':'ul'}
  const p=iso(gx,gy);let im,flip=false;
  if(head==='dr')im=CIMG[c.n+'f'];else if(head==='dl'){im=CIMG[c.n+'f'];flip=true}else{im=CIMG[c.n+'b'];flip=head!=='ul'}
- if(!im||!im.width)return;const w=20,hh=im.height*w/im.width;
+ if(!im||!im.width)return;const w=c.n==='bus'?27:20,edge=Math.min(c.p,(c.axis?GW:GH)-c.p);ctx.globalAlpha=Math.max(0,Math.min(1,edge*4+.6));const hh=im.height*w/im.width;
  ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(p.X,p.Y+1,w*.42,w*.2,0,0,7);ctx.fill();
- ctx.save();ctx.translate(p.X,p.Y);if(flip)ctx.scale(-1,1);ctx.drawImage(fit(im,w),-w/2,-hh*.72,w,hh);ctx.restore();
+ ctx.save();ctx.translate(p.X,p.Y);if(flip)ctx.scale(-1,1);ctx.drawImage(fit(im,w),-w/2,-hh*.72,w,hh);ctx.restore();ctx.globalAlpha=1;
+}
+// The land around the grid: the Mall along the back, the Potomac down the right side, Virginia across the water.
+const RIVER=[.75,3.1]; // how far past the grid's right edge the river starts and ends
+const LAND='#9bd070',LAND2='#8cc561',STONE='#ece3cf',WATER='#5db7d6';
+let scenery=[];
+function buildScenery(){
+ scenery=[];const put=(n,x,y,w,ax,ay)=>scenery.push({n,x,y,w,ax:ax||.5,ay:ay||.95,d:x+y});
+ put('capitol',-1.15,-1.5,185,.48,.66);put('monument',4.9,-1.5,42);put('lincoln',9.6,-1.5,92,.5,.7);
+ for(let x=.4;x<9;x+=.62)if(Math.abs(x-4.9)>.5){put('tree',x,-2.38,21);put('tree',x,-.62,21)}
+ const jx=GW-1.2,jy=GH+1.5;put('jefferson',jx,jy,66,.5,.72);
+ for(let a=0;a<8;a++){const t=a/8*6.283+.4;put('cherry',jx+Math.cos(t)*.82,jy+Math.sin(t)*.82,24)}
+ for(const [x,y] of [[-.7,1.2],[-1.4,2.6],[-.8,4.1],[-1.7,5.2],[-.75,6.6],[-1.3,8.3],[-.8,9.6],[.8,10.9],[2.1,11.6],[3.6,10.8],[5.1,11.5],[6.4,10.9],[-2.6,3.8],[-2.4,7.2],[3.1,12.7],[6.2,12.9]])put('tree',x,y,26);
+ for(let y=-2;y<GH+3;y+=1.35)put('tree',GW+RIVER[1]+.5+(y*7%1+1)%1*.7,y,26);
+ put('boat',GW+1.9,2.4,30);put('boat',GW+2.3,8.3,24);
 }
 function buildGround(){
- const pad=.55,a=iso(-pad-.6,-pad-.6),b=iso(GW+pad+.6,-pad-.6),c=iso(GW+pad+.6,GH+pad+.6),d=iso(-pad-.6,GH+pad+.6);
- const minX=d.X-40,maxX=b.X+40,minY=a.Y-40,maxY=c.Y+40,sc=2;
+ buildScenery();
+ const x0=-.2,xm=GW+.2,sc=2,minX=iso(-2.6,GH+.3).X-10,maxX=iso(xm+.3,-3).X+10,minY=iso(-2.6,-3).Y-10,maxY=iso(xm+.3,GH+.3).Y+10;
  const g=document.createElement('canvas');g.width=(maxX-minX)*sc;g.height=(maxY-minY)*sc;const x=g.getContext('2d');
  x.setTransform(sc,0,0,sc,-minX*sc,-minY*sc);
- const P=(pts,fill)=>{poly(x,pts);x.fillStyle=fill;x.fill()};
- const D=o=>[iso(-o,-o),iso(GW+o,-o),iso(GW+o,GH+o),iso(-o,GH+o)];
- P(D(pad+.6),'#e9dfb8');P(D(pad+.45),'#8fd462');
- for(let i=0;i<=GW*3;i++)for(const [gx,gy] of [[i/3-.15,-pad-.15],[i/3-.15,GH+pad+.15],[-pad-.15,i/3-.15],[GW+pad+.15,i/3-.15]]){const p=iso(gx,gy);x.fillStyle='#3f7d32';x.beginPath();x.ellipse(p.X,p.Y-3,7.5,6,0,0,7);x.fill();x.fillStyle='#5fae43';x.beginPath();x.ellipse(p.X,p.Y-5,6.5,5,0,0,7);x.fill();x.fillStyle='#86cc5c';x.beginPath();x.ellipse(p.X-1.8,p.Y-7,3.5,2.6,0,0,7);x.fill()}
- P(D(pad),'#d8dde2');P(D(pad-.05),'#717b88');
- const GP=(pts,fill)=>P(pts.map(([u,v])=>iso(u,v)),fill);
- const dash=(i,j,o)=>{for(let t=.22;t<.8;t+=.14){const u=t,v=t+.07;if(o===0)GP([[i-.007,j+u],[i+.007,j+u],[i+.007,j+v],[i-.007,j+v]],'#fff6d6');else GP([[i+u,j-.007],[i+v,j-.007],[i+v,j+.007],[i+u,j+.007]],'#fff6d6')}};
- for(let i=0;i<=GW;i++)for(let j=0;j<GH;j++)dash(i,j,0);
- for(let j=0;j<=GH;j++)for(let i=0;i<GW;i++)dash(i,j,1);
- for(let i=0;i<=GW;i++)for(let j=0;j<=GH;j++)for(const s of [-1,1])for(let k=-3;k<=3;k++){const t=k*.026;
-  GP([[i+t-.008,j+s*.1],[i+t+.008,j+s*.1],[i+t+.008,j+s*.16],[i+t-.008,j+s*.16]],'rgba(255,255,255,.9)');
-  GP([[i+s*.1,j+t-.008],[i+s*.1,j+t+.008],[i+s*.16,j+t+.008],[i+s*.16,j+t-.008]],'rgba(255,255,255,.9)')}
+ const Q=(a,b,c,d,fill)=>{poly(x,[iso(a,b),iso(c,b),iso(c,d),iso(a,d)]);x.fillStyle=fill;x.fill()};
+ // the Mall: gravel walks, open lawns, the monument's circle and the long pool
+ Q(-2.1,-2.55,xm,-.45,STONE);Q(-.05,-2.45,xm-.1,-2.05,LAND2);Q(-.05,-.95,xm-.1,-.55,LAND2);
+ for(const [a,b] of [[-.05,1.9],[2.05,4]])Q(a,-1.95,b,-1.05,'#a9db7c');
+ {const p=iso(4.9,-1.5);x.fillStyle='#a9db7c';x.beginPath();x.ellipse(p.X,p.Y,48,27,0,0,7);x.fill();x.strokeStyle=STONE;x.lineWidth=4;x.stroke()}
+ Q(5.75,-1.8,8.75,-1.2,'#fbf6e8');Q(5.8,-1.75,8.7,-1.25,WATER);Q(5.8,-1.75,8.7,-1.66,'#8fd2e6');
+ // streets: plain and quiet, with markings only on the two avenues
+ Q(x0-.07,x0-.07,xm+.07,GH+.27,STONE);Q(x0,x0,xm,GH+.2,'#a7afb6');
+ Q(AV-.1,x0,AV+.1,GH+.2,'#959ea7');Q(x0,AV-.1,xm,AV+.1,'#959ea7');
+ for(let k=0;k<GW;k++)for(let t=.2;t<.8;t+=.2){Q(AV-.006,k+t,AV+.006,k+t+.09,'#fff3c9');Q(k+t,AV-.006,k+t+.09,AV+.006,'#fff3c9')}
+ for(const [i,j] of [[AV,AV],[AV,2],[AV,8],[2,AV],[8,AV]])for(const e of [-1,1])for(let k=-2;k<=2;k++){const t=k*.034;
+  Q(i+t-.009,j+e*.105,i+t+.009,j+e*.155,'#fbfbf6');Q(i+e*.105,j+t-.009,i+e*.155,j+t+.009,'#fbfbf6')}
  ground={g,minX,minY,sc};
 }
+// Drawn fresh each frame so it can run past the edge of any screen.
+function drawLand(now){
+ const F=60,band=(a,b,fill)=>{poly(ctx,[iso(a,-F),iso(b,-F),iso(b,F),iso(a,F)]);ctx.fillStyle=fill;ctx.fill()},a=GW+RIVER[0],b=GW+RIVER[1];
+ band(a-.1,b+.1,STONE);band(a,b,WATER);band(a,a+.12,'#4fa6c6');
+ ctx.strokeStyle='rgba(255,255,255,.4)';ctx.lineWidth=1.5;ctx.lineCap='round';
+ for(let i=0;i<14;i++){const p=iso(a+.35+(i*.73)%1.7,((i*2.9+now/14000)%20)-4);ctx.beginPath();ctx.moveTo(p.X-7,p.Y);ctx.lineTo(p.X+7,p.Y);ctx.stroke()}
+ {const p=iso(GW-1.2,GH+1.5);ctx.fillStyle=STONE;ctx.beginPath();ctx.ellipse(p.X,p.Y,54,31,0,0,7);ctx.fill();ctx.fillStyle='#a9db7c';ctx.beginPath();ctx.ellipse(p.X,p.Y,47,27,0,0,7);ctx.fill()}
+}
+// A low stone bridge carries the avenue over to Virginia.
+function drawBridge(){
+ const a=GW+.2,b=GW+RIVER[1]+14,o=.13,dn=9,L=iso(a,AV+o),R=iso(GW+RIVER[1]+.1,AV+o),s0=iso(GW+RIVER[0]-.1,AV+o);
+ ctx.fillStyle='#d6cab1';ctx.beginPath();ctx.moveTo(s0.X,s0.Y);ctx.lineTo(R.X,R.Y);ctx.lineTo(R.X,R.Y+dn);ctx.lineTo(s0.X,s0.Y+dn);ctx.fill();
+ ctx.fillStyle='#4796b5';const n=4;for(let i=0;i<n;i++){const u=k=>({X:s0.X+(R.X-s0.X)*k,Y:s0.Y+(R.Y-s0.Y)*k}),p=u((i+.14)/n),q=u((i+.86)/n),m=u((i+.5)/n);ctx.beginPath();ctx.moveTo(p.X,p.Y+dn+.5);ctx.quadraticCurveTo(m.X,m.Y-3,q.X,q.Y+dn+.5);ctx.fill()}
+ const D=(w,f)=>{poly(ctx,[iso(a,AV-w),iso(b,AV-w),iso(b,AV+w),iso(a,AV+w)]);ctx.fillStyle=f;ctx.fill()};
+ D(o,STONE);D(.095,'#959ea7');
+ ctx.fillStyle='#fff3c9';for(let t=a+.1;t<GW+8;t+=.2){poly(ctx,[iso(t,AV-.006),iso(t+.09,AV-.006),iso(t+.09,AV+.006),iso(t,AV+.006)]);ctx.fill()}
+}
+function drawScenery(q){const im=DIMG[q.n];if(!im||!im.width)return;const p=iso(q.x,q.y),h=im.height*q.w/im.width;
+ if(q.n!=='boat'&&q.w<50){ctx.fillStyle='rgba(40,80,20,.16)';ctx.beginPath();ctx.ellipse(p.X+2,p.Y,q.w*.42,q.w*.2,0,0,7);ctx.fill()}
+ ctx.drawImage(fit(im,q.w),p.X-q.w*q.ax,p.Y-h*q.ay,q.w,h)}
 function pin(X,Y,o,z,now){
- const s=1/Math.max(.75,Math.min(1.4,z))*(o.pulse?1+.06*Math.sin(now/220):1);const w=(o.label?62:40)*s,h=40*s,r=10*s;
+ const s=1/Math.max(.75,Math.min(1.4,z))*(o.pulse?1+.06*Math.sin(now/220):1)*(o.sm?.72:1);const w=(o.label?62:40)*s,h=40*s,r=10*s;
  const x=X-w/2,y=Y-h-13*s;
  ctx.save();ctx.shadowColor='rgba(0,0,0,.3)';ctx.shadowBlur=6*s;ctx.shadowOffsetY=2*s;
  ctx.fillStyle='rgba(30,34,40,.85)';ctx.beginPath();ctx.roundRect(x-3*s,y-3*s,w+6*s,h+6*s,r+3*s);ctx.moveTo(X-7*s,y+h+2*s);ctx.lineTo(X,Y);ctx.lineTo(X+7*s,y+h+2*s);ctx.fill();ctx.restore();
@@ -353,8 +392,8 @@ function pin(X,Y,o,z,now){
 function pinFor(t,now){
  if(t.k==='shop'){const T=W.T_(shopAt(t));return{bg:{pizza:'#ff4f8b',bar:'#8b5cf6',boutique:'#14b8a6'}[shopAt(t).type]||'#ff4f8b',icon:T.icon,badge:rushOpen(shopAt(t))?'🔥':null,pulse:rushOpen(shopAt(t))}}
  if(t.k==='rival'){const r=rivalAt(t);return{bg:'#ff7a1a',label:r?W.RIVALS[r.type].short:'BS'}}
- if(t.k==='lease')return{bg:'#d9483b',label:'FOR\nLEASE',pulse:S.shops.length===0};
- if(t.k==='transit')return{bg:'#5b4636',icon:'M',txt:1};
+ if(t.k==='lease')return{bg:'#d9483b',label:'FOR\nLEASE',pulse:S.shops.length===0,sm:S.shops.length>0||cam.z<.8};
+ if(t.k==='transit'&&cam.z>=.8)return{bg:'#5b4636',icon:'M',txt:1,sm:1};
  if(t.k==='gov')return{bg:'#4a5568',icon:'🏛'};
  return null;
 }
@@ -369,19 +408,19 @@ function draw(now){
  if(!S||!ground){requestAnimationFrame(draw);return}
  const ww=cv.width,hh=cv.height;
  ctx.setTransform(1,0,0,1,0,0);
- const g=ctx.createLinearGradient(0,0,0,hh);g.addColorStop(0,'#1fb0d0');g.addColorStop(1,'#0f93b8');ctx.fillStyle=g;ctx.fillRect(0,0,ww,hh);
+ ctx.fillStyle=LAND;ctx.fillRect(0,0,ww,hh);
  ctx.setTransform(dpr*cam.z,0,0,dpr*cam.z,ww/2+cam.x*dpr,hh/2+cam.y*dpr);
- ctx.strokeStyle='rgba(255,255,255,.18)';ctx.lineWidth=1.5;
- for(let i=0;i<40;i++){const p=iso((i*7.3)%(GW+8)-4,(i*4.1)%(GH+8)-4+((now/9000+i*.1)%1)*.3);ctx.beginPath();ctx.moveTo(p.X-8,p.Y);ctx.lineTo(p.X+8,p.Y);ctx.stroke()}
- ctx.drawImage(ground.g,ground.minX,ground.minY,ground.g.width/ground.sc,ground.g.height/ground.sc);
+ drawLand(now);
+ ctx.drawImage(ground.g,ground.minX,ground.minY,ground.g.width/ground.sc,ground.g.height/ground.sc);drawBridge();
  const moving=running();
- for(const c of cars){if(moving)c.p+=c.dir*c.v*dt*Math.min(2,S.speed);const lim=c.axis?GW:GH;if(c.p>lim+.5)c.p=-.5;if(c.p<-.5)c.p=lim+.5}
+ for(const c of cars){if(moving)c.p+=c.dir*c.v*dt*Math.min(2,S.speed);const lim=c.axis?GW:GH;if(c.p>lim+.15)c.p=-.15;if(c.p<-.15)c.p=lim+.15}
  const items=[];
  for(const t of S.city.tiles)items.push({d:t.x+t.y+1,t});
  for(const c of cars){const gx=c.axis?c.p:c.line,gy=c.axis?c.line:c.p;items.push({d:gx+gy+.02,car:c})}
+ for(const q of scenery)items.push({d:q.d,q});
  items.sort((a,b)=>a.d-b.d);
  for(const it of items){
-  if(it.car){drawCar(it.car);continue}
+  if(it.car){drawCar(it.car);continue}if(it.q){drawScenery(it.q);continue}
   const t=it.t,r=blockRect(t);if(!r.im||!r.im.width)continue;
   const isSel=sel&&sel.x===t.x&&sel.y===t.y,lift=isSel?5+2.5*Math.sin(now/180):0;
   if(isSel){ctx.strokeStyle='#fff';ctx.lineWidth=3;poly(ctx,[iso(t.x+.08,t.y+.08),iso(t.x+.92,t.y+.08),iso(t.x+.92,t.y+.92),iso(t.x+.08,t.y+.92)]);ctx.stroke()}
@@ -487,9 +526,9 @@ function rushWin(s){return s?W.rushWin(s,S.t%24):null}
 function rushDay(s){const T=W.T_(s);return Math.floor((S.t-(S.t%24<T.open?24:0))/24)}
 function rushOpen(s){if(!s)return false;const w=rushWin(s);return !!w&&s.rushKey!==rushDay(s)*2+w.k}
 function nearby(t){let p=0;for(const b of S.city.tiles)if(Math.abs(b.x-t.x)+Math.abs(b.y-t.y)<=2)p+=W.blockPop(b);return p}
-const NAME={row:'Rowhouses',town:'Colonial townhouses',condo:'Condo building',garden:'Garden apartments',pastel:'Painted rowhouses',house:'Single-family homes',highrise:'Condo tower',
- tower:'Twin office towers',stone:'Office building',glass:'Glass office',hq:'Corporate HQ',gov:'County building',metro:'Metro station',park:'Public square',
- garage:'Parking garage',church:'Church',lot:'Vacant lot',bar:'Neighborhood bar',boutique:'Boutique and café',cafe:'Corner café',market:'Fruit market'};
+const NAME={row:'Rowhouses',town:'Colonial townhouses',condo:'Condo building',garden:'Garden apartments',pastel:'Painted rowhouses',house:'Single-family homes',highrise:'Grand apartment house',
+ tower:'K Street offices',stone:'Federal offices',glass:'Glass office',hq:'Corporate HQ',gov:'County building',metro:'Metro station',park:'Circle park',
+ garage:'Parking garage',church:'Church',lot:'Vacant lot',bar:'Neighborhood bar',boutique:'Boutique',cafe:'Corner café',market:'Fruit market'};
 const ZONE={core:'Downtown',mid:'In the neighborhood',edge:'Out by the suburbs'};
 function renderCard(){
  const t=sel,el=$('card');if(!t){el.classList.remove('on');return}
@@ -501,7 +540,7 @@ function renderCard(){
  else if(t.k==='apt'||t.k==='house')h=`<h3>${NAME[n]}</h3><p>About ${num(W.blockPop(t))} residents</p>`;
  else if(t.k==='office'||t.k==='gov')h=`<h3>${NAME[n]}</h3><p>${num(W.blockPop(t))} hungry workers at lunch</p>`;
  else if(t.k==='transit')h=`<h3>Metro station</h3><p>Shops right next to it get 15% more foot traffic</p>`;
- else if(t.k==='park')h=`<h3>Public square</h3><p>Makes the city grow faster</p>`;
+ else if(t.k==='park')h=`<h3>Circle park</h3><p>Makes the city grow faster</p>`;
  else if(t.k==='lot')h=`<h3>Vacant lot</h3><p>A developer may build here as the city grows</p>`;
  else if(t.k==='biz')h=`<h3>${NAME[n]}</h3><p>A neighbor business. Bars, cafés and boutiques come in a later update.</p>`;
  else h=`<h3>${NAME[n]||'Block'}</h3><p></p>`;
