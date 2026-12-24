@@ -15,4 +15,9 @@ module.exports = ({ test, fixture, assert }) => {
     }
     await p.page.waitForSelector('#modal.on'); await p.shot(`dash-end-${mode}-${type}-${end}`); const now = await run('S.cash'); assert(end === 'won' ? now > cash : now < cash, 'money moved the right way'); assert(!await p.page.isVisible('#chase'), 'chase closed'); assert.strictEqual(await run('rushOn'), false); assert.deepStrictEqual([errs, missing], [[], []]);
   });
+  test('chase: still playable when the background fails to load', async p => {
+    const errs = []; p.page.on('pageerror', e => errs.push(e.message)); await p.page.route(/chase\/street/, r => r.abort());
+    await p.start({ 'wsm-save-v1': fixture('live-1-n-bar') }); await p.dismiss(); await p.page.evaluate(() => CHASE.start({ look: 'bar', mode: 'n', title: 'x', done() {} }));
+    for (let i = 0; i < 60 && !await p.page.evaluate(() => CHASE.now().t > 0); i++) await p.skip(300); await p.shot('chase-no-street'); assert(await p.page.evaluate(() => CHASE.now().t > 0)); assert.deepStrictEqual(errs, []);
+  });
 };

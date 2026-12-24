@@ -43,7 +43,8 @@ root.CHASE = { LEVEL, LOW, HIGH, WALL, fresh, step, act, height };
 if (typeof document === 'undefined') return;
 
 /* ---------- painting ---------- */
-const ART = {}, load = () => { for (const k of ['street', 'me', 'bar', 'pizza', 'boutique', ...LOW, ...HIGH, ...WALL, 'cash', 'lamp', 'tree', 'cherry', 'mail']) if (!ART[k]) { ART[k] = new Image(); ART[k].src = `art/chase/${k}.webp`; } };
+const ART = {}, load = () => { for (const k of ['street', 'me', 'bar', 'pizza', 'boutique', ...LOW, ...HIGH, ...WALL, 'cash', 'lamp', 'tree', 'cherry', 'mail']) if (!ART[k] || (ART[k].complete && !ART[k].width)) { // try again if it failed last time
+    ART[k] = new Image(); ART[k].src = `art/chase/${k}.webp`; } };
 const SIZE = { cones: .8, hydrant: .5, trash: .9, beam: 1.02, plank: 1.02, cart: 1.08, dumpster: 1.08, taxi: 1.12, cash: .42 }, SIDE = ['tree', 'lamp', 'cherry', 'mail'], F = 12;
 let G = null, O = null, raf = 0, last = 0, wait = 0, el, cv, cx, W, H, dpr;
 const q = s => el.querySelector(s);
@@ -61,7 +62,7 @@ function loop(now) {
 }
 function paint(now) {
   const w = cv.clientWidth, h = cv.clientHeight, d = Math.min(2, root.devicePixelRatio || 1); if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); } W = w; H = h; cx.setTransform(d, 0, 0, d, 0, 0);
-  const st = ART.street, k = Math.max(W / st.width, H / st.height) || 1, iw = st.width * k, ih = st.height * k, hor = (H - ih) / 2 + ih * .43, base = H * .87, lw = Math.min(W * .31, 170), mid = W / 2;
+  const st = ART.street, sw = st.width || 768, sh = st.height || 1152, k = Math.max(W / sw, H / sh), iw = sw * k, ih = sh * k, hor = (H - ih) / 2 + ih * .43, base = H * .87, lw = Math.min(W * .31, 170), mid = W / 2;
   const shake = G.hurt > .5 ? Math.sin(now / 18) * 5 : 0; cx.save(); cx.translate(shake, 0); if (st.width) cx.drawImage(st, (W - iw) / 2, (H - ih) / 2, iw, ih);
   const P = z => F / Math.max(.8, z + F), Y = p => hor + (base - hor) * p, X = (l, p) => mid + (l - 1) * lw * p;
   // the painted street is wider than three lanes, so lay sidewalks up to our curb, with seams that slide toward you
