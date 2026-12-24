@@ -14,13 +14,13 @@ const QUAL = [
 ];
 /* ---------- balance knobs (tune with: node tests/pace.js) ---------- */
 const BAL = { // how busy each business type is, on top of DIFF.demand
-  br: { pizza: 0.72, bar: 0.78, boutique: 0.68 }, n: { pizza: 0.8, bar: 0.95, boutique: 0.95 }, fb: { pizza: 1.12, bar: 1.2, boutique: 1.32 } };
+  br: { pizza: 0.72, bar: 1.0, boutique: 0.68 }, n: { pizza: 0.8, bar: 1.52, boutique: 0.95 }, fb: { pizza: 1.12, bar: 1.85, boutique: 1.32 } };
 const EXPAND = { br: 2.6, n: 3.6, fb: 3.6 };        // buildout multiplier once you already run a shop: no secondhand ovens this time
 const RUSH_PAY = { br: 0.5, n: 0.3, fb: 0.25 }; // share of a rush that is truly extra sales (the crew would have caught the rest)
 const CREDIT = { br: { extra: 0.03, months: 6, base: 120000 }, n: { extra: 0.08, months: 18, base: 60000 }, fb: { extra: 0.10, months: 24, base: 50000 } };
 const REF_PRICE = 16;
 // power, water, insurance, trash and card fees. Grows with how busy you are.
-const BILLS = .06, bills = s => Math.round(UTIL + BILLS * (s.dayLog || []).slice(-30).reduce((a, b) => a + b, 0) * s.price * 30 / Math.max(1, Math.min(30, (s.dayLog || []).length)));
+const BILLS = .06, bills = s => Math.round(UTIL + (s.type === 'bar' ? .13 : BILLS) /* liquor license and insurance */ * (s.dayLog || []).slice(-30).reduce((a, b) => a + b, 0) * s.price * 30 / Math.max(1, Math.min(30, (s.dayLog || []).length)));
 const OPEN = 11, CLOSE = 23;                    // open 11:00 to 23:00
 const HOUR_W = { 11: .7, 12: 1.5, 13: 1.3, 14: .7, 15: .5, 16: .6, 17: 1.0, 18: 1.6, 19: 1.6, 20: 1.2, 21: .9, 22: .7 };
 const EQUIP_COST = 12000, DEP_MONTHS = 84, UTIL = 1400;
@@ -32,8 +32,8 @@ const TYPES = {
     worker: 'cook', workers: 'cooks', gear: 'Oven', gearNote: 'more pizzas per hour', blurb: 'Lunch and dinner crowds. Solid margins, lots of volume.',
     rush: [[11, 14, 'Lunch rush'], [17, 21, 'Dinner rush']], crime: 1 },
   bar: { label: 'Bar', unit: 'drink', units: 'drinks', icon: '\u{1F378}', art: 'bar', ref: 12, price: 13, open: 16, close: 27,
-    dow: [.75, .8, .95, 1.35, 6.4, 7, 1],
-    w: { 16: .5, 17: 1.0, 18: 1.2, 19: .9, 20: .8, 21: 1.1, 22: 1.4, 23: 1.6, 24: 1.5, 25: 1.0, 26: .5 }, conv: .0111, perStaff: 16, equip: 68000,
+    dow: [.8, .85, .95, 1.3, 6, 6, 1],
+    w: { 16: .5, 17: 1.0, 18: 1.2, 19: .9, 20: .8, 21: 1.1, 22: 1.4, 23: 1.6, 24: 1.5, 25: 1.0, 26: .5 }, conv: .0111, perStaff: 24, equip: 68000,
     qual: [{ name: 'Well', cogs: 2.2, f: .85 }, { name: 'Call', cogs: 3.1, f: 1 }, { name: 'Top shelf', cogs: 4.4, f: 1.22 }],
     worker: 'bartender', workers: 'bartenders', gear: 'Bar setup', gearNote: 'more drinks per hour', blurb: 'Open 4 PM to 3 AM. Quiet weeknights, wild weekends. Friday and Saturday pay for everything.',
     rush: [[16, 19, 'Happy hour'], [21, 26, 'Late-night rush']], crime: 1.6 },
@@ -340,7 +340,7 @@ function sell(S, shop, n) {
 }
 
 /* ---------- shops ---------- */
-function buildout(S, type) { const n = S.shops.length, e = TYPES[type || 'pizza'].equip; return n ? Math.round(e * (EXPAND[S.diff] || 3) * (type === 'bar' ? 1.5 : 1) *  (1 + 0.25 * Math.min(4, n - 1)) / 500) * 500 : e; }
+function buildout(S, type) { const n = S.shops.length, e = TYPES[type || 'pizza'].equip; return n ? Math.round(e * (EXPAND[S.diff] || 3) * (type === 'bar' ? 2.3 : 1) *  (1 + 0.25 * Math.min(4, n - 1)) / 500) * 500 : e; }
 function openCost(S, t, type) { return buildout(S, type) + 3 * t.rent; }
 function openShop(S, x, y, name, type) {
   type = TYPES[type] ? type : 'pizza'; const T = TYPES[type];
@@ -474,7 +474,7 @@ function starGoal(S, s) {
   return clamp(34 + (q.f - 1) * 80 + clamp((T.ref / s.price - 1) * 45, -30, 8) + upSum(s, 'r') * 1.3 + s.oven * 7 + (s.camp && MKT[s.camp] ? MKT[s.camp].star : 0) + (crew - 55) * .12 + (s.emps.some(e => e.role === 'manager') ? 4 : 0) + (s.vet || 0), 3, 98);
 }
 // Friday and Saturday at a bar come with a DJ and someone large at the door.
-const NIGHT_CREW = 650;
+const NIGHT_CREW = 1400;
 function starsDay(S) { for (const s of S.shops) { const n = s.dayLog && s.dayLog.length ? s.dayLog[s.dayLog.length - 1] : 0; s.rep = clamp(s.rep + (starGoal(S, s) - s.rep) * .07 * Math.min(1, n / (T_(s).perStaff * 1.5)), 0, 100); if (s.age != null) s.age++; } }
 // A rush is real work for real money: every item you ring up is a full sale, plus tips.
 // tickets are sized so a great rush adds up to about half a day, and the crew has fewer people left to serve afterward.

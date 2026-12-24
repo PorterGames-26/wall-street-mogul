@@ -34,7 +34,7 @@ Odds philosophy: Brain Rot = comedy and ease, Normal = board-game odds, Finance 
 
 - Normal: a second location takes about **1–2 game years** of saving without loans. Loans can shortcut it, but with no credit history the rate is high, and it drops with every month the business stays open. Seasonal surges happen regardless of history.
 - The economy is realistic in every mode (commercial rents $5K–$14K, buildouts $60K+), and the mode sets how forgiving it is. Starting cash opens any of the three businesses with no loan, with almost nothing left over.
-- A new Normal bar makes about $500 on a weeknight and $3K–$5K on Friday and Saturday. Weekends pay for the week.
+- A new Normal bar makes about $800 on a weeknight and $6K on Friday and Saturday (Chris picked this). Weekends pay for the week.
 - Rushes pay real sales plus tips, limited to the real rush hours, and always optional.
 - Something small happens every 60–90 real seconds (`moments.js`). If Chris gets bored, it's broken.
 - New shops open at 0 stars with no staff. Stars come from ads, upgrades, equipment, quality, price and crew mood (`starGoal`), and more stars bring more customers.
