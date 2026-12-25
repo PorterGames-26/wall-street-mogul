@@ -161,7 +161,7 @@ const TAPS = [
   { t: 'boutique', x: 'She’s staring at the window!', y: 'You waved her in. She left dressed like the mannequin.', fx: { c: .4 }, no: 'She kept walking. The mannequin is hurt.', nf: {} } ];
 // texts and posts: w who, k 'post' if public, o replies
 TAPS.push(
-  { t: 'ecom', x: 'The label printer jammed!', y: 'You hit it. It worked. Technology.', fx: { c: .15, r: 1 }, no: 'It printed forty of the same label.', nf: { c: -.15 } },
+  { t: 'ecom', x: 'The label printer jammed!', y: 'You hit it and it WORKED.', fx: { c: .15, r: 1 }, no: 'It printed forty of the same label.', nf: { c: -.15 } },
   { t: 'ecom', x: 'Somebody’s about to abandon their cart!', y: 'You sent a coupon in four seconds. They bought two.', fx: { c: .3 }, no: 'They closed the tab. They’ll think about you at 2 AM.', nf: {} },
   { t: 'ecom', x: 'The pickup driver is leaving!', y: 'You ran out in socks. He waited. He respects you now.', fx: { c: .2, r: 1 }, no: 'He waved. He drove off waving.', nf: { r: -1 } });
 const PEOPLE = { benj: ['Bands with Benj', 'BB', '#6d3bd6'], tara: ['TARAble', 'TT', '#d9483b'], erica: ['Erica Martini', 'EM', '#8b2f6b'], giselle: ['Giselle Couture', 'GC', '#c2577a'], edda: ['Edda Vogue', 'EV', '#a3354f'], mom: ['Mom', 'M', '#2f855a'], ex: ['Your ex (do not answer)', 'X', '#4b5563'], tm: ['Tax Papí Chris', 'TP', '#ff7ab0'], sal: ['Sal the landlord', 'SB', '#6b7d4a'], dc: ['DC Tea Daily', 'DT', '#0f766e'] };

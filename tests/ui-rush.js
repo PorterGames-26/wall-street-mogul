@@ -24,7 +24,7 @@ module.exports = ({ test, fixture, assert }) => {
   });
   test('rush: every recipe fits the shelf and has art', async p => {
     await expose(p); await p.start({ 'wsm-save-v1': JSON.stringify(save('n', 'bar', 21)) }); const run = c => p.page.evaluate(c => window.__run(c), c);
-    const bad = await run(`(()=>{const out=[];for(const [t,M] of Object.entries(KIT)){for(const [k,v] of Object.entries(M.items))for(const x of v[1].split(' '))if(!M.ing[x])out.push(k+' needs '+x);for(const k of M.easy)if(!M.items[k])out.push(k);for(const [br,fb] of [[1,0],[0,0],[0,1]])for(let i=0;i<300;i++){const n=tonight(M,br,fb);if(n.menu.length<3||n.shelf.length>(br?8:12))out.push(t+' '+n.menu.length+'/'+n.shelf.length);}}return [...new Set(out)]})()`);
+    const bad = await run(`(()=>{const out=[];for(const [t,M] of [...Object.entries(KIT).filter(x=>x[0]!=='ecom'),...Object.keys(PACKS).map(p=>['ecom',packKit({prod:p})])]){for(const [k,v] of Object.entries(M.items))for(const x of v[1].split(' '))if(!M.ing[x])out.push(k+' needs '+x);for(const k of M.easy)if(!M.items[k])out.push(k);for(const [br,fb] of [[1,0],[0,0],[0,1]])for(let i=0;i<300;i++){const n=tonight(M,br,fb);if(n.menu.length<3||n.shelf.length>(br?8:12))out.push(t+' '+n.menu.length+'/'+n.shelf.length);}}return [...new Set(out)]})()`);
     assert.deepStrictEqual(bad, []);
     const urls = await run(`Object.values(KIT).flatMap(M=>Object.keys(M.ing).map(rart))`); for (const u of urls) assert.strictEqual((await p.page.request.get(new URL(u, p.page.url()).href)).status(), 200, u);
   });

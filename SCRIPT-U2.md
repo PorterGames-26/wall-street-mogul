@@ -451,3 +451,17 @@ His lines:
 
 ## New names in this script
 TaxSlayyy (tax app) · Refund Rick · the Booze Board (liquor board) · Broke Friday · DoorDish (food delivery) · Shopifly (online store) · Regret (hot sauce) · Vivian Park (was investor Linda Park)
+
+
+## Lines Chris has not read yet (they're in the game, his to change)
+
+These were needed to finish features he asked for. Newest first.
+
+- **Repairs:** "There's a bucket. There's a second bucket. You're out of buckets." · "It's warm in here. People are being polite about it." · "The bathroom is a pool now. Nobody asked for a pool." · "The other half are thinking about it." · Fixed it: "With a video and a butter knife. Don't tell anybody about the butter knife." · Made it worse: "The hole is bigger. You can see the MOON." / "Now it only blows hot." / "Now the sink does it too." / "Now it's ALL the lights." · Repair guy: "He took the money. He says 12 days. He said it while walking backwards."
+- **Welcome back card, under his words:** New money, Your building, Investors, Running costs, Tax time.
+- **Investors:** "You got too big for my money. I'm proud. I'm also mad."
+- **TaxSlayyy mistake:** "TaxSlayyy missed a form. The IRS did NOT."
+- **New online rival:** Dropship Dave: "Forty products. Never touched ONE."
+- **Going broke:** "Earl started it. He put in $40 and a coupon."
+- **Skipping the door:** "You let the door handle itself, and it did a TERRIBLE job."
+- **Online store and small games:** the product notes in `PRODUCTS`, the `t: 'ecom'` entries in `moments.js`, and the clues and receipts in `games.js`.
