@@ -44,4 +44,11 @@ module.exports = ({ test, fixture, assert }) => {
   });
   test('Chris says his own lines on the cards', async p => { const run = await boot(p, 'live-2-n-bar'); await run("S.queue=[{id:'rVandal',shop:S.shops[0].id,t:S.t,boss:'Tanner Cole'}];queueModal(eventModal)"); await p.shot('card-vandal'); assert(/whose cereal/.test(await p.page.textContent('#sheet .said'))); assert(/Shots & Ladders/.test(await p.page.textContent('#sheet .who'))); });
   test('running costs are broken out for Finance Bro', async p => { const run = await boot(p, 'live-2-fb-bar'); await run("openPanel('office');offMain='money';offTab='pl';renderPanel()"); await p.shot('pl-fb'); assert(/Your own paycheck/.test(await p.page.textContent('#pB'))); await clean(p); });
+  test('the news waits until they tap it, survives a move to the Home Screen icon, and can be read again', async p => {
+    const s = JSON.parse(fixture('live-2-n-pizza')); s.lastReal = Date.now(); s.flags.told1 = 1; await p.start({ [K]: JSON.stringify(s) }); const news = async () => await p.page.isVisible('#modal.on') && /new legislation got passed/.test(await p.page.textContent('#sheet'));
+    assert(await news()); await p.page.reload(); await p.ready(); assert(await news(), 'closed it without tapping: it comes back'); const code = 'WSM0.' + Buffer.from(await p.get(K)).toString('base64');
+    await p.page.click('[data-act=newsOk]'); await p.dismiss(); await p.page.reload(); await p.ready(); assert(!await news(), 'tapped: never again by itself');
+    await p.page.click('[data-tab=office]'); await p.page.click('[data-act=settings]'); await p.shot('settings-news'); await p.page.click('[data-act=newsGo]'); assert(await news(), 'read it again'); await p.page.click('[data-act=newsOk]');
+    await p.page.click('[data-act=settings]'); await p.page.click('[data-act=saves]'); await p.page.click('[data-act=codeIn]'); await p.page.fill('#codeIn', code); await p.page.click('[data-act=codeDo]'); await p.page.waitForFunction(() => /new legislation/.test(document.getElementById('sheet').textContent)); await p.shot('news-by-code');
+  });
 };

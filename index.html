@@ -350,7 +350,7 @@ function playSlot(n,away){
  save();const old=[S,SLOT];
  try{resetUI();S=s;SLOT=n;boot()}catch(e){[S,SLOT]=old;if(S)boot();return false}
  store.set(ACTIVE,String(n));
- if(S.news2){S.news2=0;queueModal(newsModal)}
+ if(S.news2)queueModal(newsModal); // stays waiting until they tap the button, even if they close the game first
  if(away)try{catchUp((Date.now()-(S.lastReal||Date.now()))/1000)}catch(e){resetUI();S=openSave(n);boot()} // time away went wrong: skip it, keep the save
  save();ME={};if(S.fell)fellNow();if(!MINI.ok(S.mini)&&!S.flags.told1)queueModal(updateHello);refreshMe();if(S.queue.length)queueModal(eventModal);
  return true;
@@ -929,7 +929,7 @@ function settingsModal(){
  <div class="toggle"><div class="lab">Pop-up events<small>When off, the game makes the safe choice for you</small></div><button class="sw ${S.popups?'on':''}" data-act="tgl" data-k="popups" aria-label="Pop-up events"></button></div>
  <div class="toggle"><div class="lab">Auto-manager<small>Hires, cuts shifts and buys flyers for you</small></div><button class="sw ${S.autoMgr?'on':''}" data-act="tgl" data-k="autoMgr" aria-label="Auto-manager"></button></div>
  ${S.diff==='br'?`<div class="toggle"><div class="lab">Show Plan and Investors<small>For when you feel like being a CEO CEO</small></div><button class="sw ${S.more?'on':''}" data-act="tgl" data-k="more" aria-label="Show Plan and Investors"></button></div>`:''}<p class="note">Difficulty: ${W.DIFF[S.diff].label} · ${S.style==='story'?'Story':'Sandbox'} · founder ${esc(S.founder)}. Your game saves on this device.</p>
- <button class="btn wide" data-act="look">Change your look</button><button class="btn wide" data-act="saves">Your saves</button><button class="btn wide" data-act="home">Add to your Home Screen</button><button class="btn wide" data-act="shareGame">Share the game</button><button class="btn wide" data-act="code">Move or back up my game</button><button class="btn wide" data-act="fb">Send feedback</button><button class="btn pri wide" data-act="ok">Done</button>`);
+ ${S.flags.ease!=null?'<button class="btn wide" data-act="newsGo">What’s new</button>':''}<button class="btn wide" data-act="look">Change your look</button><button class="btn wide" data-act="saves">Your saves</button><button class="btn wide" data-act="home">Add to your Home Screen</button><button class="btn wide" data-act="shareGame">Share the game</button><button class="btn wide" data-act="code">Move or back up my game</button><button class="btn wide" data-act="fb">Send feedback</button><button class="btn pri wide" data-act="ok">Done</button>`);
 }
 function rivalModal(id){
  const r=(S.rivals||[]).find(x=>x.id===id);if(!r)return sheet('<h2>They’re gone</h2><p>That location already closed.</p><button class="btn pri wide" data-act="ok">Love that</button>');
@@ -1144,6 +1144,8 @@ document.addEventListener('click',e=>{
   case 'taxSkip':{const bl=S.bills.find(x=>x.id===id);sheet(`<h2>Just… don’t pay it?</h2><p>${fbro()?'5% a month for not filing, up to 25%, plus half a percent for paying late. After a few months they stop writing and start taking.':'It gets bigger every month. After a few months they stop writing and start taking.'}</p><button class="btn danger wide" data-act="taxSkipDo" data-id="${bl.id}">Don’t pay it</button><button class="btn pri wide" data-act="taxBill" data-id="${bl.id}">Never mind</button>`);break}
   case 'taxSkipDo':W.skipBill(S,id);save();fileModal(id);break;
   case 'fqA':if(b.dataset.i==='1'){S.box=S.box||{q:0,f:0,no:1};S.box.f=(S.box.f||0)+2}doFile();break;
+  case 'newsOk':S.news2=0;save();doneModal();break;
+  case 'newsGo':doneModal();queueModal(newsModal);break;
   case 'mgSkip':{const f=MGSKIP;MGSKIP=MGNEXT=null;doneModal();if(f)f();break}
   case 'mgReal':{const f=MGNEXT;MGNEXT=null;doneModal();if(f)f();break}
   case 'room':roomPlay(b.dataset.k);break;
@@ -1540,7 +1542,7 @@ const TEST=()=>false,br_=()=>S.diff==='br',M_=(b,n,f)=>S.diff==='br'?b:S.diff===
 const tmSay=(t,add)=>`<div class="said"><span class="tm">TP</span><span><b>${t}</b>${add?`<br><small style="color:#7a5f78;font-weight:600">${add}</small>`:''}</span></div>`;
 // what's new, once, the first time an older game opens in this update. Chris's words
 function newsModal(){const own=S.shops.filter(s=>s.own).length,inv=W.backers(S).length;sheet(`${tmSay('welcome back! While you were away new legislation got passed:')}<p class="quote">E-commerce business just got approved!</p><p class="quote">But with good comes the bad, we now have property taxes so if you already own some buildings...good luck</p>
- <ul class="steps">${[['New money','Online orders, pop-ups in the park, private parties and brands who want space in your store.'],own?['Your building'+(own>1?'s':''),`Still yours. Property tax starts this month, nothing for the months before. And when something breaks, that’s YOU now.`]:['Buying a building','You need a full year open and a real down payment.'],inv?['Your investors','They keep the deal you signed. New ones want more.']:['Investors','They take a real piece now.'],...(br_()?[]:[['Running costs','Insurance, card fees and your own paycheck come out now. It builds up over six months, so get ready.']]),['Tax time','Sort your receipts and pick who files. Choose carefully.']].map(([a,b])=>`<li><span class="ck">✓</span><div><b>${a}</b><small>${b}</small></div></li>`).join('')}</ul><button class="btn pri wide" data-act="ok">Let’s see it</button>`)}
+ <ul class="steps">${[['New money','Online orders, pop-ups in the park, private parties and brands who want space in your store.'],own?['Your building'+(own>1?'s':''),`Still yours. Property tax starts this month, nothing for the months before. And when something breaks, that’s YOU now.`]:['Buying a building','You need a full year open and a real down payment.'],inv?['Your investors','They keep the deal you signed. New ones want more.']:['Investors','They take a real piece now.'],...(br_()?[]:[['Running costs','Insurance, card fees and your own paycheck come out now. It builds up over six months, so get ready.']]),['Tax time','Sort your receipts and pick who files. Choose carefully.']].map(([a,b])=>`<li><span class="ck">✓</span><div><b>${a}</b><small>${b}</small></div></li>`).join('')}</ul><button class="btn pri wide" data-act="newsOk">Let’s see it</button>`)}
 // small wins get a line from Tax Papí
 const CHEER={S1:'Look at this place! I almost didn’t come in. I thought it was expensive.',S2:'You can LEAVE now. Go outside. Tell me what it’s like.',S3:'Money from two places? Mmhmmm.',S3b:'There’s a kombucha tap and a man on a call. He’s always on a call.',S4:'looks like you’re moving on up! To the east side!!',S5:{br:'Three good months in a row. Somebody’s getting their nails done.',n:'You kept money three months in a row. That’s a business.',fb:'First profitable quarter. Frame the P&L.'},S6:'You owe them NOTHING. Block the number.',S7:'Two of them! Which one’s your favorite? You have to say it.'};
 let cheerNow=null;
