@@ -1,6 +1,6 @@
 module.exports = ({ test, fixture, assert }) => {
   test('bank explains the rate, second shop shows the real buildout, rush pays', async p => {
-    const s = JSON.parse(fixture('live-1-n-boutique')); s.t = s.t - s.t % 24 + 12; s.cash += 90000; s.L.cap += 90000; s.speed = 0; s.queue = [];
+    const s = JSON.parse(fixture('live-1-n-boutique')); s.t = s.t - s.t % 24 + 12; s.cash += 90000; s.L.cap += 90000; s.speed = 0; s.queue = []; s.played = { rush_boutique: 1 };
     await p.start({ 'wsm-save-v1': JSON.stringify(s) }); await p.dismiss();
     await p.page.click('[data-tab=office]'); await p.page.locator('#bank').evaluate(e => e.scrollIntoView({ block: 'center' })); await p.shot('bank');
     assert(/history/.test(await p.page.textContent('#bank')));

@@ -35,7 +35,7 @@ for (const type of ['pizza', 'bar', 'boutique']) for (const diff of ['br', 'n', 
   const c = { filed: 0, busts: 0, liens: 0, thieves: 0, claims: 0, plans: 0 };
   for (let seed = 1; seed <= 4; seed++) {
     const S = W.newGame({ diff, seed: seed + 40, style: 'sandbox' }); S.cash += 150000; S.L.cap += 150000;
-    const t = S.city.tiles.filter(t => t.k === 'lease').sort((a, b) => W.localPop(S, b.x, b.y) - W.localPop(S, a.x, a.y))[0]; W.openShop(S, t.x, t.y, null, type); W.buyControl(S, S.shops[0], 'cam'); S.shave = !!shady; S.tax.fudge = !!shady; S.tax.plan = seed % 2 ? 'q' : 'y'; S.tax.prep = !shady && seed > 2 ? 'cpa' : 'prep';
+    const t = S.city.tiles.filter(t => t.k === 'lease').sort((a, b) => W.localPop(S, b.x, b.y) - W.localPop(S, a.x, a.y))[0]; W.openShop(S, t.x, t.y, null, type); W.buyControl(S, S.shops[0], 'cam'); S.shave = !!shady; S.tax.fudge = !!shady; S.tax.plan = seed % 2 ? 'q' : 'y'; S.tax.prep = diff === 'br' ? 'auto' : !shady && seed > 2 ? 'hood' : 'diy';
     let last = 0;
     for (let h = 0; h < 720 * 36; h++) {
       const top = S.log[0]; W.tick(S); for (const l of S.log) { if (l === top) break; if (/IRS agent (pulled|sat|tried)|Uncle Sam called|audit letter/.test(l.text)) c.busts++; if (/wage claim/.test(l.text)) c.claims++; if (/Cat cam/.test(l.text)) c.thieves++; if (/payment plan for/.test(l.text)) c.plans++; }
@@ -50,10 +50,10 @@ if (!tie(S) || S.L.hid < -.5 || S.L.stp < -.5 || S.L.itp < -.5 || S.L.lien < -.5
 }
 // every road through an IRS mess: can't pay -> payment plan -> missed payment -> lien -> no loans or shops -> paid off
 { const S = W.newGame({ diff: 'fb', seed: 3, style: 'sandbox' }), need = (ok, what) => { if (!ok) { bad++; console.log('TAX RULE BROKEN:', what); } }, drain = left => { const d = S.cash - left; S.cash -= d; S.L.cap -= d; S.m.cf.fin -= d; };
-  S.popups = false; S.cash += 90000; S.L.cap += 90000; const t = S.city.tiles.filter(t => t.k === 'lease')[0]; W.openShop(S, t.x, t.y); S.tax.prep = 'cpa';
+  S.popups = false; S.cash += 90000; S.L.cap += 90000; const t = S.city.tiles.filter(t => t.k === 'lease')[0]; W.openShop(S, t.x, t.y); S.tax.prep = 'hood';
   while (!S.bills.some(b => b.kind === 'income') && S.t < 720 * 24) { if (S.t % 720 === 700) { S.m.rev += 9000; S.cash += 9000; S.m.cf.op += 9000; } W.tick(S); }
   const b = S.bills.find(b => b.kind === 'income'); need(b, 'income bill arrives'); need(W.taxDue(S, b) < b.amt, 'CPA finds deductions'); need(!W.fileTax(S, b.id, W.taxDue(S, b) * .7).ok, 'CPA refuses to fudge');
-  S.tax.prep = 'prep'; need(W.auditRisk(S, b, b.amt * .5) > W.auditRisk(S, b, b.amt * .9), 'bigger fudge, bigger risk');
+  S.tax.prep = 'diy'; need(W.auditRisk(S, b, b.amt * .5) > W.auditRisk(S, b, b.amt * .9), 'bigger fudge, bigger risk');
   drain(50); need(!W.fileTax(S, b.id, b.amt).ok, 'cannot file without cash'); need(W.taxPlan(S, b.id).ok && S.loans.some(l => l.irs), 'payment plan');
   S.L.stp = 0 + S.L.stp; let g = 0; while (!(S.L.lien > 0) && g++ < 720 * 3) { if (S.t % 720 === 719) drain(-5); W.tick(S); } need(S.L.lien > 0, 'missed payment becomes a lien'); need(W.creditLimit(S) === 0 && !W.takeLoan(S, 1000).ok, 'no loans under a lien');
   const l = S.city.tiles.find(t => t.k === 'lease'); drain(900000); need(!W.openShop(S, l.x, l.y).ok, 'no new shops under a lien'); need(W.payLien(S).ok && W.openShop(S, l.x, l.y).ok, 'paying clears it');
@@ -63,10 +63,10 @@ for (const diff of ['br', 'n', 'fb']) { let ch3 = 0, ends = {}, votes = 0, spott
   for (let seed = 1; seed <= 6; seed++) { const S = W.newGame({ diff, seed: seed + 7, style: 'story' }); S.popups = false; S.cash += 90000; S.L.cap += 90000;
     const t = S.city.tiles.filter(t => t.k === 'lease').sort((a, b) => W.localPop(S, b.x, b.y) - W.localPop(S, a.x, a.y))[0]; W.openShop(S, t.x, t.y); let bought = 0;
     for (let h = 0; h < 720 * 18; h++) { W.tick(S); if (!S.shops[0]) break;
-      if (S.t % 720 === 30) { W.lockBudget(S, W.forecast(S, {})); for (const c of S.board) { const v = W.interview(S, c.id), r = W.endInterview(S, c.id, v.qs.map(q => q.bad)); if (c.sk) { crooks++; if (/Hard pass/.test(r.verdict)) spotted++; } } const c = S.board.find(c => !c.sk); if (c && S.story.ch === 2 && !S.story.got.includes(2)) W.hire(S, S.shops[0].id, c.id); else if (diff === 'fb') while (S.shops[0].emps.length > 1) W.fire(S, S.shops[0].id, S.shops[0].emps[0].id); }
+      if (S.t % 720 === 30) { W.lockBudget(S, W.forecast(S, {})); for (const c of S.board) { const v = W.interview(S, c.id, 1), r = W.endInterview(S, c.id, v.qs.map(q => q.bad)); if (c.sk) { crooks++; if (/Hard pass/.test(r.verdict)) spotted++; } } const c = S.board.find(c => !c.sk); if (c && S.story.ch === 2 && !S.story.got.includes(2)) W.hire(S, S.shops[0].id, c.id); else if (diff === 'fb') while (S.shops[0].emps.length > 1) W.fire(S, S.shops[0].id, S.shops[0].emps[0].id); }
       if (diff === 'br' && S.t % 240 === 12) W.rushServe(S, S.shops[0].id, 10, 6, 0, 0);
       if (S.t % 240 === 60 && S.shops[0]) { const s = S.shops[0], u = W.upsOf(s).find(u => !W.hasUp(s, u.k)); s.camp = 'social'; if (u && S.cash > 40000) W.buyUpgrade(S, s, u.k); }
-      if (S.prop && !S.prop.played) { votes++; W.redTape(S, votes % 2 ? 9999 : 100); }
+      if (S.prop && !S.prop.played && !W.VOTES_PAUSED) { votes++; W.redTape(S, votes % 2 ? 9999 : 100); }
       if (!bought && W.canBuy(S) && S.cash > 70000) bought = W.buyBuilding(S, S.shops[0].id).ok; if (S.story.ch === 3 && !when[seed - 1]) when[seed - 1] = S.months.length; }
     if (S.story.ch === 3) { ch3++; ends[S.story.end2] = (ends[S.story.end2] || 0) + 1; } if (S.shops[0]) W.closeShop(S, S.shops[0].id, 'test'); W.simulate(S, 720, { autoEvents: true });
     if (!tie(S) || S.L.bldg > .5 || S.loans.some(l => l.mort)) { bad++; console.log('BUILDING BOOKS BROKEN', diff, seed, S.L); } }

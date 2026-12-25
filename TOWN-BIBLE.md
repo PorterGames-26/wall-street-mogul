@@ -1,4 +1,4 @@
-# Town bible (draft, Chris reviews additions)
+# Town bible
 
 Check this before naming anything. Add every new name here.
 
@@ -21,9 +21,10 @@ Sal Benedetto (landlord) · Earl (oldest regular, he's 34) · Inspector Gloria (
 | Pizza | Big Slice | Brett Kessler, Dominic Crust, Benj Pepperoni |
 | Bar | Shots & Ladders | Tanner Cole, Erica Martini, Tara Ble |
 | Boutique | Fad Factory | Blaire Sutton, Giselle Couture, Edda Vogue |
+| Online store | Ship Happens | Dropship Dave, Kendall Unboxed |
 
 ## Investors
-Auntie Gail · Chad Whitmore · Kessler Capital (Brett's dad's fund) · Vivian Park (renamed from Linda Park in Update 2)
+Auntie Gail · Chad Whitmore · Kessler Capital (Brett's dad's fund) · Vivian Park (was Linda Park before Update 2)
 
 ## Preparers
 TaxSlayyy (app) · Linda Okafor (neighborhood) · Tax Papí Chris · Refund Rick, in the back of Skip's Taxes & Vapes
@@ -31,7 +32,7 @@ TaxSlayyy (app) · Linda Okafor (neighborhood) · Tax Papí Chris · Refund Rick
 ## Parody names in use
 ChadGPT · MasterCharge · FinanceTok · Instaglam · Yowl · Kitty Coin · Goldmine · Patagucci · DC Tea Daily
 
-**Proposed for Update 2:** TaxSlayyy · DoorDish · Shopifly · the Booze Board · Broke Friday · Regret hot sauce
+**Added in Update 2:** TaxSlayyy (tax app) · DoorDish (food delivery) · Shopifly (online store app) · the Booze Board (liquor board) · Broke Friday · Regret hot sauce
 
 ## To check before the game is ever sold
 - "Birkin" is a real brand. It's in a line Chris wrote ("BIRKIN BAGS OTW!").

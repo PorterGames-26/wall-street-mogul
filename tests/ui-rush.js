@@ -1,7 +1,7 @@
 // The rush: read the ticket, make it, charge it. Every business, every mode, played for real by tapping what the ticket asks for.
 module.exports = ({ test, fixture, assert }) => {
   const expose = p => p.page.route(/\/$/, async r => { const q = await r.fetch(), h = await q.text(), i = h.lastIndexOf('})();'); await r.fulfill({ response: q, body: h.slice(0, i) + 'window.__run=c=>eval(c);' + h.slice(i) }); });
-  const save = (mode, type, hr) => { const s = JSON.parse(fixture('live-1-' + mode + '-' + type)); s.t = s.t - s.t % 24 + hr; s.speed = 0; s.queue = []; s.flags.told1 = 1; delete s.shops[0].rushKey; return s; };
+  const save = (mode, type, hr) => { const s = JSON.parse(fixture('live-1-' + mode + '-' + type)); s.t = s.t - s.t % 24 + hr; s.speed = 0; s.queue = []; s.flags.told1 = 1; delete s.shops[0].rushKey; s.played = { rush_pizza: 1, rush_bar: 1, rush_boutique: 1, rush_ecom: 1 }; return s; };
   for (const [mode, type, hr] of [['n', 'bar', 21], ['n', 'pizza', 12], ['n', 'boutique', 12], ['fb', 'bar', 16], ['fb', 'pizza', 18], ['fb', 'boutique', 17], ['br', 'pizza', 18], ['br', 'bar', 22], ['br', 'boutique', 17]]) test('rush: ' + mode + ' ' + type, async p => {
     const missing = []; p.page.on('response', r => { if (r.status() >= 400) missing.push(r.url()); }); await expose(p);
     const run = c => p.page.evaluate(c => window.__run(c), c);

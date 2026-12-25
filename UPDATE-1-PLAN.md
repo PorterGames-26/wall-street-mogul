@@ -48,7 +48,7 @@ The biggest update so far. It's built from friends' feedback (needs a tutorial, 
 
 He/him. A gay FinanceTok influencer, also "Finance for Clicks Chris." Base his cartoon look on Chris's photo (Chris will provide it). Same tips in Story and Sandbox.
 
-**Pre-setup intro (new players):** *"Hey! Welcome to FinanceTok with Tax Mamí Chris!"* He explains Story vs. Sandbox on that screen, then each difficulty on the next screen, then the player makes their mini.
+**Pre-setup intro (new players):** *"Hey! Welcome to FinanceTok with Tax Papí Chris!"* He explains Story vs. Sandbox on that screen, then each difficulty on the next screen, then the player makes their mini.
 
 **Story opening cutscene:** the player is scrolling FinanceTok, sees influencer after influencer cashing in, Tax Mamí Chris pops up, and the player decides their business idea beats posting content.
 
@@ -124,7 +124,7 @@ You pay at the **county building** on the map (tap the dome). The Office shows t
 - **Finance Bro:** a cash over/short report by shift, pour cost vs. target (bars), and who counts the cash vs. who deposits it (when the same person does both, a manager can skim big). Controls you can buy: POS system, cameras, two-person close, surprise counts, background checks. If caught, the money is gone, but you can press charges. *"Caught them, but that money's gone. Press charges to scare off the next one, or skip the court fees."*
 
 **Wage shaving** (player fraud; every mode): a toggle in Office → Team, "Round timecards down." It saves money until morale drops and, on that mode's odds, a Department of Labor claim hits: back pay, penalties, a headline.
-- First time on: *"Rounding timecards down? Bold. Your crew isn't dumb, and the Department of Labor definitely isn't."*
+- When they get caught (Chris, Update 2: never warn them first, it's odds): *"Rounding timecards down? Bold. Your crew isn't dumb, and the Department of Labor definitely isn't."*
 - Claim: *"Your cook filed a wage claim. Pay back every penny, plus penalties. Turns out stealing from employees is still stealing."*
 - Event: a cook asks why their paycheck is short.
 

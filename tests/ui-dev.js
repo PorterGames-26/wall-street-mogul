@@ -12,12 +12,13 @@ module.exports = ({ test, fixture, assert }) => {
     await p.page.addScriptTag({ url: `https://${host}/dev.js` }); assert.strictEqual(await p.page.locator('#devB').count(), 0, 'even loaded by hand it does nothing');
   });
   for (const f of ['live-2-br-pizza', 'live-2-n-bar', 'live-2-fb-boutique']) test('dev tools: every button works on the preview: ' + f, async p => {
-    const host = 'wall-street-mogul-git-update-2-porter-games.vercel.app'; const s = JSON.parse(fixture(f)); s.speed = 0; s.lastReal = Date.now(); s.queue = []; await as(p, host, JSON.stringify(s)); await p.page.goto(`https://${host}/`); await p.ready(); await p.page.waitForSelector('#devB', { state: 'attached' }); await p.dismiss();
+    const host = 'wall-street-mogul-git-update-2-porter-games.vercel.app'; const s = JSON.parse(fixture(f)); s.speed = 0; s.lastReal = Date.now(); s.queue = []; s.diff === 'br' || (s.cash += 2e6, s.L.cap += 2e6, s.m.begin != null && (s.m.cf.fin += 2e6)); await as(p, host, JSON.stringify(s)); await p.page.goto(`https://${host}/`); await p.ready(); await p.page.waitForSelector('#devB', { state: 'attached' }); await p.dismiss();
     const run = c => p.page.evaluate(c => window.__dev(c), c), n = await p.page.evaluate(() => [...document.querySelectorAll('#devP [data-i]')].map(b => b.textContent));
+    n.push(n.splice(n.indexOf('Go broke'), 1)[0]);
     for (const name of n) {
-      await run("CHASE.stop();R=null;rushOn=false;$('rush').classList.remove('on');modalQ.length=0;if(modalOpen)doneModal();if(MO.tap)hideTapme()"); if (!await p.page.isVisible('#devP')) await p.page.click('#devB'); if (name === '1 day') await p.shot('dev-' + f);
+      await run("CHASE.stop();GAMES.stop();S.queue=[];S.fell=0;R=null;rushOn=false;$('rush').classList.remove('on');modalQ.length=0;if(modalOpen)doneModal();if(MO.tap)hideTapme()"); if (!await p.page.isVisible('#devP')) await p.page.click('#devB'); if (name === '1 day') await p.shot('dev-' + f);
       const t = await run('S.t'), c = await run('S.cash'); await p.page.locator('#devP [data-i]', { hasText: new RegExp('^' + name.replace(/[+$]/g, '\\$&') + '$') }).click(); const msg = await p.page.textContent('#devM');
-      assert(!/Could not|No rush|Open a shop/.test(msg), name + ': ' + msg); if (/^1 (day|week|month|year)$/.test(name)) assert(await run('S.t') > t, name); if (/K$|M$/.test(name)) assert(await run('S.cash') !== c, name);
+      assert(!/Could not|No rush|Open a shop|No card|No space/.test(msg), name + ': ' + msg); if (/^1 (day|week|month|year)$/.test(name)) assert(await run('S.t') > t, name); if (/K$|M$/.test(name)) assert(await run('S.cash') !== c, name);
       if (name === 'Chase') assert(await p.page.isVisible('[data-act=dashGo]')); if (name === 'Rush') assert(await run('!!R'), 'rush'); if (name === 'Interview' && !/No candidates/.test(msg)) assert(await run('!!IV')); if (name === 'Customer drama') assert(await p.page.isVisible('[data-act=dramaPick]'), name);
     }
     assert(await run('S.months.every(m=>Math.abs(m.bs.check)<1&&Math.abs(m.cf.begin+m.cf.net-m.cf.end)<1)'), 'books still balance after all that');

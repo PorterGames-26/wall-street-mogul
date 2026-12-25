@@ -15,7 +15,7 @@ const QUAL = [
 /* ---------- balance knobs (tune with: node tests/pace.js) ---------- */
 const BAL = { // how busy each business type is, on top of DIFF.demand
   br: { pizza: 1.35, bar: 1.9, boutique: 1.3, ecom: 1 }, n: { pizza: 1.4, bar: 2.5, boutique: 1.7, ecom: 1 }, fb: { pizza: 1.75, bar: 2.95, boutique: 2.05, ecom: 1 } };
-const EXPAND = { br: 5.2, n: 7, fb: 3.6 };        // buildout multiplier once you already run a shop: no secondhand ovens this time
+const EXPAND = { br: 5.2, n: 7, fb: 4 };        // buildout multiplier once you already run a shop: no secondhand ovens this time
 const RUSH_PAY = { br: 0.5, n: 0.3, fb: 0.25 }; // share of a rush that is truly extra sales (the crew would have caught the rest)
 const CREDIT = { br: { extra: 0.03, months: 6, base: 120000 }, n: { extra: 0.08, months: 18, base: 60000 }, fb: { extra: 0.10, months: 24, base: 50000 } };
 const REF_PRICE = 16;
@@ -243,10 +243,10 @@ function migrate(S) {
     S.shops.forEach(s => { s.vet = 19; }); (S.rivals || []).forEach(r => { r.rent = Math.round((r.rent || 3400) * 2.5); r.cash = Math.max(r.cash || 0, 120000); });
   }
   // Update 2. Buildings and investor deals people already have stay exactly as they were; property tax and repairs start from today
-  S.m.prop = S.m.prop || 0; for (const k of ['pt', 'pre', 'stock']) S.L[k] = S.L[k] || 0; if (!S.w) S.w = {}; if (!S.inv.mood) S.inv.mood = {}; if (S.office == null) S.office = 0;
+  S.tips = S.tips || {}; S.played = S.played || {}; S.m.prop = S.m.prop || 0; for (const k of ['pt', 'pre', 'stock']) S.L[k] = S.L[k] || 0; if (!S.w) S.w = {}; if (!S.inv.mood) S.inv.mood = {}; if (S.office == null) S.office = 0;
   if (!PREP[S.tax.prep] && S.tax.prep !== 'auto') S.tax.prep = S.diff === 'br' ? 'auto' : 'hood';
   for (const s of S.shops) if (s.own && s.val == null) { s.val = s.own; s.payT = S.diff === 'br' ? 'auto' : 'm'; s.pt = 0; s.pre = 0; s.fixAt = S.t; }
-  if (!S.ms) { S.ms = {}; if (S.t > 0 && S.shops.length) { S.news2 = 1; if (S.shops.some(s => s.ups.length || s.oven)) S.ms.S1 = 1; if (S.shops.some(s => s.emps.some(e => e.role === 'manager'))) S.ms.S2 = 1; if (S.shops.length > 1) S.ms.S7 = 1; if (S.months.length > 2 && S.months.slice(-3).every(m => m.pl.ni > 0)) S.ms.S5 = 1; } }
+  if (!S.ms) { S.ms = {}; if (S.t > 0 && S.shops.length) { S.news2 = 1; S.flags.old2 = 1; if (S.shops.some(s => s.ups.length || s.oven)) S.ms.S1 = 1; if (S.shops.some(s => s.emps.some(e => e.role === 'manager'))) S.ms.S2 = 1; if (S.shops.length > 1) S.ms.S7 = 1; if (S.months.length > 2 && S.months.slice(-3).every(m => m.pl.ni > 0)) S.ms.S5 = 1; } }
   if (S.cap) for (const c of S.cap) if (c.who === 'Linda Park') c.who = 'Vivian Park';
   S.up = UP;
   return S;
@@ -524,7 +524,7 @@ function simHour(S) {
     s.rep = clamp(s.rep - 0.35 * lost / Math.max(1, demand), 0, 100); // the share you turned away, so a popular solo shop can still climb. The rest of the stars move once a day, in starsDay
     s.aw = clamp(s.aw + served * 0.05 / T.perStaff * 4, 0, 100);
     s.hour = { demand: r2(demand), served, lost };
-    S.today.lost += lost; S.m.lost += lost; S.stats.lost += lost; hourServed += served; hourLost += lost;
+    if (s.type !== 'ecom') { S.today.lost += lost; S.m.lost += lost; S.stats.lost += lost; hourLost += lost; } hourServed += served; // nobody walks out of a website
   }
   if (S.ivH > 0) S.ivH--;
   challengeHour(S, hourServed, hourLost);
@@ -813,7 +813,7 @@ function fileTax(S, id, pay, force, forceFee) {
   const i = S.bills.findIndex(b => b.id === id), b = S.bills[i]; if (!b) return { ok: false, msg: 'That one\u2019s already filed.' };
   if (!force && b.kind === 'income' && S.tax.prep === 'rick' && !b.skip) return fileRick(S, id);
   const due = taxDue(S, b); pay = r2(clamp(pay, due * .5, due * 1.1)); if (Math.abs(pay - due) < 1) pay = due;
-  if (!force && b.kind === 'income' && S.tax.prep === 'hood' && pay < due) return { ok: false, msg: 'Linda: \u201cI respect the gamble, but I\u2019m not losing my license over it.\u201d' };
+  if (!force && b.kind === 'income' && S.tax.prep === 'hood' && pay < due) return { ok: false, msg: 'Linda: \u201cI respect the gamble, but my license is not worth an extra few bucks. File at the courthouse or find a cheaper preparer who can take the risk.\u201d' };
   const sneak = !force && b.kind === 'income' && S.box && S.box.f ? Math.min(due * .3, due * .03 * S.box.f) : 0; if (sneak) pay = Math.max(due * .5, r2(pay - sneak)); // personal stuff you swiped as business
   const fee = force ? forceFee || 0 : prepFee(S, b); if (!force && S.cash < pay + fee) return { ok: false, msg: `You need ${money(pay + fee)} to file this.`, short: true };
   const risk = auditRisk(S, b, pay), saved = r2(due - pay);
@@ -917,7 +917,7 @@ function shaveDay(S) {
   if (!(S.shaved > 150) || !S.shops.length || rng(S) >= ({ br: .006, n: .012, fb: .007 })[S.diff]) return;
   const mul = S.diff === 'br' ? 1.1 : S.diff === 'n' ? 2 : 3, amt = r2(S.shaved * mul), s = shopOf(S);
   expense(S, 'wages', amt); S.shaved = 0; S.shave = false; S.shops.forEach(x => { x.rep = clamp(x.rep - (S.diff === 'br' ? 1 : 6), 0, 100); });
-  log(S, `Your ${T_(s).worker} filed a wage claim. Pay back every penny, plus penalties. Turns out stealing from employees is still stealing. You paid ${money(amt)}.`, 'bad');
+  S.flags.claim = amt; log(S, `Your ${T_(s).worker} filed a wage claim. Pay back every penny, plus penalties. Turns out stealing from employees is still stealing. You paid ${money(amt)}.`, 'bad');
 }
 
 /* ---------- team ---------- */
@@ -1695,7 +1695,7 @@ function offline(S, realSec, secPerHour) {
 root.WSM = { POP, DIFF, QUAL, MKT, CAST, STORY, REF_PRICE, OPEN, CLOSE, W, H, EQUIP_COST,
   newGame, tick, simulate, offline, openShop, closeShop, openCost, upgradeOven, market, takeLoan, creditLimit,
   STORY2, goalText, canBuy, buildingTerms, buyBuilding, taxRates, PROP, PASS, TAPE, redTape, interview, endInterview,
-  ecomOrders, PRODUCTS, PLACES, buyStock, unitCost, roomLeft, setProduct, rentFor, boardMgr, ptPay, ptAhead, ptMonth, ptRate, fixIt, fixCost, BREAKS, owned, OFFICE, moveOffice, POPUP, popWait, popUnits, doPopup, ONLINE, startOnline, DEAL, worth, canPitch, lookInto, backers, mine, invMood, street, WHY, milestone, remember, trail, prepFee, prepOf, lateFor, fileRick, skipBill, ivFee, inspect, card, EVENTS, bookNight, goBroke, nightUnits, keepAvg, FROZEN, DIRT, VOTES_PAUSED, last: () => lastOut,
+  fine: (S, a) => expense(S, 'other', a), ecomOrders, PRODUCTS, PLACES, buyStock, unitCost, roomLeft, setProduct, rentFor, boardMgr, ptPay, ptAhead, ptMonth, ptRate, fixIt, fixCost, BREAKS, owned, OFFICE, moveOffice, POPUP, popWait, popUnits, doPopup, ONLINE, startOnline, DEAL, worth, canPitch, lookInto, backers, mine, invMood, street, WHY, milestone, remember, trail, prepFee, prepOf, lateFor, fileRick, skipBill, ivFee, inspect, card, EVENTS, bookNight, goBroke, nightUnits, keepAvg, FROZEN, DIRT, VOTES_PAUSED, last: () => lastOut,
   taxDue, auditRisk, fileTax, taxPlan, payLien, PREP, LIEN_MSG, CONTROLS, buyControl, confront, BG_COST, SHAVE,
   rushServe, note: log, impact, buffsOf, applyMoment, momentCash, bossOf, BOSSES, rushSize, flow, onShift, payroll, bills, dow, dayMul, starGoal, stars, buzz, gearCost, resolveEvent, eventView, TYPES, T_, isOpen, anyOpen, rushWin, qualOf, QUIRKS, INVESTORS, hire, fire, giveRaise, postJob, refreshBoard, forecast, lockBudget, avgUnits, network, pitchQuestions, makeOffer, counter, acceptOffer, pitchStats, UP, migrate, testDrive, empSpeed, capacity, sponsor, SPONSOR_COST, marketRent, blockPop, zone, openCostAt: openCost, buildout, RIVALS, rivalsNear, rivalCut, placeRival, SABOTAGE, SAB_ODDS, sabotage, sabWait, UPGRADES, upsOf, hasUp, upCost, buyUpgrade, SEASONS, seasonAt, seasonMul, seasonEffect, nextSeason, prepFor, hireTemps, tempsOn, TEMP_COST, PRIZE, challengeText, newChallenge, loanRate, loanPay, monthsOpen, BAL, EXPAND, HOUR_W, cityPop, localPop, tile, capacity, stars, clock, money, checkStory, closeMonth };
 })(typeof window !== 'undefined' ? window : globalThis);

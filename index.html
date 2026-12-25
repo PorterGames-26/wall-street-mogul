@@ -35,7 +35,7 @@ button:disabled{opacity:.4;cursor:default}
 .toasts{position:fixed;left:50%;transform:translateX(-50%);top:calc(162px + env(safe-area-inset-top));display:grid;gap:6px;width:min(92vw,420px);z-index:6;pointer-events:none}
 .toast{padding:9px 12px;font-size:14px;animation:tin .3s ease-out}
 .date.flash{animation:flash 1.2s}@keyframes flash{0%{background:#ffd166;color:#1c2026}100%{}}
-.toast.day{border-color:rgba(255,209,102,.6)}.toast.err{border-color:rgba(255,138,122,.8);background:rgba(90,30,30,.9)}.toast.good{border-color:rgba(126,226,143,.5)}.toast.bad{border-color:rgba(255,138,122,.6)}.toast.shady{border-color:rgba(255,209,102,.6)}
+.toast.day{border-color:rgba(255,209,102,.6)}.toast.err{border-color:rgba(255,138,122,.8);background:rgba(90,30,30,.9)}.toast.good,.toast.ok{border-color:rgba(126,226,143,.5)}.toast.bad{border-color:rgba(255,138,122,.6)}.toast.shady{border-color:rgba(255,209,102,.6)}
 @keyframes tin{from{opacity:0;transform:translateY(-8px)}}
 .card{position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));padding:12px 14px;display:none;gap:12px;align-items:center;z-index:4}
 .card.on{display:flex}
@@ -172,7 +172,7 @@ input[type=range]{width:100%;height:32px}
 #rPie{flex:1;min-height:0;align-self:center;position:relative}#rPie img{position:absolute;display:block;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35));animation:drop .2s}#rPie.no{animation:shake .3s}@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 #rPie.pie{aspect-ratio:1;background:url(art/rush/pizza.webp) center/contain no-repeat}#rPie.pie.done,#rPie.plate{background:none}#rPie.pie img{translate:-50% -50%;filter:none}
 #rPie.traybar{aspect-ratio:1.5;background:url(art/rush/tray.webp) center bottom/100% 58% no-repeat}#rPie.traybar img{bottom:23%;translate:-50% 0;max-height:52%;object-position:bottom}#rPie.traybar .shk{left:50%;bottom:41%;height:58%;max-height:none;animation:none}
-#rPie.rack{aspect-ratio:1.6;background:url(art/rush/rack.webp) center top/100% 100% no-repeat}#rPie.rack img{translate:-50% 0}#rPie.rack .hang{top:7%;max-height:62%;object-position:top}#rPie.rack .floor{bottom:1%;max-height:28%;object-position:bottom}
+#rPie.box{aspect-ratio:1.45}#rPie.box .bxb{left:50%;translate:-50% 0;bottom:0;width:78%;animation:none}#rPie.box img:not(.bxb):not(.fin){bottom:44%;translate:-50% 0;max-height:46%;object-position:bottom}#rush.rz-ecom{background:radial-gradient(circle at 50% 0%,#2d6a7c,#12252d 70%)}#rPie.rack{aspect-ratio:1.6;background:url(art/rush/rack.webp) center top/100% 100% no-repeat}#rPie.rack img{translate:-50% 0}#rPie.rack .hang{top:7%;max-height:62%;object-position:top}#rPie.rack .floor{bottom:1%;max-height:28%;object-position:bottom}
 #rPie img.fin{left:50%!important;top:50%!important;bottom:auto!important;translate:-50% -50%!important;height:100%;width:auto;max-height:100%!important;animation:tada .35s}@keyframes tada{0%{transform:scale(.4) rotate(-12deg)}70%{transform:scale(1.12) rotate(4deg)}100%{transform:none}}#rPie.rack.done img{animation:tada .35s}
 #rChk{flex:none}.ck1{display:flex;justify-content:space-between;align-items:center;font-size:15px}.ck1 span{color:var(--gold);font-weight:800}#rPeek{border:0;border-radius:9px;background:rgba(255,255,255,.2);font-size:12px;font-weight:700;padding:5px 10px}
 .rcp{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}.rcp span{display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.14);border-radius:9px;padding:3px 8px 3px 5px;font-size:12px;font-weight:600}.rcp .in{background:#2fa65a}.rcp img{object-fit:contain}
@@ -189,8 +189,15 @@ input[type=range]{width:100%;height:32px}
 .gseg{flex:none}
 .fx{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}.did .fx{margin-top:7px}.fx span{border-radius:10px;padding:6px 10px;font-size:13px;font-weight:700;background:rgba(255,255,255,.1)}.fx .up{background:rgba(126,226,143,.2);color:var(--money)}.fx .dn{background:rgba(255,138,122,.2);color:var(--bad)}.fx .hm{color:var(--gold)}
 #chase{position:fixed;inset:0;z-index:26;display:none;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden;background:#574b57}#chase.on{display:block}#chase canvas{position:absolute;inset:0;width:100%;height:100%}#chase>div{position:absolute;left:16px;right:16px;pointer-events:none;text-align:center}
-#chase .ct{top:calc(14px + env(safe-area-inset-top));font-weight:800;font-size:17px;line-height:1.25;background:rgba(28,20,32,.86);border-radius:14px;padding:9px 12px}#chase .cb{top:calc(76px + env(safe-area-inset-top));display:flex;align-items:center;gap:9px;background:rgba(28,20,32,.86);border-radius:14px;padding:8px 12px}#chase .cg{flex:1;height:10px;border-radius:6px;background:rgba(255,255,255,.2);overflow:hidden}#chase .cg i,#chase .cw i{display:block;height:100%;width:0;border-radius:6px;background:#ffd166}#chase .cl{min-width:46px;font-size:14px;white-space:nowrap}#chase .ch{display:flex;gap:4px}#chase .ch i{width:12px;height:12px;border-radius:50%;background:#7ee28f}#chase .ch .x{background:rgba(255,255,255,.2)}
+#chase .ct{top:calc(14px + env(safe-area-inset-top));font-weight:800;font-size:17px;line-height:1.25;background:rgba(28,20,32,.86);border-radius:14px;padding:9px 12px}#chase .cb{top:calc(76px + env(safe-area-inset-top));display:flex;align-items:center;gap:9px;background:rgba(28,20,32,.86);border-radius:14px;padding:8px 12px}#chase .cg{flex:1;height:10px;border-radius:6px;background:rgba(255,255,255,.2);overflow:hidden}#chase .cs{bottom:calc(46px + env(safe-area-inset-bottom));font-weight:800;font-size:14px;text-shadow:0 1px 3px #000}#chase .cg i,#chase .cw i{display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(0);will-change:transform;border-radius:6px;background:#ffd166}#chase .cl{min-width:46px;font-size:14px;white-space:nowrap}#chase .ch{display:flex;gap:4px}#chase .ch i{width:12px;height:12px;border-radius:50%;background:#7ee28f}#chase .ch .x{background:rgba(255,255,255,.2)}
 #chase .cn{top:38%;font-size:88px;font-weight:900;color:#fff;-webkit-text-stroke:5px #2b1d16;paint-order:stroke fill}#chase .cm{top:29%;font-weight:900;font-size:25px;line-height:1.2;color:#fff;-webkit-text-stroke:6px #2b1d16;paint-order:stroke fill}#chase .cw{bottom:calc(22px + env(safe-area-inset-bottom));height:14px;border-radius:8px;background:rgba(28,20,32,.75);overflow:hidden}#chase .cw i{background:#7ee28f}
+#mg{position:fixed;inset:0;z-index:26;display:none;flex-direction:column;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));background:#241a2b center/cover no-repeat;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}#mg.on{display:flex}#mg img{-webkit-user-drag:none;pointer-events:none}
+#mg .mh{display:flex;align-items:center;gap:10px;background:rgba(24,18,30,.86);border-radius:14px;padding:8px 8px 8px 14px;font-size:17px}#mg .mh span{margin-left:auto;font-weight:700;font-size:14px;color:#ffd166}#mg .mr{height:8px;border-radius:6px;background:rgba(24,18,30,.6);overflow:hidden}#mgR{display:block;height:100%;background:#7ee28f;transform-origin:left;transform:scaleX(0)}#mgB{flex:1;min-height:0;position:relative;display:flex;flex-direction:column;gap:10px}#mgM{min-height:44px;display:grid;place-items:center;text-align:center;font-weight:800;font-size:16px;line-height:1.25;background:rgba(24,18,30,.86);border-radius:14px;padding:8px 12px}#mgM:empty{visibility:hidden}#mgF{display:flex;gap:9px}#mgF:empty{display:none}#mgF button{flex:1;border:0;border-radius:15px;font-weight:800;font-size:16px;padding:16px 6px;background:#4a3f55}#mgF .yes{background:#2f9e5b}#mgF .no{background:#b9442f}#mgF .mid{background:#b7791f}
+.mg-door{background-image:url(art/mg/door.webp)!important}.mg-crowd{background-image:url(art/mg/park.webp)!important;background-position:center bottom!important}.dl{background:rgba(24,18,30,.86);border-radius:12px;padding:8px 12px;font-size:14px}.dw{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px}.dw p{margin:0;background:#fffaf0;color:#2b1d16;border-radius:12px;padding:9px 12px;font-size:15px;font-weight:600;line-height:1.3;text-align:center;min-height:20px}.dw p:empty{display:none}.dp{height:min(34vh,250px);display:grid;place-items:end center;transition:transform .35s,opacity .35s}.dp canvas{height:100%;filter:drop-shadow(0 8px 14px rgba(0,0,0,.5))}.dp.tip canvas{transform:rotate(13deg)}.dp.go{transform:translateX(-120%);opacity:0}.dp.goin{transform:scale(.7);opacity:0}.did2{position:relative;width:min(88%,320px);aspect-ratio:1.73;margin:0 auto;background:url(art/mg/id.webp) center/100% 100% no-repeat;color:#1d2a3c}.dph{position:absolute;left:8.5%;top:15%;width:31%;height:66%;overflow:hidden;display:grid;place-items:end center}.dph canvas{width:100%;height:auto}.dtx{position:absolute;left:46%;top:15%;right:6%;bottom:14%;display:flex;flex-direction:column;justify-content:space-around;font-size:15px;font-weight:700}.dtx b{font-size:16px}
+#cS{position:absolute;inset:0;touch-action:none}#cS .w{position:absolute;left:0;top:0;padding:26px 14px 6px;cursor:pointer;will-change:transform}#cS .sh{height:100%;display:block}#cS .ic{position:absolute;top:-10px;left:50%;height:34px;margin-left:-17px}#cS .yes .ic{transform:scale(1.5);transition:transform .15s}#cS .yes .sh{filter:sepia(1) saturate(6) hue-rotate(70deg) brightness(1.3)}#cS .nope{opacity:.35}
+.mg-shoebox{background:radial-gradient(circle at 50% 0%,#6a4a7a,#241a2b 75%)!important}.sb{width:150px;display:block;margin:4px auto -14px}#rC{flex:1;min-height:0;display:grid;place-items:center;touch-action:none}.rc{width:min(80%,280px);background:#fffdf6;color:#2b2320;padding:20px 18px 24px;box-shadow:0 14px 30px rgba(0,0,0,.4);font-family:ui-monospace,Menlo,monospace;display:grid;gap:12px;text-align:center;clip-path:polygon(0 0,100% 0,100% 97%,95% 100%,90% 97%,85% 100%,80% 97%,75% 100%,70% 97%,65% 100%,60% 97%,55% 100%,50% 97%,45% 100%,40% 97%,35% 100%,30% 97%,25% 100%,20% 97%,15% 100%,10% 97%,5% 100%,0 97%)}.rc small{letter-spacing:.2em;color:#8a7f76}.rc b{font-size:19px;line-height:1.3}.rc i{border-top:2px dashed #cbbfb2}.rc span{display:flex;justify-content:space-between;font-size:15px}.rc em{font-style:normal;font-weight:700}#rL{margin:0;min-height:58px;white-space:pre-line;text-align:center;font-weight:700;font-size:15px;line-height:1.3}#rL.ok{color:#7ee28f}#rL.bad{color:#ffc48a}
+.mg-car{background:linear-gradient(#9fc9d8,#7c8791 62%,#5b636c)!important}.cr2{position:relative;width:min(100%,46vh);margin:0 auto}.cr2 img{width:100%;display:block}#kG{position:absolute;left:24%;right:24.5%;top:49.5%;height:20.5%;display:grid;gap:0}.mg-car #kG{left:21%;right:21.5%;top:34%;height:37.5%;background:rgba(18,14,22,.72);border-radius:8px;padding:3px}#kG i{border:1px solid rgba(255,255,255,.13)}#kG i.f,.bx i{background:url(art/mg/tile.webp) center/100% 100%;border:0}#kG i.gh{background:rgba(126,226,143,.55)}#kH{flex:1;min-height:0;display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-content:center}.bx{display:grid;cursor:grab;touch-action:none}.bx.drag{position:fixed;z-index:5;pointer-events:none;filter:drop-shadow(0 8px 10px rgba(0,0,0,.45))}
+.warnbox{outline:2px solid #e0703d}.btns.two{grid-template-columns:1fr 1fr}.btns.two small,.btns small{font-weight:500;color:var(--dim);display:block;line-height:1.25;margin-top:3px}.btns.two .pri small{color:rgba(255,255,255,.85)}.seg.wrap{display:grid;grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}.prep{position:relative;padding-right:92px!important}.prep.on{outline:2px solid var(--brand);background:rgba(255,79,139,.14)}.prep small{color:var(--dim);font-weight:500}.prep small:not(:first-of-type){display:block;margin-top:3px}.prep .q{color:#fff;opacity:.9}.prep em{position:absolute;right:12px;top:12px;font-style:normal;font-weight:800;font-size:13px;max-width:86px;text-align:right;line-height:1.2}.why{font-size:12.5px;color:var(--gold);margin:4px 0 0;text-align:center}.room{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.room button{border:0;border-radius:14px;background:rgba(255,255,255,.08);padding:10px 6px;font-weight:700;font-size:12.5px;display:grid;justify-items:center;gap:6px}.room img{height:48px;max-width:70px;object-fit:contain}
 #tape{position:fixed;inset:0;z-index:25;background:radial-gradient(circle at 50% 0%,#3d4d63,#171d27 70%);display:none;flex-direction:column;gap:10px;padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));touch-action:none;user-select:none;-webkit-user-select:none}
 #tape.on{display:flex}
 #tG{align-self:center;width:min(100%,56vh,420px);aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);gap:3px;background:#2a2119;border:6px solid #6b4a2f;border-radius:16px;padding:5px;box-shadow:0 8px 0 #46301e}
@@ -204,7 +211,7 @@ input[type=range]{width:100%;height:32px}
 .pc{display:grid;gap:3px;padding:12px;touch-action:none;cursor:grab}.pc.no{opacity:.35}.pc.up{opacity:0}
 #tDrag{position:fixed;pointer-events:none;z-index:26;display:grid;gap:3px;filter:drop-shadow(0 10px 8px rgba(0,0,0,.4))}
 .mark{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mark button{border:2px solid var(--line);background:none;border-radius:12px;padding:9px;font-weight:700;font-size:14px}.mark button.on{border-color:#fff;background:#3a404a}.mark button.bad.on{border-color:var(--bad);color:var(--bad)}
-/* Tax Mamí Chris */
+/* Tax Papí Chris */
 .tm{width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:900;font-size:17px;color:#3b1030;background:linear-gradient(135deg,#ffd166,#ff7ab0);border:2px solid #fff}
 #mami{position:fixed;left:10px;right:10px;max-width:520px;margin:0 auto;z-index:15;display:none;gap:10px;align-items:flex-start;padding:12px;border-radius:20px;background:#fff;color:#2a1a2c;box-shadow:0 10px 30px rgba(0,0,0,.45);animation:up .25s}
 #mami.on{display:flex}#mami.top{top:calc(120px + env(safe-area-inset-top))}
@@ -285,7 +292,8 @@ textarea.code{width:100%;height:110px;border-radius:12px;border:1px solid var(--
 <div id="mami"></div>
 <div id="feed"></div>
 <div id="maker"></div>
-<div id="chase"><canvas></canvas><div class="ct"></div><div class="cb"><div class="cg"><i></i></div><b class="cl"></b><span class="ch"></span></div><div class="cn"></div><div class="cm"></div><div class="cw"><i class="cr"></i></div></div>
+<div id="chase"><canvas></canvas><div class="ct"></div><div class="cb"><div class="cg"><i></i></div><b class="cl"></b><span class="ch"></span></div><div class="cs"></div><div class="cn"></div><div class="cm"></div><div class="cw"><i class="cr"></i></div></div>
+<div id="mg"><div class="mh"><b id="mgT"></b><span id="mgS"></span><button class="icon" id="mgQ" aria-label="Quit">✕</button></div><div class="mr"><i id="mgR"></i></div><div id="mgB"></div><div id="mgM"></div><div id="mgF"></div></div>
 <div id="tape">
   <div class="rh"><h2>Red Tape</h2><b id="tS">0</b><button class="icon" data-act="tapeQuit" aria-label="Give up">✕</button></div>
   <div class="rt"><i id="tBar"></i></div>
@@ -298,6 +306,7 @@ textarea.code{width:100%;height:110px;border-radius:12px;border:1px solid var(--
 <script src="mini.js"></script>
 <script src="moments.js"></script>
 <script src="chase.js"></script>
+<script src="games.js"></script>
 <script>
 (function(){
 'use strict';
@@ -341,8 +350,9 @@ function playSlot(n,away){
  save();const old=[S,SLOT];
  try{resetUI();S=s;SLOT=n;boot()}catch(e){[S,SLOT]=old;if(S)boot();return false}
  store.set(ACTIVE,String(n));
+ if(S.news2){S.news2=0;queueModal(newsModal)}
  if(away)try{catchUp((Date.now()-(S.lastReal||Date.now()))/1000)}catch(e){resetUI();S=openSave(n);boot()} // time away went wrong: skip it, keep the save
- save();ME={};if(!MINI.ok(S.mini)&&!S.flags.told1)queueModal(updateHello);refreshMe();if(S.queue.length)queueModal(eventModal);
+ save();ME={};if(S.fell)fellNow();if(!MINI.ok(S.mini)&&!S.flags.told1)queueModal(updateHello);refreshMe();if(S.queue.length)queueModal(eventModal);
  return true;
 }
 function deleteSlot(n){
@@ -352,9 +362,9 @@ function deleteSlot(n){
 }
 
 /* ---------------- art ---------------- */
-const ART=['tower_tall','hq_tall','highrise_tall','row','town','condo','garden','pastel','highrise','house','tower','stone','glass','hq','gov','metro','park','garage','church','lot','lease','pizza','rival_pizza','rival_bar','rival_boutique','bar','boutique','cafe','market'];
+const ART=['tower_tall','hq_tall','highrise_tall','row','town','condo','garden','pastel','highrise','house','tower','stone','glass','hq','gov','metro','park','garage','church','lot','lease','pizza','rival_pizza','rival_bar','rival_boutique','bar','boutique','cafe','market','ecom','rival_ecom'];
 // Height of each block's center, for a 300-wide sprite. Every sprite is cropped to its sidewalk slab.
-const A={tower_tall:294.5,hq_tall:221.8,highrise_tall:170.4,bar:151.7,tower:177.5,row:96.5,town:89.6,condo:125.1,garden:84.7,pastel:104.8,highrise:146.9,house:80.4,stone:93.7,glass:113.0,hq:154.8,gov:90.6,metro:85.6,park:89.4,garage:93.9,church:84.2,lot:85.4,lease:117.8,pizza:144.5,rival_pizza:139.5,rival_bar:125.0,rival_boutique:117.9,boutique:127.0,cafe:138.1,market:167.0};
+const A={tower_tall:294.5,hq_tall:221.8,highrise_tall:170.4,bar:151.7,tower:177.5,row:96.5,town:89.6,condo:125.1,garden:84.7,pastel:104.8,highrise:146.9,house:80.4,stone:93.7,glass:113.0,hq:154.8,gov:90.6,metro:85.6,park:89.4,garage:93.9,church:84.2,lot:85.4,lease:117.8,pizza:144.5,rival_pizza:139.5,rival_bar:125.0,rival_boutique:117.9,boutique:127.0,ecom:150,rival_ecom:149,cafe:138.1,market:167.0};
 const IMG={},HIT={};
 const CAR=['taxi','hatch','suv','bus'],CIMG={},DC=['capitol','monument','lincoln','jefferson','tree','cherry','boat'],DIMG={};
 // Ready-made half sizes (sharpest first), so small blocks look crisp instead of shimmery.
@@ -392,7 +402,7 @@ function drawCar(c){
 }
 // The land around the grid: the Mall along the back, the Potomac down the right side, Virginia across the water.
 const RIVER=[.75,3.1]; // how far past the grid's right edge the river starts and ends
-const LAND='#9bd070',LAND2='#8cc561',STONE='#ece3cf',WATER='#5db7d6';
+const LANDS={'':['#9bd070','#8cc561','#a9db7c'],winter:['#e8eef4','#dbe5ee','#f3f7fa'],fall:['#c8b65f','#b8a552','#d3c272'],bloom:['#a5d67c','#96ca6b','#b4e08c']},land=i=>LANDS[LOOKNOW][i],STONE='#ece3cf',WATER='#5db7d6';
 let scenery=[];
 function buildScenery(){
  scenery=[];const put=(n,x,y,w,ax,ay)=>scenery.push({n,x,y,w,ax:ax||.5,ay:ay||.95,d:x+y});
@@ -411,9 +421,9 @@ function buildGround(){
  x.setTransform(sc,0,0,sc,-minX*sc,-minY*sc);
  const Q=(a,b,c,d,fill)=>{poly(x,[iso(a,b),iso(c,b),iso(c,d),iso(a,d)]);x.fillStyle=fill;x.fill()};
  // the Mall: gravel walks, open lawns, the monument's circle and the long pool
- Q(-2.1,-2.55,xm,-.45,STONE);Q(-.05,-2.45,xm-.1,-2.05,LAND2);Q(-.05,-.95,xm-.1,-.55,LAND2);
- for(const [a,b] of [[-.05,1.9],[2.05,4]])Q(a,-1.95,b,-1.05,'#a9db7c');
- {const p=iso(4.9,-1.5);x.fillStyle='#a9db7c';x.beginPath();x.ellipse(p.X,p.Y,48,27,0,0,7);x.fill();x.strokeStyle=STONE;x.lineWidth=4;x.stroke()}
+ Q(-2.1,-2.55,xm,-.45,STONE);Q(-.05,-2.45,xm-.1,-2.05,land(1));Q(-.05,-.95,xm-.1,-.55,land(1));
+ for(const [a,b] of [[-.05,1.9],[2.05,4]])Q(a,-1.95,b,-1.05,land(2));
+ {const p=iso(4.9,-1.5);x.fillStyle=land(2);x.beginPath();x.ellipse(p.X,p.Y,48,27,0,0,7);x.fill();x.strokeStyle=STONE;x.lineWidth=4;x.stroke()}
  Q(5.75,-1.8,8.75,-1.2,'#fbf6e8');Q(5.8,-1.75,8.7,-1.25,WATER);Q(5.8,-1.75,8.7,-1.66,'#8fd2e6');
  // streets: plain and quiet, with markings only on the two avenues
  Q(x0-.07,x0-.07,xm+.07,GH+.27,STONE);Q(x0,x0,xm,GH+.2,'#a7afb6');
@@ -429,7 +439,7 @@ function drawLand(now){
  band(a-.1,b+.1,STONE);band(a,b,WATER);band(a,a+.12,'#4fa6c6');
  ctx.strokeStyle='rgba(255,255,255,.4)';ctx.lineWidth=1.5;ctx.lineCap='round';
  for(let i=0;i<14;i++){const p=iso(a+.35+(i*.73)%1.7,((i*2.9+now/14000)%20)-4);ctx.beginPath();ctx.moveTo(p.X-7,p.Y);ctx.lineTo(p.X+7,p.Y);ctx.stroke()}
- {const p=iso(GW-1.2,GH+1.5);ctx.fillStyle=STONE;ctx.beginPath();ctx.ellipse(p.X,p.Y,54,31,0,0,7);ctx.fill();ctx.fillStyle='#a9db7c';ctx.beginPath();ctx.ellipse(p.X,p.Y,47,27,0,0,7);ctx.fill()}
+ {const p=iso(GW-1.2,GH+1.5);ctx.fillStyle=STONE;ctx.beginPath();ctx.ellipse(p.X,p.Y,54,31,0,0,7);ctx.fill();ctx.fillStyle=land(2);ctx.beginPath();ctx.ellipse(p.X,p.Y,47,27,0,0,7);ctx.fill()}
 }
 // A low stone bridge carries the avenue over to Virginia.
 function drawBridge(){
@@ -457,11 +467,11 @@ function pin(X,Y,o,z,now){
  return y; // top of the pin
 }
 function pinFor(t,now){
- if(t.k==='shop'){const T=W.T_(shopAt(t));return{bg:{pizza:'#ff4f8b',bar:'#8b5cf6',boutique:'#14b8a6'}[shopAt(t).type]||'#ff4f8b',icon:T.icon,badge:rushOpen(shopAt(t))?'🔥':null,pulse:rushOpen(shopAt(t))}}
+ if(t.k==='shop'){const T=W.T_(shopAt(t));return{bg:{pizza:'#ff4f8b',bar:'#8b5cf6',boutique:'#14b8a6',ecom:'#2f7de1'}[shopAt(t).type]||'#ff4f8b',icon:T.icon,badge:shopAt(t).fix?'🔧':rushOpen(shopAt(t))?'🔥':null,pulse:rushOpen(shopAt(t))}}
  if(t.k==='rival'){const r=rivalAt(t);return{bg:'#ff7a1a',label:r?W.RIVALS[r.type].short:'BS'}}
  if(t.k==='lease')return{bg:'#d9483b',label:'FOR\nLEASE',pulse:S.shops.length===0,sm:S.shops.length>0||cam.z<.8};
  if(t.k==='transit'&&cam.z>=.8)return{bg:'#5b4636',icon:'M',txt:1,sm:1};
- if(t.k==='gov')return S.L.lien>.5?{bg:'#c53030',label:'LIEN',pulse:1}:S.bills.length?{bg:'#b7791f',label:'TAXES\nDUE',pulse:1}:S.prop&&!S.prop.played?{bg:'#4a6fa8',label:'COUNTY\nVOTE'}:{bg:'#4a5568',icon:'🏛',sm:1};
+ if(t.k==='gov')return S.L.lien>.5?{bg:'#c53030',label:'LIEN',pulse:1}:S.bills.length?{bg:'#b7791f',label:'TAXES\nDUE',pulse:1}:{bg:'#4a5568',icon:'🏛',sm:1};
  return null;
 }
 // the size on screen, not the window's guess: a Home Screen app reports the wrong height while it launches, which stretched the whole map
@@ -478,7 +488,7 @@ function draw(now){
  if(!S||!ground){requestAnimationFrame(draw);return}
  const ww=cv.width,hh=cv.height;
  ctx.setTransform(1,0,0,1,0,0);
- ctx.fillStyle=LAND;ctx.fillRect(0,0,ww,hh);
+ ctx.fillStyle=land(0);ctx.fillRect(0,0,ww,hh);
  ctx.setTransform(dpr*cam.z,0,0,dpr*cam.z,ww/2+cam.x*dpr,hh/2+cam.y*dpr);
  drawLand(now);
  ctx.drawImage(ground.g,ground.minX,ground.minY,ground.g.width/ground.sc,ground.g.height/ground.sc);drawBridge();
@@ -549,13 +559,16 @@ function step(dt){
 /* ---------------- never a dull minute ---------------- */
 // something small every 60 to 90 real seconds at any speed: drama, a thing to tap, or a buzzing phone
 const MO={t:0,next:24,tap:null};
-function moVars(s,e){const p=they(),cap=x=>x[0].toUpperCase()+x.slice(1),r=(S.rivals||[]).find(r=>r.type===s.type),mine=S.shops.flatMap(s=>s.emps.map(e=>e.name)),A=MOMENTS.guests(s.type||'pizza',mine);return{n:any(A),e:e?esc(e.name):'Someone',shop:esc(s.name),me:esc(S.founder),they:p[0],them:p[1],their:p[2],They:cap(p[0]),boss:esc(r?W.bossOf(r):any(W.BOSSES[s.type||'pizza']))}}
-function fresh(list,tag,ok){S.seen=S.seen||{};const a=list.map((x,i)=>i).filter(i=>ok(list[i]));if(!a.length)return -1;const u=S.seen[tag]=(S.seen[tag]||[]).filter(i=>a.includes(i)),left=a.filter(i=>!u.includes(i)),i=any(left.length?left:a);if(!left.length)S.seen[tag]=[];S.seen[tag].push(i);return i}
+function moVars(s,e){const p=they(),cap=x=>x[0].toUpperCase()+x.slice(1),r=(S.rivals||[]).find(r=>r.type===s.type),mine=S.shops.flatMap(s=>s.emps.map(e=>e.name)),A=MOMENTS.guests(s.type||'pizza',mine).filter(n=>!((S.nm||[]).includes(n.toUpperCase())));return{n:any(A),e:e?esc(e.name):'Someone',shop:esc(s.name),me:esc(S.founder),they:p[0],them:p[1],their:p[2],They:cap(p[0]),boss:esc(r?W.bossOf(r):any(W.BOSSES[s.type||'pizza']))}}
+// Benj and Tara are real people. They show up at most about once in 12
+const RARE=/\bBenj|TARA|\bTara\b/,namesIn=m=>(JSON.stringify(m).match(/\bBenj|TARA|\bTara\b/g)||[]).map(x=>x.toUpperCase().slice(0,4)).concat(m.w==='benj'?['BENJ']:m.w==='tara'?['TARA']:[]);
+const tooSoon=m=>namesIn(m).some(n=>(S.nm||[]).includes(n)),tagNames=(m,v)=>{const n=namesIn(m).concat(v&&RARE.test(v.n||'')?[v.n.toUpperCase().slice(0,4)]:[]);S.nm=(S.nm||[]).concat(n.length?n.join('+'):'-').slice(-12).flatMap(x=>x.split('+'))};
+function fresh(list,tag,ok0){const ok=m=>ok0(m)&&!tooSoon(m);S.seen=S.seen||{};const a=list.map((x,i)=>i).filter(i=>ok(list[i]));if(!a.length)return -1;const u=S.seen[tag]=(S.seen[tag]||[]).filter(i=>a.includes(i)),left=a.filter(i=>!u.includes(i)),i=any(left.length?left:a);if(!left.length)S.seen[tag]=[];S.seen[tag].push(i);return i}
 function momentTick(dt){
  if(!S.shops.length||S.tour!=null||tipNow)return;
  if(MO.tap){MO.tap.left-=dt;const i=$('tapme').querySelector('i');if(i)i.style.transform=`scaleX(${Math.max(0,MO.tap.left/MO.tap.max)})`;if(MO.tap.left<=0)tapDone(false);return}
  MO.t+=dt;if(MO.t<MO.next||panelTab)return;const s=any(S.shops);if(!W.isOpen(s,S.t%24)&&Math.random()<.97&&MO.t<MO.next+14)return;
- MO.t=0;MO.next=(S.diff==='br'?55:60)+Math.random()*30;const br=S.diff==='br',x=Math.random(),fits=m=>(!m.t||m.t===s.type)&&(!m.emp||s.emps.length);if(!S.popups){phoneNew(s,fits);return}
+ MO.t=0;MO.next=(S.diff==='br'?55:60)+Math.random()*30;const br=S.diff==='br',x=Math.random(),fits=m=>(s.type==='ecom'?m.t==='ecom'||m.on:!m.t||m.t===s.type)&&(!m.emp||s.emps.length);if(!S.popups){phoneNew(s,fits);return}
  if(x<(br?.45:.25))tapNew(s,fits);else if(x<(br?.75:.52))phoneNew(s,fits);else dramaNew(s,fits)}
 const chips=(c,n)=>{const L=[...(c?[[`${c>0?'+':'−'}${$m(Math.abs(c))}`,c>0]]:[]),...n];return L.length?`<div class="fx">${L.map(([t,g])=>`<span class="${g===null?'hm':g?'up':'dn'}">${esc(t)}</span>`).join('')}</div>`:'<div class="fx"><span class="hm">No harm done</span></div>'};
 // some choices are a gamble: o[4] = [chance it goes the other way, what happens, effects]
@@ -564,7 +577,7 @@ function echoes(){while(S.echo&&S.echo.length){const e=S.echo.shift();if(S.popup
 function tapNew(s,fits){const m=MOMENTS.TAPS[fresh(MOMENTS.TAPS,'tap',fits)];if(!m)return;const max=S.diff==='br'?16:S.diff==='n'?11:8;MO.tap={m,s,left:max,max};sel=null;$('card').classList.remove('on');$('tapme').innerHTML=`<button data-act="tapme"><span>${m.x}</span><em>Tap!</em><i></i></button>`;$('tapme').classList.add('on')}
 function hideTapme(){MO.tap=null;$('tapme').classList.remove('on')}
 function tapDone(hit){const {m,s}=MO.tap;hideTapme();const x=W.impact(S,s,hit?m.fx:S.diff==='br'?null:m.nf),c=x.c;toast([hit?m.y:m.no,c?`${c>0?'+':'−'}${$m(Math.abs(c))}.`:'',...x.n.map(n=>n[0]+'.')].filter(Boolean).join(' '),hit?'good':'bad');if(hit&&c>0){const t=W.tile(S,s.x,s.y),r=blockRect(t);floats.push({X:r.cx,Y:pinY(r)-60,s:'+'+$m(c),t:performance.now()})}hud()}
-function phoneNew(s,fits){const i=fresh(MOMENTS.PHONE,'phone',fits);if(i<0)return;const D=MOMENTS.PHONE[i],p=person(D.w),v=moVars(s);S.feed=(S.feed||[]).concat({id:S.nextId++,i,t:S.t,v,s:s.id}).slice(-24);$('dotNews').classList.add('on');const el=$('ping');el.innerHTML=`<span class="av" style="background:${p[2]};color:#fff">${p[1]}</span><span><b>${esc(p[0])}${D.k==='post'?' posted':''}</b>${MOMENTS.fill(D.x,v)}</span>`;el.classList.add('on');clearTimeout(MO.pt);MO.pt=setTimeout(()=>el.classList.remove('on'),9000)}
+function phoneNew(s,fits){const i=fresh(MOMENTS.PHONE,'phone',fits);if(i<0)return;const D=MOMENTS.PHONE[i],p=person(D.w),v=moVars(s);tagNames(D,v);S.feed=(S.feed||[]).concat({id:S.nextId++,i,t:S.t,v,s:s.id}).slice(-24);$('dotNews').classList.add('on');const el=$('ping');el.innerHTML=`<span class="av" style="background:${p[2]};color:#fff">${p[1]}</span><span><b>${esc(p[0])}${D.k==='post'?' posted':''}</b>${MOMENTS.fill(D.x,v)}</span>`;el.classList.add('on');clearTimeout(MO.pt);MO.pt=setTimeout(()=>el.classList.remove('on'),9000)}
 // dine and dash: eat the cost or chase them down the street (chase.js)
 function dashDue(s){return S.t-(S.dashAt==null?-999:S.dashAt)>=24*8&&S.t>24*3&&Math.random()<(S.dashAt==null?.5:.3)}
 function dashNew(s){S.dashAt=S.t;const ty=s.type||'pizza',D=MOMENTS.DASH[ty],c=$m(W.momentCash(S,s,.35));CHASE.load();MO.ds=s;
@@ -572,8 +585,8 @@ function dashNew(s){S.dashAt=S.t;const ty=s.type||'pizza',D=MOMENTS.DASH[ty],c=$
 function dashEnd(s,won,g){rushOn=false;const picked=g?g.cash:0,x=W.impact(S,s,won?{c:.35+.02*Math.min(10,picked),r:1.5,a:5,b:[1.12,3,'Everybody saw you catch them']}:{c:-.35,a:g?2:0});
  S.stats.dash=(S.stats.dash||0)+1;if(won)S.stats.caught=(S.stats.caught||0)+1;
  const txt=won?any(['You got them in front of a whole tour bus. They clapped. The bus DRIVER clapped.','They tried to say it was a prank. You held out the card reader. Their hands were shaking.','They paid. They tipped. They apologized to your MOTHER.']):g?any(['They got away. You’re bent over by a hot dog cart, and the hot dog man is judging you.','Gone. You pulled something. You don’t know what. It’s in the back.','They waved at you from the Metro. They WAVED.']):'You let it go. It’s money, not your life. It’s still YOUR money though.';
- W.note(S,`${won?'Caught a runner':'Somebody ran out on the bill'}: ${txt}`,won?'good':'bad');save();hud();queueModal(()=>sheet(`<h2>${won?'GOT YOUR MONEY':g?'They got away':'You ate the cost'}</h2><p class="quote">${txt}</p>${chips(x.c,x.n)}<button class="btn pri wide" data-act="ok">${won?'Don’t play with me':'Next time'}</button>`))}
-function dramaNew(s,fits){if(dashDue(s))return dashNew(s);const staff=s.emps.length&&Math.random()<.45,list=staff?MOMENTS.STAFF:MOMENTS.DRAMA,m=list[fresh(list,staff?'staff':'drama',fits)];if(!m)return;const e=s.emps.length?any(s.emps):null,v=moVars(s,e);MO.d={m,v,s,e};
+ W.note(S,`${won?'Caught a runner':'Somebody ran out on the bill'}: ${txt}`,won?'good':'bad');save();hud();queueModal(()=>sheet(`<h2>${won?'GOT YOUR MONEY':g?'They got away':'You ate the cost'}</h2>${g?'':tmSay('I thought you liked to get to the bag but that’s okay luv!','They got away. You ate the bill.')}<p class="quote">${txt}</p>${chips(x.c,x.n)}<button class="btn pri wide" data-act="ok">${won?'Don’t play with me':'Next time'}</button>`))}
+function dramaNew(s,fits){if(s.fix||s.booked)return;if(doorDue(s))return doorNew(s);if(dashDue(s))return dashNew(s);const staff=s.emps.length&&Math.random()<.45,list=staff?MOMENTS.STAFF:MOMENTS.DRAMA,m=list[fresh(list,staff?'staff':'drama',fits)];if(!m)return;const e=s.emps.length?any(s.emps):null,v=moVars(s,e);tagNames(m,v);MO.d={m,v,s,e};
  queueModal(()=>sheet(`<h2>${MOMENTS.fill(m.h,v)}</h2><p class="quote">${MOMENTS.fill(m.x,v)}</p>${m.o.map((o,i)=>`<button class="opt" data-act="dramaPick" data-i="${i}">${MOMENTS.fill(o[0],v)}${o[3]?'<span class="sh">🤫 SHADY</span>':''}</button>`).join('')}`))}
 $('ping').onclick=()=>{$('ping').classList.remove('on');openPanel('news')};
 function oneHour(){
@@ -585,16 +598,16 @@ function oneHour(){
   if(W.isOpen(s,h)){s._d=(s._d||0)+s.hour.served;s._l=(s._l||0)+s.hour.lost;
    const t=W.tile(S,s.x,s.y),r=blockRect(t),y=(t._pinTop||pinY(blockRect(t))-55)-6,nowp=performance.now();
    if(s.hour.served>0)floats.push({X:r.cx,Y:y,s:'+'+$m(s.hour.served*s.price),t:nowp});
-   if(s.hour.lost>=2)floats.push({X:r.cx+30,Y:y+16,s:`😤 ${s.hour.lost} left`,bad:1,small:1,t:nowp+350});}
+   if(s.hour.lost>=2&&s.type!=='ecom')floats.push({X:r.cx+30,Y:y+16,s:`😤 ${s.hour.lost} left`,bad:1,small:1,t:nowp+350});}
  }
  if(Math.floor(S.t/24)!==day){for(const s of S.shops){s._yd=s._d||0;s._yl=s._l||0;s._d=0;s._l=0}morning()}
  // new news
  const fresh=[];for(const l of S.log){if(l===top)break;fresh.push(l)}
- for(const l of fresh)if(/daily challenge: done|starts in a week|is here\. Expect/.test(l.text))toast(l.text,l.kind);
+ for(const l of fresh)if(/daily challenge: done|starts in a week|is here\. Expect|got worse|Fixed at|property tax|Property tax|city says|lien|stopped waiting|week to find it|One week|doing good, so/.test(l.text))toast(l.text,l.kind);
  if(fresh.length&&panelTab!=='news')$('dotNews').classList.add('on');
  if(S.months.length>months)queueModal(()=>monthModal(S.months[S.months.length-1]));
  if(S.style==='story'&&storyKey()!==story)queueModal(storyModal);
- if(S.queue.length)queueModal(eventModal);echoes();
+ if(S.queue.length)queueModal(eventModal);echoes();if(S.fell)fellNow();if(S.flags.claim){const c=S.flags.claim;S.flags.claim=0;queueModal(()=>sheet(`<h2>Somebody did the math</h2>${tmSay('Rounding timecards down? Bold. Your crew isn’t dumb, and the Department of Labor definitely isn’t.')}<p class="quote">They filed a wage claim. You’re paying all of it back, plus extra.</p>${chips(-c,[['Stars slipping',false]])}<button class="btn pri wide" data-act="ok">Okay, I heard you</button>`))}if(S.flags.audit&&!br_()&&!S.flags.audit.told){S.flags.audit.told=1;const a=S.flags.audit;queueModal(()=>sheet(`${tmSay('they’re coming for you!!',fbro()?'':'It costs money even if you did nothing wrong.')}<p class="quote">${fbro()?'They pulled every year you filed. Back taxes, penalties, and your account is frozen until it’s settled.':'They found it. You owe what you hid, plus extra for hiding it.'}</p>${chips(-(a.amt+a.pen+(a.work||0)),fbro()?[['Lien on your business',false],['Account frozen for 10 days',false]]:[['Stars slipping',false]])}<button class="btn pri wide" data-act="ok">Ugh</button>`))}
  hud();
 }
 
@@ -618,20 +631,21 @@ const goal2=()=>[0,1,2,3].find(i=>!S.story.got.includes(i)&&(i||S.flags.rivalAt!
 function goalNow(){const y=S.story;if(y.ch===1)return `${W.STORY[y.step].goal} · ${G1[y.step]()}`;const i=goal2();return `${W.goalText(S,W.STORY2[i])} · ${G2[i]()}`}
 const unitWord=()=>{const k=[...new Set(S.shops.map(s=>W.T_(s).units))];return k.length===1&&k[0]!=='sales'?k[0]:'customers served'};
 function morning(){
+ seasonLook();
  const y=S.days[S.days.length-1],wd=DAYS[Math.floor(S.t/24)%7];
  const heads=S.log.filter(l=>l.t>=S.t-24&&l.kind!=='info').length;
  const el=$('date').parentElement;el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');
  if(!y)return;toast(`☀️ ${dateStr()}.${wd==='Fri'?S.shops.some(s=>s.type==='bar')?' It’s FRIDAY. This is what we stretched for.':' It’s Friday. Expect a crowd.':''} Yesterday: ${num(y.pizzas)} ${unitWord()}, ${$m(y.rev)} in sales${y.lost?`, ${num(y.lost)} walked out`:''}.${heads?` ${heads} update${heads>1?'s':''} on your phone.`:''}`,'day');
 }
 let toastN=0;
-function toast(text,kind){if(panelTab&&kind!=='err')return;const el=document.createElement('div');el.className='glass toast '+(kind||'');el.textContent=text;const box=$('toasts');box.appendChild(el);while(box.children.length>2)box.firstChild.remove();setTimeout(()=>el.remove(),kind==='day'?6500:4200)}
+function toast(text,kind){if(panelTab&&kind!=='err'&&kind!=='ok')return;const el=document.createElement('div');el.className='glass toast '+(kind||'');el.textContent=text;const box=$('toasts');box.appendChild(el);while(box.children.length>2)box.firstChild.remove();setTimeout(()=>el.remove(),kind==='day'?6500:4200)}
 
 /* ---------------- shops helpers ---------------- */
-const shopAt=t=>S.shops.find(s=>s.x===t.x&&s.y===t.y);
+const shopAt=t=>S.shops.find(s=>s.x===t.x&&s.y===t.y&&!s.host);
 const rivalAt=t=>(S.rivals||[]).find(r=>r.x===t.x&&r.y===t.y);
 function rushWin(s){return s?W.rushWin(s,S.t%24):null}
 function rushDay(s){const T=W.T_(s);return Math.floor((S.t-(S.t%24<T.open?24:0))/24)}
-function rushOpen(s){if(!s)return false;const w=rushWin(s);return !!w&&s.rushKey!==rushDay(s)*2+w.k}
+function rushOpen(s){if(!s||s.fix||s.booked)return false;const w=rushWin(s);return !!w&&s.rushKey!==rushDay(s)*2+w.k}
 function nearby(t){let p=0;for(const b of S.city.tiles)if(Math.abs(b.x-t.x)+Math.abs(b.y-t.y)<=2)p+=W.blockPop(b);return p}
 // the busiest corner you can afford, keeping some cash back for wages if possible
 function bestSpot(){const L=S.city.tiles.filter(t=>t.k==='lease').sort((a,b)=>nearby(b)-nearby(a)),left=t=>S.cash-W.openCostAt(S,t);return L.find(t=>left(t)>=6000&&nearby(t)>3000)||L.find(t=>left(t)>=1500)||L.sort((a,b)=>a.rent-b.rent)[0]}
@@ -642,12 +656,12 @@ const ZONE={core:'Downtown',mid:'In the neighborhood',edge:'Out by the suburbs'}
 function renderCard(){
  const t=sel,el=$('card');if(!t){el.classList.remove('on');return}
  const n=art(t);let h='',b='';
- if(t.k==='shop'){const s=shopAt(t);h=`<h3>${esc(s.name)}</h3><p>${W.T_(s).label} · ${W.stars(s)}★ · ${num(s._d||0)} ${W.T_(s).units} today · ${$m(s.price)} each</p>`;b=rushOpen(s)?`<button class="go" data-act="rush" data-id="${s.id}">🔥 Rush!</button>`:`<button class="go alt" data-act="manage" data-id="${s.id}">Manage</button>`}
+ if(t.k==='shop'){const s=shopAt(t);h=`<h3>${esc(s.name)}</h3><p>${W.T_(s).label} · ${W.stars(s)}★ · ${s.fix?'<b style="color:var(--bad)">something’s broken</b>':`${num(s._d||0)} ${W.T_(s).units} today · ${$m(s.price)} each`}</p>`;b=rushOpen(s)?`<button class="go" data-act="rush" data-id="${s.id}">🔥 Rush!</button>`:`<button class="go alt" data-act="manage" data-id="${s.id}">Manage</button>`}
  else if(t.k==='lease'){const tags=[ZONE[W.zone(t.x,t.y)]];const metro=S.city.tiles.some(b=>b.k==='transit'&&Math.abs(b.x-t.x)+Math.abs(b.y-t.y)<=1);const rv=(S.rivals||[]).filter(r=>Math.abs(r.x-t.x)+Math.abs(r.y-t.y)<=3).map(r=>W.RIVALS[r.type].name);
   h=`<h3>For lease · ${$m(t.rent)}/mo</h3><p>About ${num(nearby(t))} people live or work nearby</p><div>${tags.map(x=>`<span class="tag">${x}</span>`).join('')}${metro?'<span class="tag">🚇 Metro next door</span>':''}${[...new Set(rv)].map(x=>`<span class="tag warn">${esc(x)} nearby</span>`).join('')}${t.vac>=2?`<span class="tag">Empty ${t.vac} months · rent dropping</span>`:''}</div>`;b=`<button class="go" data-act="openAsk" data-x="${t.x}" data-y="${t.y}">Open here</button>`}
  else if(t.k==='rival'){const r=rivalAt(t);if(r){const R=W.RIVALS[r.type];h=`<h3>${esc(R.name)}</h3><p>${esc(R.bio)}</p>`;b=`<button class="go alt" data-act="rival" data-id="${r.id}">Scheme</button>`}}
  else if(t.k==='apt'||t.k==='house')h=`<h3>${NAME[n]}</h3><p>About ${num(W.blockPop(t))} residents</p>`;
- else if(t.k==='gov'){h=`<h3>County building</h3><p>${S.diff==='br'?'Your auto-filer has it covered':taxLine()}</p>`;b=`<button class="go" data-act="countyGo">${S.bills.length?'File taxes':S.prop&&!S.prop.played?'Fight it':'Go in'}</button>`}
+ else if(t.k==='gov'){h=`<h3>County building</h3><p>${S.diff==='br'?'Your auto-filer has it covered':taxLine()}</p>`;b=`<button class="go" data-act="countyGo">${S.bills.length?'File taxes':'Go in'}</button>`}
  else if(t.k==='office')h=`<h3>${NAME[n]}</h3><p>${num(W.blockPop(t))} hungry workers at lunch</p>`;
  else if(t.k==='transit')h=`<h3>Metro station</h3><p>Shops right next to it get 15% more foot traffic</p>`;
  else if(t.k==='park')h=`<h3>Circle park</h3><p>Makes the city grow faster</p>`;
@@ -665,7 +679,7 @@ function closePanel(){panelTab=null;$('panel').classList.remove('on');document.q
 function renderPanel(live){
  if(!panelTab)return;const pb=$('pB'),y=pb.scrollTop;
  $('pT').textContent=TITLES[panelTab];$('pX').innerHTML=panelTab==='office'?'<button class="icon" data-act="settings" aria-label="Settings">⚙︎</button>':'';
- pb.innerHTML=panelTab==='shop'?shopPanel():panelTab==='office'?officePanel():panelTab==='goals'?dailyBox()+goalsPanel():newsPanel();
+ pb.innerHTML=panelTab==='shop'?shopPanel():panelTab==='office'?officePanel():panelTab==='goals'?dailyBox()+gameRoom()+goalsPanel():newsPanel();
  if(live)pb.scrollTop=y;
 }
 // what to do next to climb
@@ -676,8 +690,9 @@ function shopPanel(){
  let s=S.shops.find(x=>x.id===shopSel)||S.shops[0];shopSel=s.id;
  const T=W.T_(s),cap=Math.round(W.capacity(S,s)),q=W.qualOf(s),auto=S.autoMgr,w=rushWin(s);
  const chips=S.shops.length>1?`<div class="chips">${S.shops.map(x=>`<button class="${x.id===s.id?'on':''}" data-act="pickShop" data-id="${x.id}">${W.T_(x).icon} ${esc(x.name)}</button>`).join('')}</div>`:'';
+ if(s.type==='ecom')return ecomPanel(s,chips);
  const hrs=h=>hourStr(h%24);
- const rush=rushOpen(s)?`<button class="btn pri wide" style="margin-top:10px" data-act="rush" data-id="${s.id}">🔥 ${w.label} is on! Jump in</button>`:`<p class="note">Rushes: ${T.rush.map(r=>`${r[2].toLowerCase()} (${hrs(r[0])}–${hrs(r[1])})`).join(' and ')}. Jump in for bonus sales.</p>`;
+ const rush=s.fix?'<p class="note">No rush until that’s fixed.</p>':rushOpen(s)?`<button class="btn pri wide" style="margin-top:10px" data-act="rush" data-id="${s.id}">🔥 ${w.label} is on! Jump in</button>`:`<p class="note">Rushes: ${T.rush.map(r=>`${r[2].toLowerCase()} (${hrs(r[0])}–${hrs(r[1])})`).join(' and ')}. Jump in for bonus sales.</p>`;
  const lostPct=(s._yd||0)+(s._yl||0)?Math.round(100*(s._yl||0)/((s._yd||0)+(s._yl||0))):0;
  const cap1=x=>x[0].toUpperCase()+x.slice(1);
  return `${chips}
@@ -685,7 +700,7 @@ function shopPanel(){
   <div class="kpis" style="margin-top:8px"><div class="kpi"><small>${cap1(T.units)} today</small><b>${num(s._d||0)}</b></div><div class="kpi"><small>Walked out today</small><b class="${(s._l||0)>0?'neg':''}">${num(s._l||0)}</b></div>
   <div class="kpi"><small>Can serve per hour</small><b>${cap}</b></div><div class="kpi"><small>People who know you</small><b>${Math.round(s.aw)}%</b></div></div>
   <p class="note">${starNote(s)}</p>${W.buffsOf(S,s).length?`<div class="fx" style="margin-top:8px">${W.buffsOf(S,s).map(b=>`<span class="${b.k>1?'up':'dn'}">${b.k>1?'+':'−'}${Math.round(Math.abs(b.k-1)*100)}% customers · ${esc(b.why)} · ${Math.max(1,Math.ceil((b.until-S.t)/24))} day${b.until-S.t>24?'s':''} left</span>`).join('')}</div>`:''}
-  ${lostPct>15&&s.age!=null&&s.age<21&&!s.emps.length?`<p class="note">Yesterday ${lostPct}% of customers didn’t wait. One busy day isn’t a reason to put somebody on payroll. If it keeps happening after a few weeks, THEN hire.</p>`:lostPct>15?`<p class="note" style="color:var(--bad)">Yesterday ${lostPct}% of customers left because the line was too long. Hire another ${T.worker} or upgrade the ${T.gear.toLowerCase()}.</p>`:''}${rush}</div>
+  ${lostPct>15&&s.age!=null&&s.age<21&&!s.emps.length?`<p class="note">Yesterday ${lostPct}% of customers didn’t wait. One busy day isn’t a reason to put somebody on payroll. If it keeps happening after a few weeks, THEN hire.</p>`:lostPct>15?`<p class="note" style="color:var(--bad)">Yesterday ${lostPct}% of customers left because the line was too long. Hire another ${T.worker} or upgrade the ${T.gear.toLowerCase()}.</p>`:''}${rush}</div>${wearBox(s)}
  <div class="sec"><h4>Menu</h4>
   <div class="row"><div class="lab">Price per ${T.unit}<small>Most people expect about ${$m(T.ref)}</small></div><div class="step"><button data-act="price" data-d="-1" aria-label="Lower price">−</button><b>${$m(s.price)}</b><button data-act="price" data-d="1" aria-label="Raise price">+</button></div></div>
   <div class="seg" style="margin-top:6px">${T.qual.map((x,i)=>`<button class="${i===s.q?'on':''}" data-act="qual" data-q="${i}">${x.name}<small>${$m(x.cogs)} each</small></button>`).join('')}</div>
@@ -693,14 +708,14 @@ function shopPanel(){
  <div class="sec"><h4>Team and equipment</h4>
   <div class="row"><div class="lab">${s.emps.length} ${s.emps.length===1?T.worker:T.workers}${s.founder?' + you':''}<small>${s.emps.map(e=>esc(e.name)).join(', ')||'Nobody yet'}${auto?' · the auto-manager is staffing':''}</small></div><button class="btn" data-act="toTeam">Manage</button></div>
   <div class="row"><div class="lab">${T.gear} level ${s.oven+1} of 3<small>${s.broken>0?'⚠️ Running at 70% after the duct tape fix':'Each upgrade: 35% '+T.gearNote}</small></div>${s.oven<2?`<button class="btn" data-act="oven">Upgrade ${$m(W.gearCost(s))}</button>`:'<b>Max</b>'}</div></div>
- ${seasonBox(s)}${upgradeBox(s)}
+ ${sideBox(s)}${seasonBox(s)}${upgradeBox(s)}
  <div class="sec"><h4>Marketing</h4><div class="bar"><i style="width:${Math.round(s.aw)}%"></i></div><p class="note" style="margin:6px 0 10px">${Math.round(s.aw)}% of the neighborhood knows about ${esc(s.name)}. Campaigns build it up slowly and it fades when you stop.</p>
   ${Object.entries(W.MKT).map(([k,m])=>`<div class="toggle"><div class="lab">${m.label}<small>${$m(m.perDay)}/day · gets you up to about ${m.cap}%</small></div><button class="sw ${s.camp===k?'on':''}" data-act="mkt" data-k="${k}" aria-label="${m.label}"></button></div>`).join('')}
   <p class="note">Campaigns go on the ad agency’s tab and get billed at the end of the month. Owed so far: <b>${$m(S.L.ap||0)}</b>. If you can’t pay two months in a row, they sue.</p>
   ${S.flags.community?'<p class="note" style="color:var(--money)">🏈 You sponsor the Wakefield High team. Vandalism risk is way down.</p>':`<button class="btn wide" style="margin-top:8px" data-act="sponsor">🏈 Sponsor the high school team · ${$m(W.SPONSOR_COST)}<br><small style="font-weight:500;color:var(--dim)">Lowers break-ins and vandalism at night</small></button>`}</div>
  ${buildingBox(s)}<div class="sec"><h4>This location</h4><button class="btn wide" data-act="renameShop">Rename this location</button><button class="btn danger wide" style="margin-top:8px" data-act="closeAsk">Close this location</button></div>`;
 }
-function mtd(){const m=S.m,opex=m.wages+m.ptax+m.rent+m.util+m.mkt+m.other;return{rev:m.rev,cogs:m.cogs,gross:m.rev-m.cogs,opex,op:m.rev-m.cogs-opex,m}}
+function mtd(){const m=S.m,opex=m.wages+m.ptax+m.rent+m.util+m.mkt+m.other+(m.prop||0);return{rev:m.rev,cogs:m.cogs,gross:m.rev-m.cogs,opex,op:m.rev-m.cogs-opex,m}}
 function spark(vals){if(vals.length<2)return'';const mx=Math.max(...vals,1),w=300,h=60;const p=vals.map((v,i)=>`${(i/(vals.length-1)*w).toFixed(1)},${(h-v/mx*(h-6)-3).toFixed(1)}`).join(' ');return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:64px;display:block"><polyline points="${p}" fill="none" stroke="#7ee28f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>`}
 function bank(){
  const lim=W.creditLimit(S),rate=W.loanRate(S),pm=a=>W.loanPay(a,rate,36),mo=W.monthsOpen(S),best=W.DIFF[S.diff].loanRate;
@@ -716,7 +731,7 @@ function bankModal(){sheet(`<h2>Welcome to the bank</h2><p class="quote">“So y
 function officePanel(){
  const tabs=[['money','Money'],['team','Team'],['plan','Plan'],['inv','Investors']].filter(t=>S.diff!=='br'||S.more||t[0]==='money'||t[0]==='team');if(!tabs.some(t=>t[0]===offMain))offMain='money';
  const head=`<div class="seg" style="margin-bottom:4px">${tabs.map(([k,l])=>`<button class="${offMain===k?'on':''}" data-act="offMain" data-k="${k}">${l}</button>`).join('')}</div>`;
- return head+(offMain==='team'?teamPanel():offMain==='plan'?planPanel():offMain==='inv'?invPanel():moneyPanel());
+ return head+(offMain==='team'?officeBox()+teamPanel():offMain==='plan'?planPanel():offMain==='inv'?invPanel():moneyPanel());
 }
 function moodTxt(m){return m>=70?'😄 Happy':m>=45?'🙂 Okay':m>=25?'😕 Unhappy':'😫 About to quit'}
 function shopChips(s){return S.shops.length>1?`<div class="chips" style="margin-top:8px">${S.shops.map(x=>`<button class="${x.id===s.id?'on':''}" data-act="pickShop" data-id="${x.id}">${W.T_(x).icon} ${esc(x.name)}</button>`).join('')}</div>`:''}
@@ -727,11 +742,11 @@ function teamPanel(){
  const rows=(s.founder?`<div class="emp"><div class="lab"><b>${esc(S.founder)}</b><span class="tag2">Founder</span><small>Works the counter here for free</small></div></div>`:'')+
   s.emps.map(e=>`<div class="emp"><div class="lab"><b>${esc(e.name)}</b>${e.role==='manager'?'<span class="tag2">Manager</span>':''}<small>${'★'.repeat(e.skill)}${'☆'.repeat(5-e.skill)} · ${$m(e.wage)}/hr · ${moodTxt(e.mood)}</small><small>${esc(W.QUIRKS[e.q])}</small></div><div class="ebtn"><button class="btn sm" data-act="raise" data-e="${e.id}">+$1</button>${S.diff==='br'?'':`<button class="btn sm" data-act="askEmp" data-e="${e.id}">Ask</button>`}<button class="btn sm danger" data-act="fireAsk" data-e="${e.id}">Fire</button></div></div>`).join('');
  const left=7-(Math.floor(S.t/24)-(S.boardDay||0));
- const board=(S.board||[]).map(c=>`<div class="emp"><div class="lab"><b>${esc(c.name)}</b>${c.role==='manager'?'<span class="tag2">Manager</span>':''}<small>${'★'.repeat(c.skill)}${'☆'.repeat(5-c.skill)} · asks ${$m(c.wage)}/hr</small><small>${esc(W.QUIRKS[c.q])}</small>${c.iv&&c.iv.done?`<small style="color:var(--gold)">${esc(c.iv.verdict)}</small>`:''}</div><div class="ebtn">${canInterview()&&!(c.iv&&c.iv.done)?`<button class="btn sm" data-act="iv" data-c="${c.id}">Interview</button>`:''}<button class="btn sm pri" data-act="hire" data-c="${c.id}">Hire</button></div></div>`).join('');
+ const board=(S.board||[]).map(c=>`<div class="emp"><div class="lab"><b>${esc(c.name)}</b>${c.role==='manager'?'<span class="tag2">Manager</span>':''}<small>${'★'.repeat(c.skill)}${'☆'.repeat(5-c.skill)} · asks ${$m(c.wage)}/hr</small><small>${esc(W.QUIRKS[c.q])}</small>${c.iv&&c.iv.done?`<small style="color:var(--gold)">${esc(c.iv.verdict)}</small>`:''}</div><div class="ebtn">${canInterview()&&!(c.iv&&c.iv.done)?`<button class="btn sm" data-act="iv" data-c="${c.id}">Interview ${$m(W.ivFee(S))}</button>`:''}<button class="btn sm pri" data-act="hire" data-c="${c.id}">Hire</button></div></div>`).join('');
  return `${shopChips(s)}<div class="sec"><h4>${esc(s.name)} team</h4>${rows||'<p class="note" style="margin:0">Nobody works here yet.</p>'}
  <p class="note">Can serve about ${Math.round(W.capacity(S,s))} ${T.units}/hour. Payroll about ${$m(pay)}/month${S.diff==='fb'?' plus payroll tax':''}. People only work the shifts you need, so a slow Tuesday stays cheap and Friday gets everybody. Skill makes people faster. A manager makes everyone 15% faster and happier. Underpaid, overworked people quit. Firing costs 3 days of wages.${S.diff==='br'?'':' “Ask” is for when the register comes up short.'}</p></div>${fraudBox(s)}
  <div class="sec"><h4>Job board</h4>${board||'<p class="note" style="margin:0">Nobody is looking right now.</p>'}
- <p class="note">Hires go to ${esc(s.name)}. New candidates in ${Math.max(1,left)} day${left===1?'':'s'}, or post an ad now.</p><button class="btn wide" style="margin-top:8px" data-act="postJob">Post a job ad · $150</button></div>`;
+ <p class="note">Interviews happen while you’re open, and nothing sells while you’re in the back asking questions.</p><p class="note">Hires go to ${esc(s.name)}. New candidates in ${Math.max(1,left)} day${left===1?'':'s'}, or post an ad now.</p><button class="btn wide" style="margin-top:8px" data-act="postJob">Post a job ad · $150</button></div>`;
 }
 function planPanel(){
  if(!S.shops.length)return '<div class="sec"><p style="margin:0">Open a business first. Then you can plan your next month here.</p></div>';
@@ -756,27 +771,11 @@ function planPanel(){
  ${S.budget?`<p class="note" style="color:var(--gold)">Locked budget for Month ${S.budget.month}: ${$m(S.budget.rev)} revenue, ${fx(S.budget.ni)} net income. Locking again replaces it.</p>`:''}
  <button class="btn pri wide" style="margin-top:8px" data-act="lockBudget">Lock in as the budget for Month ${bm}</button></div>${va}`;
 }
-function invPanel(){
- S.inv=S.inv||{met:['gail'],cool:{}};const cap=S.cap||[{who:S.founder,pct:1}];
- const ready=S.months.length>0;
- const cards=S.inv.met.map(k=>{const I=W.INVESTORS[k],cool=S.inv.cool[k]>S.t,d=Math.ceil((S.inv.cool[k]-S.t)/24),ini=I.name.split(' ').map(w=>w[0]).join('').slice(0,2);
-  return `<div class="sec"><div class="inv"><span class="av" style="background:${I.color}">${esc(ini)}</span><div style="flex:1"><b>${esc(I.name)}</b><small style="display:block;color:var(--dim)">${esc(I.role)} · checks of ${$m(I.min)}–${$m(I.max)}</small><p class="note" style="margin-top:4px">${esc(I.bio)}</p></div></div>
-  <button class="btn ${cool||!ready?'':'pri'} wide" style="margin-top:8px" data-act="pitch" data-k="${k}" ${cool||!ready?'disabled':''}>${!ready?(fbro()?'Close your first month to pitch':'Finish your first month to pitch'):cool?`Follow up in ${d} day${d===1?'':'s'}`:'Pitch'}</button></div>`}).join('');
- return `<div class="sec"><h4>Cap table</h4><table class="fs">${cap.map(c=>`<tr><td>${esc(c.who)}</td><td>${(c.pct*100).toFixed(1)}%</td></tr>`).join('')}</table><p class="note">Investors pay cash for a share of the company. The more you raise, the less of it you own.</p></div>
- ${cards}<div class="sec"><p style="margin:0">Meet more investors at a networking dinner in Clarendon.</p><button class="btn wide" style="margin-top:8px" data-act="network">Go to a networking dinner · $250</button></div>`;
-}
+const invPanel=()=>invPanel2();
 function pitchModal(){
  const I=W.INVESTORS[PITCH.k],q=PITCH.qs[PITCH.i],ini=I.name.split(' ').map(w=>w[0]).join('').slice(0,2);
  sheet(`<div class="who"><span class="av" style="background:${I.color}">${esc(ini)}</span><div><b>${esc(I.name)}</b><small>Question ${PITCH.i+1} of ${PITCH.qs.length}</small></div></div><p class="quote">“${esc(q.q)}”</p>
  ${q.o.map((o,i)=>`<button class="opt" data-act="pitchAns" data-i="${i}">${esc(o[0])}</button>`).join('')}`);
-}
-function termModal(note){
- const o=OFFER,I=W.INVESTORS[o.k],post=o.pre+o.amt,pct=o.amt/post,mine=(S.cap?S.cap[0].pct:1)*(1-pct);
- sheet(`<h2>${fbro()?'Term sheet from':'An offer from'} ${esc(I.name)}</h2>${note?`<p class="quote">${esc(note)}</p>`:''}
- <div class="lines"><div><span>Investment</span><b>${$m(o.amt)}</b></div>${fbro()?`<div><span>Pre-money valuation</span><span>${$m(o.pre)}</span></div><div><span>Post-money valuation</span><span>${$m(post)}</span></div>`:`<div><span>What they say you’re worth</span><span>${$m(o.pre)}</span></div>`}<div class="t"><span>They get</span><span>${(pct*100).toFixed(1)}%</span></div><div><span>You’d own after</span><span>${(mine*100).toFixed(1)}%</span></div></div>
- <button class="btn pri wide" data-act="termAccept">Accept and sign</button>
- ${o.counters<2?'<button class="btn wide" data-act="termCounter" data-k="val">'+(fbro()?'Push for a higher valuation':'Tell them you’re worth more')+'</button><button class="btn wide" data-act="termCounter" data-k="amt">Ask for more money</button>':''}
- <button class="btn wide" data-act="termWalk">Walk away</button>`);
 }
 function moneyPanel(){
  const x=mtd(),last=S.months[S.months.length-1],days=S.days.slice(-14).map(d=>d.rev);
@@ -790,10 +789,10 @@ function moneyPanel(){
  if(S.diff==='n'){
   const L=(a,b,c)=>`<tr class="${c||''}"><td>${a}</td><td>${b}</td></tr>`;
   const tbl=(p,label)=>`<table class="fs">${L('Sales',$m(p.rev))}${L('Supplies','−'+$m(p.cogs),'ind')}${L('Staff','−'+$m(p.wages),'ind')}${L('Rent','−'+$m(p.rent),'ind')}${L('Everything else','−'+$m(p.other),'ind')}${p.tax!=null?L('Taxes',(p.tax<0?'+':'−')+$m(Math.abs(p.tax)),'ind'):''}${L(label,`<span class="${p.ni>=0?'pos':'neg'}">${$m(p.ni)}</span>`,'t')}</table>`;
-  const cur={rev:x.rev,cogs:x.cogs,wages:x.m.wages,rent:x.m.rent,other:x.m.util+x.m.mkt+x.m.other,ni:x.op};
+  const cur={rev:x.rev,cogs:x.cogs,wages:x.m.wages,rent:x.m.rent,other:x.m.util+x.m.mkt+x.m.other+(x.m.prop||0),ni:x.op};
   return `<div class="kpis"><div class="kpi"><small>Cash</small><b class="${S.cash<0?'neg':''}">${$m(S.cash)}</b></div><div class="kpi"><small>Sales today</small><b>${$m(today)}</b></div></div>
   <div class="sec"><h4>This month so far</h4>${tbl(cur,'Profit so far')}<p class="note">Bills, loan interest, equipment wear and taxes get added at the end of the month.</p></div>
-  ${last?`<div class="sec"><h4>Last month (Month ${last.month})</h4>${tbl({rev:last.pl.rev,cogs:last.pl.cogs,wages:last.pl.wages+last.pl.ptax,rent:last.pl.rent,other:last.pl.util+last.pl.mkt+last.pl.other+last.pl.dep+last.pl.int,tax:last.pl.tax,ni:last.pl.ni},'Profit')}</div>`:''}
+  ${last?`<div class="sec"><h4>Last month (Month ${last.month})</h4>${tbl({rev:last.pl.rev,cogs:last.pl.cogs,wages:last.pl.wages+last.pl.ptax,rent:last.pl.rent,other:last.pl.util+last.pl.mkt+last.pl.other+(last.pl.prop||0)+last.pl.dep+last.pl.int,tax:last.pl.tax,ni:last.pl.ni},'Profit')}</div>`:''}
   <div class="sec"><h4>Daily sales</h4>${spark(days)||'<p class="note" style="margin:0">Check back after a couple of days.</p>'}</div>${taxBox()}${bank()}`;
  }
  // Finance Bro
@@ -806,15 +805,15 @@ function moneyPanel(){
   const p=last?last.pl:null,m=x.m;const c2=v=>p?f(v):'—';
   body=`<div class="sec"><h4>Income statement</h4><table class="fs">${R('','<b>MTD</b>','<b>'+(p?'Month '+last.month:'Last month')+'</b>','h')}
   ${R('Revenue',f(m.rev),c2(p&&p.rev))}${R('Cost of goods sold',f(-m.cogs),c2(p&&-p.cogs),'ind')}${R('Gross profit',f(m.rev-m.cogs),c2(p&&p.gross),'t')}
-  ${R('Wages',f(-m.wages),c2(p&&-p.wages),'ind')}${R('Payroll tax',f(-m.ptax),c2(p&&-p.ptax),'ind')}${R('Rent',f(-m.rent),c2(p&&-p.rent),'ind')}${R('Utilities',f(-m.util),c2(p&&-p.util),'ind')}${R('Marketing',f(-m.mkt),c2(p&&-p.mkt),'ind')}${R('Other',f(-m.other),c2(p&&-p.other),'ind')}${R('Depreciation','—',c2(p&&-p.dep),'ind')}
+  ${R('Wages',f(-m.wages),c2(p&&-p.wages),'ind')}${R('Payroll tax',f(-m.ptax),c2(p&&-p.ptax),'ind')}${R('Rent',f(-m.rent),c2(p&&-p.rent),'ind')}${R('Utilities',f(-m.util),c2(p&&-p.util),'ind')}${R('Marketing',f(-m.mkt),c2(p&&-p.mkt),'ind')}${(m.prop||(p&&p.prop))?R('Property tax',f(-(m.prop||0)),c2(p&&-(p.prop||0)),'ind'):''}${R('Other',f(-m.other),c2(p&&-p.other),'ind')}${R('Depreciation','—',c2(p&&-p.dep),'ind')}
   ${R('Operating income',f(x.op),c2(p&&(p.ebt+p.int)),'t')}${R('Interest expense','—',c2(p&&-p.int),'ind')}${R('Pre-tax income',f(x.op),c2(p&&p.ebt))}${R(`Income tax (${pct1(W.taxRates(S).income)})`,'—',c2(p&&-p.tax),'ind')}
   ${R('Net income',`<span class="${x.op>=0?'pos':'neg'}">${f(x.op)}</span>`,p?`<span class="${p.ni>=0?'pos':'neg'}">${f(p.ni)}</span>`:'—','t')}</table>
   <p class="note">MTD is month to date. Depreciation, interest and income tax post at month-end close. Gross margin MTD: ${m.rev?Math.round(100*(m.rev-m.cogs)/m.rev):0}%.</p></div>`;
  }else if(offTab==='bs'){
   if(!last)body=`<div class="sec"><p style="margin:0">The first balance sheet posts when Month 1 closes. Cash right now: <b>${$m(S.cash)}</b>.</p></div>`;
   else{const b=last.bs;body=`<div class="sec"><h4>Balance sheet · end of Month ${last.month}</h4><table class="fs">
-  ${R('Assets','','','h')}${R('Cash',f(b.cash),undefined,'ind')}${R('Equipment, net of depreciation',f(b.equipNet),undefined,'ind')}${b.bldg>.5?R('Buildings, net of depreciation',f(b.bldg),undefined,'ind'):''}${R('Security deposits',f(b.deposits),undefined,'ind')}${R('Total assets',f(b.assets),undefined,'t')}
-  ${R('Liabilities','','','h')}${R(S.loans.some(l=>l.mort)?'Loans and mortgages':'Loans payable',f(b.loans),undefined,'ind')}${R('Sales tax payable',f(b.stp),undefined,'ind')}${R('Income tax payable',f(b.itp),undefined,'ind')}${b.nest>.5?R('Owed on your 401(k) and inheritance',f(b.nest),undefined,'ind'):''}${b.hid>.5?R('Taxes you “forgot” to pay',f(b.hid),undefined,'ind'):''}${b.lien>.5?R('IRS lien',f(b.lien),undefined,'ind'):''}${R('Owed to ad agency',f(b.ap||0),undefined,'ind')}${R('Total liabilities',f(b.liab),undefined,'t')}
+  ${R('Assets','','','h')}${R('Cash',f(b.cash),undefined,'ind')}${R('Equipment, net of depreciation',f(b.equipNet),undefined,'ind')}${b.bldg>.5?R('Buildings, net of depreciation',f(b.bldg),undefined,'ind'):''}${b.stock>.5?R('Inventory',f(b.stock),undefined,'ind'):''}${b.pre>.5?R('Prepaid property tax',f(b.pre),undefined,'ind'):''}${R('Security deposits',f(b.deposits),undefined,'ind')}${R('Total assets',f(b.assets),undefined,'t')}
+  ${R('Liabilities','','','h')}${R(S.loans.some(l=>l.mort)?'Loans and mortgages':'Loans payable',f(b.loans),undefined,'ind')}${R('Sales tax payable',f(b.stp),undefined,'ind')}${R('Income tax payable',f(b.itp),undefined,'ind')}${b.nest>.5?R('Owed on your 401(k) and inheritance',f(b.nest),undefined,'ind'):''}${b.pt>.5?R('Property tax payable',f(b.pt),undefined,'ind'):''}${b.hid>.5?R('Taxes you “forgot” to pay',f(b.hid),undefined,'ind'):''}${b.lien>.5?R('IRS lien',f(b.lien),undefined,'ind'):''}${R('Owed to ad agency',f(b.ap||0),undefined,'ind')}${R('Total liabilities',f(b.liab),undefined,'t')}
   ${R('Equity','','','h')}${R('Owner’s capital',f(b.cap),undefined,'ind')}${b.inv?R('Investor capital',f(b.inv),undefined,'ind'):''}${R('Retained earnings',f(b.re),undefined,'ind')}${R('Total equity',f(b.equity),undefined,'t')}
   ${R('Liabilities + equity',f(b.liab+b.equity),undefined,'t')}</table><p class="note" style="color:${Math.abs(b.check)<1?'var(--money)':'var(--bad)'}">${Math.abs(b.check)<1?'✓ Assets = liabilities + equity. The books balance.':'Out of balance by '+$m(b.check)}</p></div>`}
  }else if(offTab==='cf'){
@@ -824,10 +823,10 @@ function moneyPanel(){
  }else if(offTab==='ue'){
   body=S.shops.map(s=>{const T=W.T_(s),q=W.qualOf(s),cogs=q.cogs*S.mods.cogsMul,st=s.price*W.taxRates(S).sales,cm=s.price-cogs,hrs=T.close-T.open;
    const wages=W.payroll(S,s)*(1+W.DIFF.fb.payrollTax);
-   const rent=s.own?0:s.rent,fixed=rent+W.bills(S,s)+wages+(s.eq/84)+(s.own||0)/468;const be=cm>0?Math.ceil(fixed/cm):Infinity;
+   const own=(s.own||0)/468+(s.own?W.ptMonth(S,s):0),rent=s.own?0:s.rent,fixed=own-(s.own||0)/468+rent+W.bills(S,s)+wages+(s.eq/84)+(s.own||0)/468;const be=cm>0?Math.ceil(fixed/cm):Infinity;
    return `<div class="sec"><h4>${T.icon} ${esc(s.name)}</h4><table class="fs">${R('Average ticket',$m(s.price))}${R('Cost per '+T.unit,$m(cogs),undefined,'ind')}${R('Contribution margin',`${$m(cm)} (${Math.round(100*cm/s.price)}%)`,undefined,'t')}
    ${R('Sales tax collected per '+T.unit+' (not yours)',$m(st),undefined,'ind')}${R('Monthly fixed costs',$m(fixed))}${R('Rent',$m(rent),undefined,'ind')}${R('Wages + payroll tax',$m(wages),undefined,'ind')}${R('Utilities, insurance, card fees, depreciation',$m(W.bills(S,s)+s.eq/84+(s.own||0)/468),undefined,'ind')}
-   ${R('Break-even',isFinite(be)?`${num(be)} ${T.units}/mo (${num(be/30)}/day)`:'never',undefined,'t')}</table></div>`}).join('')||'<div class="sec"><p style="margin:0">Open a business to see its unit economics.</p></div>';
+   ${s.own?R('Property tax',$m(W.ptMonth(S,s)),undefined,'ind'):''}${R('Break-even',isFinite(be)?`${num(be)} ${T.units}/mo (${num(be/30)}/day)`:'never',undefined,'t')}</table>${s.on&&s.on.last?`<table class="fs" style="margin-top:8px"><tr class="h"><td>Last month</td><td>In store</td><td>Online</td></tr><tr><td>Revenue</td><td>${$m(Math.max(0,(S.lastClose&&S.shops.length===1?S.lastClose.pl.rev:s.life.rev/Math.max(1,S.months.length))-s.on.last.rev))}</td><td>${$m(s.on.last.rev)}</td></tr><tr><td>Costs and fees</td><td>see above</td><td>${$m(s.on.last.cost)}</td></tr><tr class="t"><td>Online contribution</td><td></td><td>${$m(s.on.last.rev-s.on.last.cost)}</td></tr></table>`:''}</div>`}).join('')||'<div class="sec"><p style="margin:0">Open a business to see its unit economics.</p></div>';
  }else{
   body=`<div class="sec"><h4>Taxes</h4><table class="fs">${R(`Sales tax payable (${pct1(W.taxRates(S).sales)})`,f(S.L.stp))}${R(`Income tax payable (${pct1(W.taxRates(S).income)})`,f(S.L.itp))}${S.L.hid>.5?R('Taxes you “forgot” to pay',f(S.L.hid)):''}${S.L.lien>.5?R('IRS lien',f(S.L.lien)):''}${R('Owed to ad agency',f(S.L.ap||0))}</table><p class="note">Sales tax is due every quarter. Income tax builds up monthly and is due ${S.tax.plan==='q'?'every quarter':'once a year'}.</p></div>${taxBox()}${bank()}`;
  }
@@ -841,7 +840,7 @@ function goalsPanel(){
   const two=`<div class="sec"><h4>Chapter 2</h4><b style="font-size:19px">Getting Established</b><p class="note">The world starts reacting to you. Do these in any order. The better you do, the better the reward.</p></div><ul class="steps" style="margin-top:10px">${c2}</ul>`;
   return (y.done?'<div class="sec"><b>Chapter 2 complete!</b><p class="note">The Franchise Era comes in a later update. Until then, buy your building, open more locations and get rich.</p></div>':'')+(y.ch>1?two+one:one);
  }
- const M=[['Open your first shop',S.shops.length>0],['Make 1,000 sales',S.stats.pizzas>=1000],['Get a shop to 4½★',S.shops.some(s=>W.stars(s)>=4.5)],['Own your building',S.shops.some(s=>s.own)],['Open a second location',S.shops.length>=2],['$100,000 in lifetime sales',S.stats.rev>=100000],['Finish a month with $10,000 profit',S.months.some(m=>m.pl.ni>=10000)],['Run three shops at once',S.shops.length>=3]];
+ const M=[['Open your first shop',S.shops.length>0],['Make 1,000 sales',S.stats.pizzas>=1000],['Get a shop to 4½★',S.shops.some(s=>W.stars(s)>=4.5)],['Own your building',S.shops.some(s=>s.own)],['Get a real office',(S.office||0)>=2],['Make money somewhere besides the shop',!!(S.ms&&S.ms.S3)],['Open a second location',S.shops.length>=2],['$100,000 in lifetime sales',S.stats.rev>=100000],['Finish a month with $10,000 profit',S.months.some(m=>m.pl.ni>=10000)],['Run three shops at once',S.shops.length>=3]];
  return `<div class="sec"><h4>Sandbox</h4><p style="margin:0">No script, just you and the city. Milestones to chase:</p></div><ul class="steps" style="margin-top:10px">${M.map(([g,d])=>`<li class="${d?'done':''}"><span class="ck">${d?'✓':''}</span><div>${g}</div></li>`).join('')}</ul>`;
 }
 function person(k){return MOMENTS.PEOPLE[k]||['Unknown','?','#555']}
@@ -864,7 +863,7 @@ function upgradeBox(s){
 }
 function dailyBox(){
  const c=S.daily;if(!c)return '';const m=['streak','sales','crowd'].includes(c.k);
- return `<div class="sec" style="margin:0 0 10px"><h4>Tax Mamí’s daily challenge</h4><div class="row"><div class="lab"><b>${esc(W.challengeText(S))}</b><small>${c.done?'Done! New one tomorrow.':`Prize: ${$m(W.PRIZE[S.diff])} in tips${c.k==='smooth'?` · ${num(c.p)} walkouts so far`:''}`}</small></div>${c.done?'<b style="font-size:22px;color:var(--money)">✓</b>':m?`<b>${c.k==='sales'?$m(c.p):num(c.p)}/${c.k==='sales'?$m(c.goal):c.goal}</b>`:''}</div>${m?`<div class="bar"><i style="width:${Math.min(100,100*(c.done?1:c.p/c.goal))}%"></i></div>`:''}</div>`;
+ return `<div class="sec" style="margin:0 0 10px"><h4>Tax Papí’s daily challenge</h4><div class="row"><div class="lab"><b>${esc(W.challengeText(S))}</b><small>${c.done?'Done! New one tomorrow.':`Prize: ${$m(W.PRIZE[S.diff])} in tips${c.k==='smooth'?` · ${num(c.p)} walkouts so far`:''}`}</small></div>${c.done?'<b style="font-size:22px;color:var(--money)">✓</b>':m?`<b>${c.k==='sales'?$m(c.p):num(c.p)}/${c.k==='sales'?$m(c.goal):c.goal}</b>`:''}</div>${m?`<div class="bar"><i style="width:${Math.min(100,100*(c.done?1:c.p/c.goal))}%"></i></div>`:''}</div>`;
 }
 
 /* ---------------- modals ---------------- */
@@ -877,16 +876,16 @@ function eventModal(){
  if(!S.queue.length)return nextModal();
  const v=W.eventView(S,S.queue[0]);const ini=v.who.name.split(' ').map(w=>w[0]).join('').slice(0,2);
  sheet(`<div class="who"><span class="av" style="background:${v.who.color}">${esc(ini)}</span><div><b>${esc(v.who.name)}</b><small>${esc(v.who.role)}</small></div></div><h2>${esc(v.title)}</h2><p class="quote">${esc(v.text)}</p>${youRow()}
- ${v.opts.map((o,i)=>`<button class="opt" data-act="evPick" data-i="${i}">${esc(o.t)}${o.shady?'<span class="sh">🤫 SHADY</span>':''}</button>`).join('')}`);
+ ${v.opts.map((o,i)=>`<button class="opt" data-act="evPick" data-i="${i}">${esc(o.t)}${o.shady?'<span class="sh">🤫 SHADY</span>':''}</button>`).join('')}${v.why?`<p class="why">${esc(v.why)}</p>`:''}`);
 }
 function monthModal(st){
  const p=st.pl,good=p.ni>=0,left=`<span class="${good?'pos':'neg'}">${$m(p.ni)}</span>`,ln=(a,v)=>v?`<div><span>${a}</span><span>${v<0?'+':'−'}${$m(Math.abs(v))}</span></div>`:'';
- if(S.diff==='br')return sheet(`<h2>Month ${st.month}: ${good?'you ate 🎉':'oof 😬'}</h2><div class="big ${good?'pos':'neg'}" style="font-size:44px;text-align:center">${good?'+':''}${$m(p.ni)}</div><p style="text-align:center">${good?`${num(p.pizzas)} ${unitWord()}. Line went up.`:'It happens to the prettiest of us. Next month.'}</p><button class="btn pri wide" data-act="ok">${good?'Slay. Next':'Moving on'}</button>`);
+ if(S.diff==='br')return sheet(`<h2>Month ${st.month}: ${good?'you ate 🎉':'oof 😬'}</h2><div class="big ${good?'pos':'neg'}" style="font-size:44px;text-align:center">${good?'+':''}${$m(p.ni)}</div><p style="text-align:center">${good?`${num(p.pizzas)} ${unitWord()}. Line went up.`:'It happens to the prettiest of us. Next month.'}</p><p class="note" style="text-align:center">Word on the street: ${esc(W.street(S))}</p><button class="btn pri wide" data-act="ok">${good?'Slay. Next':'Moving on'}</button>`);
  if(S.diff==='n')return sheet(`<h2>Month ${st.month} is done ${good?'🎉':'😬'}</h2><p>${good?'You made money! Here’s where it all went.':'You lost money this month. Here’s where it went.'}</p>${st.budget?`<p class="note">You guessed ${$m(st.budget.rev)} in sales and were ${Math.round(100*(S.accuracy||0))}% right.</p>`:''}
- <div class="lines"><div><span>Sales</span><b>${$m(p.rev)}</b></div>${ln('Supplies',p.cogs)}${ln('Staff',p.wages+p.ptax)}${ln('Rent',p.rent)}${ln('Ads',p.mkt)}${ln('Bills and everything else',p.util+p.other+p.dep+p.int)}${ln('Taxes to set aside',p.tax)}<div class="t"><span>What you ${good?'kept':'lost'}</span>${left}</div></div>
- <p class="note">${num(p.pizzas)} ${unitWord()}${p.lost?`, and ${num(p.lost)} people walked out`:''}.</p><button class="btn pri wide" data-act="ok">Back to work</button>`);
+ <div class="lines"><div><span>Sales</span><b>${$m(p.rev)}</b></div>${ln('Supplies',p.cogs)}${ln('Staff',p.wages+p.ptax)}${ln('Rent',p.rent)}${ln('Ads',p.mkt)}${ln('Property tax',p.prop||0)}${ln('Bills and everything else',p.util+p.other+p.dep+p.int)}${ln('Taxes to set aside',p.tax)}<div class="t"><span>What you ${good?'kept':'lost'}</span>${left}</div></div>
+ <p class="note">${num(p.pizzas)} ${unitWord()}${p.lost?`, and ${num(p.lost)} people walked out`:''}.</p><p class="note"><b style="color:#fff">Word on the street:</b> ${esc(W.street(S))}</p><button class="btn pri wide" data-act="ok">Back to work</button>`);
  sheet(`<h2>Month ${st.month} is closed</h2><p>${good?`Net margin ${p.rev?Math.round(100*p.ni/p.rev):0}%. ${st.cf.net<0?'Profitable, but cash went down. Check the cash flow statement.':'Profitable and cash positive.'}`:'A net loss. Start with wages as a share of revenue.'}</p>
- ${st.budget?`<p class="note">Budget: ${$m(st.budget.rev)} revenue, ${$m(st.budget.ni)} net income. Forecast accuracy: ${Math.round(100*(S.accuracy||0))}%.</p>`:''}<div class="lines"><div><span>Revenue</span><b>${$m(p.rev)}</b></div>${ln('Cost of sales',p.cogs)}${ln('Wages and payroll tax',p.wages+p.ptax)}${ln('Rent and utilities',p.rent+p.util)}${ln('Marketing and other',p.mkt+p.other)}${ln('Depreciation',p.dep)}${ln('Interest',p.int)}${ln('Taxes',p.tax)}<div class="t"><span>Net ${good?'income':'loss'}</span>${left}</div><div><span>Net change in cash</span><span class="${st.cf.net>=0?'pos':'neg'}">${$m(st.cf.net)}</span></div></div>
+ ${st.budget?`<p class="note">Budget: ${$m(st.budget.rev)} revenue, ${$m(st.budget.ni)} net income. Forecast accuracy: ${Math.round(100*(S.accuracy||0))}%.</p>`:''}<div class="lines"><div><span>Revenue</span><b>${$m(p.rev)}</b></div>${ln('Cost of sales',p.cogs)}${ln('Wages and payroll tax',p.wages+p.ptax)}${ln('Rent and utilities',p.rent+p.util)}${ln('Marketing and other',p.mkt+p.other)}${ln('Property tax',p.prop||0)}${ln('Depreciation',p.dep)}${ln('Interest',p.int)}${ln('Taxes',p.tax)}<div class="t"><span>Net ${good?'income':'loss'}</span>${left}</div><div><span>Net change in cash</span><span class="${st.cf.net>=0?'pos':'neg'}">${$m(st.cf.net)}</span></div></div><p class="note"><b style="color:#fff">Word on the street:</b> ${esc(W.street(S))}</p>
  <button class="btn pri wide" data-act="ok">Back to work</button><button class="btn wide" data-act="seeBooks">Open the books</button>`);
 }
 const storyKey=()=>S.story.ch+':'+S.story.step;
@@ -906,18 +905,18 @@ function introModal(){
   <p class="note">${S.diff==='br'?'Brain Rot: an auto-manager handles staff and flyers, and an auto-filer does your taxes. Just vibe.':S.diff==='fb'?'Finance Bro: sales tax, payroll tax and 21% income tax are on, and money is tight.':'Normal: sales tax every quarter and one 10% income tax bill a year. You file at the county building.'} Time runs while you play. Pause before you leave and nothing happens while you’re gone.</p>
  ${S.diff!=='br'?`<p class="note">It’s enough to open any business, barely. If you want a cushion, the bank offers a $25,000 startup loan at ${(W.loanRate(S)*100).toFixed(1)}% over 3 years. That’s steep because you have no credit history yet. You can also borrow later from the Office.</p><button class="btn wide" data-act="sbaLoan">Apply for the startup loan</button>`:''}<button class="btn pri wide" data-act="ok">Find a spot</button>`);
 }
-let OPENTYPE='pizza';
+let OPENTYPE='pizza',OPENPL='cowork',OPENPR='candles';
 function openAskModal(t){BANKT={x:t.x,y:t.y};
- const T=W.TYPES[OPENTYPE],cost=W.openCostAt(S,t,OPENTYPE),build=W.buildout(S,OPENTYPE),after=S.cash-cost,can=after>=0;
+ const ec=OPENTYPE==='ecom',T=W.TYPES[OPENTYPE],cost=W.openCostAt(S,t,OPENTYPE,OPENPL),build=W.buildout(S,OPENTYPE,OPENPL),rent=W.rentFor(S,t,OPENTYPE,OPENPL),mgr=S.shops.length?W.boardMgr(S):null,after=S.cash-cost,can=after>=0;
  const def=S.shops.length?`${S.name} #${S.shops.length+1}`:S.name;
  const cur=$('shopName')?$('shopName').value:def;
- sheet(`<h2>Open here?</h2>${S.tour===0?'<div class="said"><span class="tm">TM</span><span>Phew! In this economy the landlord wants rent AND tenant improvements in one check… we gotta get this hustle on.</span></div>':''}<p>${ZONE[W.zone(t.x,t.y)]} · about ${num(nearby(t))} people nearby</p>
- <div class="pickt">${Object.entries(W.TYPES).map(([k,x])=>`<button class="${k===OPENTYPE?'on':''}" data-act="openType" data-k="${k}" data-x="${t.x}" data-y="${t.y}"><span>${x.icon}</span>${x.label}<small>${$m(W.buildout(S,k))} buildout</small></button>`).join('')}</div>
- <p class="note" style="margin:0">${T.blurb}${S.shops.length?' Your first place got by on secondhand gear. This one gets the real buildout.':''}</p>
+ sheet(`<h2>Open here?</h2>${S.tour===0?'<div class="said"><span class="tm">TP</span><span>Phew! In this economy the landlord wants rent AND tenant improvements in one check… we gotta get this hustle on.</span></div>':''}<p>${ZONE[W.zone(t.x,t.y)]} · about ${num(nearby(t))} people nearby</p>
+ <div class="pickt">${Object.entries(W.TYPES).map(([k,x])=>`<button class="${k===OPENTYPE?'on':''}" data-act="openType" data-k="${k}" data-x="${t.x}" data-y="${t.y}"><span>${x.icon}</span>${x.label}<small>${$m(W.buildout(S,k,OPENPL))} ${k==='ecom'?'to set up':'buildout'}</small></button>`).join('')}</div>
+ <p class="note" style="margin:0">${T.blurb}${S.shops.length&&!ec?' Your first place got by on secondhand gear. This one gets the real buildout.':S.flags.comeback?' It’s small, the lights buzz and the rent’s cheap. It’s YOURS.':''}</p>${ec?`<div class="seg wrap">${[['cowork','Coworking space','cheap, not much room'],['ware','Small warehouse','more rent, room to grow']].map(([k,a,c])=>`<button class="${OPENPL===k?'on':''}" data-act="openPl" data-k="${k}" data-x="${t.x}" data-y="${t.y}">${a}<small>${c}</small></button>`).join('')}</div><div class="seg wrap">${Object.entries(W.PRODUCTS).map(([k,p])=>`<button class="${OPENPR===k?'on':''}" data-act="openPr" data-k="${k}" data-x="${t.x}" data-y="${t.y}">${p.name}</button>`).join('')}</div><p class="note" style="margin:0">Keep some cash. You still have to buy the stock and run ads.</p>`:''}
  <label style="display:grid;gap:6px;font-size:14px;color:var(--dim)">Name<input type="text" id="shopName" maxlength="24" value="${esc(cur)}"></label>
- <div class="lines"><div><span>${S.shops.length?'Full buildout and equipment':'Buildout and equipment'}</span><span>${$m(build)}</span></div><div><span>Security deposit (2 months)</span><span>${$m(2*t.rent)}</span></div><div><span>First month’s rent</span><span>${$m(t.rent)}</span></div><div class="t"><span>Total</span><span>${$m(cost)}</span></div><div><span>Cash after</span><span class="${can?'':'neg'}">${$m(after)}</span></div></div>
+ <div class="lines"><div><span>${S.shops.length?'Full buildout and equipment':'Buildout and equipment'}</span><span>${$m(build)}</span></div><div><span>Security deposit (2 months)</span><span>${$m(2*rent)}</span></div><div><span>First month’s rent</span><span>${$m(rent)}</span></div><div class="t"><span>Total</span><span>${$m(cost)}</span></div><div><span>Cash after</span><span class="${can?'':'neg'}">${$m(after)}</span></div></div>
  ${can?(after<3000?'<p class="note" style="color:var(--gold)">That leaves very little cash for wages. Consider a cheaper spot or a small loan.</p>':''):`<p class="note" style="color:var(--bad)">You’re ${$m(-after)} short. The bank might help.</p>`}
- <button class="btn pri wide" data-act="openDo" data-x="${t.x}" data-y="${t.y}" ${can?'':'disabled'}>Sign the lease</button>${can?'':'<button class="btn wide" data-act="toBank">Visit the bank</button>'}<button class="btn wide" data-act="ok">Not yet</button>`);
+ ${S.shops.length?(mgr?`<p class="note">You can’t be in two places, so this one comes with a manager: <b style="color:#fff">${esc(mgr.name)}</b>, ${'★'.repeat(mgr.skill)}, ${$m(mgr.wage)}/hr.</p>`:'<p class="note" style="color:var(--gold)">You can’t be in two places. You need a manager for this one, and nobody on the job board is one right now. Post an ad in Office, Team.</p>'):''}<button class="btn pri wide" data-act="openDo" data-x="${t.x}" data-y="${t.y}" ${can?'':'disabled'}>Sign the lease</button>${can?'':'<button class="btn wide" data-act="toBank">Visit the bank</button>'}<button class="btn wide" data-act="ok">Not yet</button>`);
 }
 function nameModal(kind,id){
  const cur=kind==='co'?S.name:S.shops.find(s=>s.id===id).name;
@@ -980,48 +979,12 @@ function ivModal(){
 }
 
 /* owning the building */
-function buildingBox(s){
- if(s.own){const l=S.loans.find(l=>l.mort===s.id);return `<div class="sec"><h4>Your building</h4><div class="row"><div class="lab"><b>You own it</b><small>Bought for ${$m(s.own)}. ${l?`Mortgage ${$m(l.pmt)}/mo, ${$m(l.bal)} left`:'Paid off'}. No rent</small></div></div></div>`}
- if(!W.canBuy(S))return '';const q=W.buildingTerms(S,s);
- return `<div class="sec"><h4>Buy the building</h4><div class="lines"><div><span>Price</span><span>${$m(q.price)}</span></div><div><span>Down payment</span><b>${$m(q.down)}</b></div><div><span>Mortgage</span><span>${$m(q.pmt)}/mo at ${(q.rate*100).toFixed(1)}%</span></div><div class="t"><span>Rent you stop paying</span><span class="pos">${$m(s.rent)}/mo</span></div></div>
- ${q.dev?'<p class="note" style="color:var(--money)">Monique’s developer terms: less down and a lower rate.</p>':''}${S.diff==='fb'?'<p class="note">The building is an asset, the mortgage is a liability, and it depreciates over 39 years. It doesn’t count against your credit limit.</p>':''}
- <button class="btn wide" style="margin-top:8px" data-act="buyBldg" data-id="${s.id}" ${S.cash<q.down?'disabled':''}>${S.cash<q.down?`Save ${$m(q.down-S.cash)} more`:`Buy it for ${$m(q.down)} down`}</button></div>`;
-}
-
-/* taxes: filed at the county building */
-let FILE=null;
-// Finance Bro speaks accountant. Brain Rot and Normal never do.
 const fbro=()=>S.diff==='fb';
 const pct1=v=>(Math.round(v*1000)/10)+'%';
 const taxOwed=()=>S.bills.reduce((a,b)=>a+W.taxDue(S,b),0),daysLeft=b=>Math.max(0,Math.ceil((b.due-S.t)/24));
 function taxLine(){return S.L.lien>.5?`Lien: ${$m(S.L.lien)}. No loans, no new shops`:S.bills.length?`${$m(taxOwed())} due in ${daysLeft(S.bills[0])} days`:'All caught up'}
 function propBox(){const p=S.prop;if(!p)return '';const P=W.PROP[p.k],d=Math.max(1,Math.ceil((p.until-S.t)/24));
  return `<div class="sec" style="margin:0"><b style="color:var(--gold)">Up for a vote: ${esc(P.title.toLowerCase())}</b><p class="note">${esc(P.cost)}. The vote is in ${d} day${d===1?'':'s'}, and it ${S.diff==='br'?'probably won’t pass':'will probably pass'} if nobody fights it.</p>${p.played?'<p class="note">You already made your case. Fingers crossed.</p>':'<button class="btn wide" style="margin-top:8px" data-act="tapeGo">Fight it with paperwork</button>'}</div>`}
-function countyModal(){
- const fb=S.diff==='fb',lien=S.L.lien||0;
- const intro=S.flags.county?'':'<p class="quote">Welcome to the county. We collect the taxes, handle the permits and build out for new residents.</p>';S.flags.county=1;
- if(S.diff==='br')return sheet(`<h2>County building</h2>${intro}${propBox()}<p>Your auto-filer handles every tax bill. You’ve got better things to do, like watching your show.</p>
-  <div class="toggle"><div class="lab">Let the auto-filer get creative<small>Pays 30% less. About a 1 in 4 chance someone notices</small></div><button class="sw ${S.tax.fudge?'on':''}" data-act="taxFudge" aria-label="Creative filing"></button></div>
-  <button class="btn pri wide" data-act="ok">Done</button>`);
- sheet(`<h2>County building</h2>${intro}
- ${lien>.5?`<div class="sec" style="margin:0"><b style="color:var(--bad)">IRS lien: ${$m(lien)}</b><p class="note">No loans and no new locations until it’s paid. It grows 1% a month.</p><button class="btn danger wide" style="margin-top:8px" data-act="lienPay" ${S.cash<lien?'disabled':''}>Pay ${$m(lien)}</button></div>`:''}
- ${propBox()}
- ${S.bills.map(b=>`<button class="opt" data-act="taxBill" data-id="${b.id}">${esc(b.label)} · ${$m(W.taxDue(S,b))}<small style="display:block;color:var(--dim);font-weight:500">Due in ${daysLeft(b)} days. Tap to file</small></button>`).join('')||(lien>.5?'':'<p>Nothing due right now. Look at you, functioning adult.</p>')}
- <div class="lines">${W.DIFF[S.diff].salesTax?`<div><span>Sales tax you’re holding</span><span>${$m(S.L.stp)}</span></div>`:''}<div><span>Income tax building up</span><span>${$m(S.L.itp)}</span></div>${S.L.nest>.5?`<div><span>Your 401(k) and Grandma’s money, due after December</span><span>${$m(S.L.nest)}</span></div>`:''}</div>
- <p class="note">${fb?'Sales tax was collected from customers. It was never your money. It’s due every quarter.':'Sales tax is due every quarter. Income tax is one bill at the end of the year. Keep some cash aside.'}</p>
- ${fb?`<h4 style="margin:4px 0 0">Who does your taxes?</h4><div class="seg">${Object.entries(W.PREP).map(([k,x])=>`<button class="${S.tax.prep===k?'on':''}" data-act="taxPrep" data-k="${k}">${esc(x.name)}<small>${$m(x.fee)} per filing</small></button>`).join('')}</div><p class="note" style="margin:0">${esc(W.PREP[S.tax.prep].note)}</p>
- <h4 style="margin:4px 0 0">Pay income tax</h4><div class="seg">${[['q','Quarterly','Smaller bills, four fees'],['y','Yearly','Keep the cash, 4% penalty']].map(([k,a,c])=>`<button class="${S.tax.plan===k?'on':''}" data-act="taxWhen" data-k="${k}" ${S.tax.ask||S.tax.plan===k?'':'disabled'}>${a}<small>${c}</small></button>`).join('')}</div>${S.tax.ask?'<p class="note" style="margin:0">You can change this until your next income tax bill. Then it’s locked for the year.</p>':'<p class="note" style="margin:0">Locked in until the new year.</p>'}`:''}
- <button class="btn ${S.bills.length?'':'pri'} wide" data-act="ok">${S.bills.length?'Later':'Done'}</button>`);
-}
-function fileModal(id){
- const b=S.bills.find(x=>x.id===id);if(!b)return countyModal();const due=W.taxDue(S,b);FILE={id,pct:100};
- sheet(`<h2>${esc(b.label)}</h2><div class="lines"><div><span>The correct amount</span><b>${$m(due)}</b></div>${S.diff==='fb'?`<div><span>${esc(W.PREP[S.tax.prep].name)}</span><span>${$m(W.PREP[S.tax.prep].fee)}</span></div>`:''}<div class="t"><span>You’re paying</span><span id="taxPay"></span></div></div>
- <input type="range" id="taxR" min="50" max="110" step="5" value="100" aria-label="How much to pay"><p class="note" id="taxNote" style="margin:0;min-height:34px"></p>
- <button class="btn pri wide" data-act="taxFile" id="taxGo">File</button>${S.diff==='fb'&&b.kind!=='sales'?'<button class="btn wide" data-act="taxPlan">Ask for a 12-month payment plan at 9%</button>':''}<button class="btn wide" data-act="county">Back</button>`);
- const upd=()=>{const pct=+$('taxR').value,pay=due*pct/100,risk=W.auditRisk(S,b,pay),col=pct<100?'var(--bad)':'var(--money)';FILE.pct=pct;$('taxR').style.accentColor=col;$('taxPay').textContent=$m(pay);$('taxPay').style.color=col;
-  $('taxNote').textContent=pct===100?'Paid in full. Sleep like a baby.':pct>100?'More than you owe. Generous. Weird, but generous.':`You’re keeping ${$m(due-pay)} that isn’t yours. ${S.diff==='fb'?`About a ${Math.round(risk*100)}% chance of an audit. Rare, but brutal: penalties up to 75% and a lien.`:'About a 1 in 4 chance they notice. Then it’s back taxes, penalties and a very public scolding.'}`;$('taxGo').textContent=pct<100?`File it for ${$m(pay)} 🤫`:`File and pay ${$m(pay)}`};
- $('taxR').oninput=upd;upd();
-}
 function taxBox(){
  const br=S.diff==='br';
  return `<div class="sec"><h4>Taxes</h4><div class="row"><div class="lab"><b class="${S.L.lien>.5?'neg':''}">${br?'Auto-filer is on it':taxLine()}</b><small>${br?(S.tax.fudge?'Getting creative with the numbers':'Pays every quarter so you don’t have to'):`Set aside so far: ${$m(S.L.stp+S.L.itp)}. File at the county building`}</small>${S.L.nest>.5?`<small style="color:var(--gold)">Plus ${$m(S.L.nest)} for cashing out your 401(k) and Grandma’s money, due after December</small>`:''}</div><button class="btn" data-act="countyGo">${S.bills.length||S.L.lien>.5?'File':'Open'}</button></div></div>`;
@@ -1033,7 +996,7 @@ function fraudBox(s){
   +`<div class="toggle"><div class="lab">Background checks<small>${$m(W.BG_COST)} per hire, at every location</small></div><button class="sw ${S.bg?'on':''}" data-act="bg" aria-label="Background checks"></button></div>`;
  const rows=fb&&s.emps.length?`<table class="fs"><tr class="h"><td>Who closed</td><td>Closes</td><td>Over / short</td></tr>${s.emps.map(e=>`<tr><td>${esc(e.name)}</td><td>${e.cl||0}</td><td class="${(e.os||0)<-40?'neg':''}">${(e.os||0)<0?'−':'+'}${$m(Math.abs(e.os||0))}</td></tr>`).join('')}</table><p class="note">A few dollars either way is a counting mistake. A pattern on one person’s shifts isn’t.</p>`:'';
  return `<div class="sec"><h4>${br?'Watching the register':'Register and theft'}</h4>${rows}${watch}</div>
- <div class="sec"><h4>Payroll</h4><div class="toggle"><div class="lab">Round timecards down<small>Saves ${Math.round(W.SHAVE*100)}% on wages. Your crew will notice</small></div><button class="sw ${S.shave?'on':''}" data-act="shave" aria-label="Round timecards down"></button></div></div>`;
+ <div class="sec"><h4>Payroll</h4><div class="toggle"><div class="lab">Round timecards down<small>Saves ${Math.round(W.SHAVE*100)}% on wages</small></div><button class="sw ${S.shave?'on':''}" data-act="shave" aria-label="Round timecards down"></button></div></div>`;
 }
 function askModal(eid){
  const s=S.shops.find(x=>x.id===shopSel),e=s&&s.emps.find(x=>x.id===eid);if(!e)return nextModal();
@@ -1087,17 +1050,17 @@ document.addEventListener('click',e=>{
   case 'closeDo':W.closeShop(S,id,'you closed it');shopSel=null;doneModal();save();break;
   case 'rush':startRush(id);break;
   case 'openAsk':{const t=W.tile(S,+b.dataset.x,+b.dataset.y);queueModal(()=>openAskModal(t));break}
-  case 'openDo':{const nm=($('shopName').value||'').trim();const r=W.openShop(S,+b.dataset.x,+b.dataset.y,nm||undefined,OPENTYPE);if(r.ok){sel=W.tile(S,r.shop.x,r.shop.y);toast(`${r.shop.name} is open! ${W.T_(r.shop).icon}`,'good');save()}else fail(r);doneModal();storyCheck();break}
+  case 'openDo':{const nm=($('shopName').value||'').trim();const r=W.openShop(S,+b.dataset.x,+b.dataset.y,nm||undefined,OPENTYPE,{place:OPENPL,prod:OPENPR});if(r.ok){sel=W.tile(S,r.shop.x,r.shop.y);toast(`${r.shop.name} is open! ${W.T_(r.shop).icon}`,'good');save()}else fail(r);doneModal();storyCheck();break}
   case 'bankBack':{const t=BANKT&&W.tile(S,BANKT.x,BANKT.y);if(t&&t.k==='lease')openAskModal(t);else doneModal();break}
   case 'toBank':if(!S.shops.length){bankModal();break}doneModal();offTab='debt';openPanel('office');setTimeout(()=>{const el=$('bank');if(el)el.scrollIntoView({behavior:'smooth'})},50);break;
-  case 'evPick':{const res=W.resolveEvent(S,+b.dataset.i);sheet(`<h2>${res?'Here’s what happened':'Okay'}</h2><p class="quote">${esc(res||'Moving on.')}</p><button class="btn pri wide" data-act="ok">Got it</button>`);hud();break}
+  case 'evPick':{const res=W.resolveEvent(S,+b.dataset.i);sheet(`<h2>${res?'Here’s what happened':'Okay'}</h2><p class="quote">${esc(res||'Moving on.')}</p>${W.last()?chips(W.last().c,W.last().n):''}<button class="btn pri wide" data-act="ok">${W.last()&&W.last().quit?'girl bye🤣':'Got it'}</button>`);save();hud();break}
   case 'nameSave':{const v=($('nameIn').value||'').trim();if(v){if(b.dataset.kind==='co'){const old=S.name;S.name=v;S.shops.forEach(x=>{if(x.name===old)x.name=v;else if(x.name.startsWith(old+' #'))x.name=v+x.name.slice(old.length)})}else{const x=S.shops.find(x=>x.id===+b.dataset.id);if(x)x.name=v}save()}doneModal();break}
   case 'iv':{if(!canInterview())break;const v=W.interview(S,+b.dataset.c);if(!v||v.done)break;IV={id:+b.dataset.c,m:v.qs.map(()=>null)};queueModal(ivModal);break}
   case 'ivMark':IV.m[+b.dataset.i]=+b.dataset.v;{const y=$('sheet').scrollTop;ivModal();$('sheet').scrollTop=y}break;
   case 'ivEnd':{const v=W.endInterview(S,IV.id,IV.m),c=S.board.find(c=>c.id===IV.id);save();sheet(`<h2>You read ${v.right} of ${v.qs.length} right</h2><p class="quote">${esc(v.verdict)}</p>${v.qs.filter(q=>q.bad||!q.got).map(q=>`<p style="font-size:14px"><b style="color:${q.got?'var(--money)':'var(--bad)'}">${q.bad?q.got?'Caught it':'You missed it':'That one was honest'}:</b> “${esc(q.a)}” ${esc(q.why||'')}</p>`).join('')}${(no=>`<button class="btn ${no?'':'pri'} wide" data-act="ivHire" data-c="${c.id}" style="order:${no?2:1}">Hire ${esc(c.name)}${no?' anyway':''}</button><button class="btn ${no?'pri':''} wide" data-act="ok" style="order:${no?1:2}">Pass</button>`)(/Hard pass/.test(v.verdict))}`);break}
   case 'ivHire':{const x=W.hire(S,shopSel,+b.dataset.c);fail(x);if(x.ok)toast(`${x.e.name} starts tomorrow.`,'good');doneModal();break}
-  case 'buyBldg':{const sh=S.shops.find(x=>x.id===id),q=W.buildingTerms(S,sh);queueModal(()=>sheet(`<h2>Buy the building?</h2><p>${$m(q.down)} today, then ${$m(q.pmt)} a month for 20 years. No more rent at ${esc(sh.name)}, and you get your ${$m(sh.deposit)} deposit back.</p>${S.cash-q.down<8000?'<p class="note" style="color:var(--gold)">That leaves you light on cash. Payroll doesn’t accept bricks.</p>':''}<button class="btn pri wide" data-act="buyDo" data-id="${id}">Sign the papers</button><button class="btn wide" data-act="ok">Not yet</button>`));break}
-  case 'buyDo':{const x=W.buyBuilding(S,id);save();sheet(x.ok?'<h2>You’re a property owner 🔑</h2><p class="quote">No landlord. No rent. If the toilet breaks at 2 AM, that’s YOU.</p><button class="btn pri wide" data-act="ok">Worth it</button>':`<h2>Not yet</h2><p class="quote">${esc(x.msg)}</p><button class="btn pri wide" data-act="ok">OK</button>`);hud();break}
+  case 'buyBldg':{const sh=S.shops.find(x=>x.id===id),q=W.buildingTerms(S,sh);queueModal(()=>sheet(`<h2>Buy the building?</h2><p>${br_()?'':'The bank says yes. '}${$m(q.down+q.closing)} today, then ${$m(q.pmt)} a month for 25 years, plus about ${$m(q.tax)} a month in property tax. No more rent at ${esc(sh.name)}, and you get your ${$m(sh.deposit)} deposit back.</p>${S.cash-q.down<8000?'<p class="note" style="color:var(--gold)">That leaves you light on cash. Payroll doesn’t accept bricks.</p>':''}<button class="btn pri wide" data-act="buyDo" data-id="${id}">Sign the papers</button><button class="btn wide" data-act="ok">Not yet</button>`));break}
+  case 'buyDo':{const x=W.buyBuilding(S,id);save();sheet(x.ok?`<h2>You’re a property owner 🔑</h2>${tmSay('HEAVY is the head that holds the crown pookie')}<p class="quote">Something broke. You called the landlord. Your phone rang.</p><button class="btn pri wide" data-act="ok">Worth it</button>`:`<h2>Not yet</h2><p class="quote">${esc(x.msg)}</p><button class="btn pri wide" data-act="ok">OK</button>`);hud();break}
   case 'mkGen':{const g=b.dataset.k;MK.m=MK.touched?{...MK.m,g}:{...MK.m,...JSON.parse(JSON.stringify(START[g])),g};makerTab(MK.tab);break}
   case 'mkTab':{const y=$('mkS').querySelector('.say');if(y)y.classList.add('off')}makerTab(b.dataset.k);break;
   case 'mkCol':MK.m[b.dataset.f]=+b.dataset.i;markOn();makerShow();makerThumbs();break;
@@ -1115,7 +1078,7 @@ document.addEventListener('click',e=>{
   case 'fbGo':feedback();break;
   case 'tapme':if(MO.tap)tapDone(true);break;
   case 'dashNo':{const s=MO.ds;doneModal();dashEnd(s,false,null);break}
-  case 'dashGo':{const s=MO.ds;doneModal();closePanel();sel=null;$('card').classList.remove('on');hideTapme();hideBubble();$('ping').classList.remove('on');rushOn=true;CHASE.start({look:s.type||'pizza',mode:S.diff,title:'GIRL! You acting a fool in MY place of business on THIS DAY',done:(won,g)=>dashEnd(s,won,g)});break}
+  case 'dashGo':{const s=MO.ds;doneModal();closePanel();sel=null;$('card').classList.remove('on');hideTapme();hideBubble();$('ping').classList.remove('on');rushOn=true;const real=()=>{rushOn=true;CHASE.start({look:s.type||'pizza',mode:S.diff,title:'GIRL! You acting a fool in MY place of business on THIS DAY',done:(won,g)=>dashEnd(s,won,g)})};S.played=S.played||{};if(S.played.chase||S.stats.dash)real();else{S.played.chase=1;rushOn=false;MGNEXT=()=>{rushOn=true;CHASE.start({look:s.type||'pizza',mode:'br',title:'Practice',quick:0,done:()=>{rushOn=false;MGNEXT=real;queueModal(()=>sheet(`${tmSay('Okay. That was practice.','That one didn’t count. This one does. And it’s harder.')}<button class="btn pri wide" data-act="mgReal">GET UR MONEY GURL!</button>`))}})};queueModal(()=>sheet(`<h2>The chase</h2>${tmSay('Swipe to switch lanes. If you see a tourist with a map, MOVE. They won’t.','This one’s practice. No money. Embarrass yourself for free.')}<button class="btn pri wide" data-act="mgReal">Practice round</button>`))}break}
   case 'dramaPick':{const {m,v,s:sh,e:em}=MO.d,x=choose(sh,m.o[+b.dataset.i],em);W.note(S,`${MOMENTS.fill(m.h,v)}: ${MOMENTS.fill(x.text,v)}`,x.c<0?'bad':'info');save();hud();sheet(`<h2>${MOMENTS.fill(m.h,v)}</h2><p class="quote">${MOMENTS.fill(x.text,v)}</p>${chips(x.c,x.n)}<button class="btn pri wide" data-act="ok">${x.quit?'girl bye🤣':any(['Next','Okay THEN','Back to it','Moving on'])}</button>`);break}
   case 'phoneR':{const f=(S.feed||[]).find(f=>f.id===+b.dataset.f);if(!f||f.d!=null)break;const sh=S.shops.find(x=>x.id===f.s)||S.shops[0];f.d=+b.dataset.i;if(sh){const x=choose(sh,MOMENTS.PHONE[f.i].o[f.d]);f.c=x.c;f.n=x.n;f.r=x.text}save();hud();renderPanel(true);break}
   case 'shareGame':shareGame();break;
@@ -1134,16 +1097,14 @@ document.addEventListener('click',e=>{
   case 'county':countyModal();break;
   case 'countyGo':queueModal(countyModal);break;
   case 'taxBill':fileModal(id);break;
-  case 'taxFile':{const bl=S.bills.find(x=>x.id===FILE.id),x=W.fileTax(S,FILE.id,W.taxDue(S,bl)*FILE.pct/100);if(!x.ok){sheet(`<h2>Hold on</h2><p class="quote">${esc(x.msg)}</p><button class="btn pri wide" data-act="taxBill" data-id="${FILE.id}">Back to the form</button>${x.short?'<button class="btn wide" data-act="toBank">Visit the bank</button>':''}`);break}save();hud();
-   sheet(`<h2>${x.saved>0?'Filed 🤫':'Filed ✓'}</h2><p class="quote">${x.saved>0?`${$m(x.saved)} stayed in your pocket. If nobody asks for a few months, it’s yours. If they do... call me.`:x.saved<0?'You overpaid. The county framed your check.':'Paid what you owed. That feeling? That’s peace.'}</p><button class="btn pri wide" data-act="${S.bills.length?'county':'ok'}">${S.bills.length?'Next bill':'Back to work'}</button>`);break}
+  case 'taxFile':doFile();break;
   case 'taxPlan':{const x=W.taxPlan(S,FILE.id);fail(x);save();countyModal();break}
-  case 'taxPrep':S.tax.prep=b.dataset.k;countyModal();break;
   case 'taxWhen':S.tax.plan=b.dataset.k;countyModal();break;
   case 'taxFudge':S.tax.fudge=!S.tax.fudge;b.classList.toggle('on',S.tax.fudge);save();break;
   case 'lienPay':fail(W.payLien(S));save();hud();countyModal();break;
   case 'ctl':fail(W.buyControl(S,S.shops.find(x=>x.id===shopSel)||S.shops[0],b.dataset.k));renderPanel(true);hud();break;
   case 'bg':S.bg=!S.bg;renderPanel(true);break;
-  case 'shave':S.shave=!S.shave;renderPanel(true);save();if(S.shave&&!S.flags.shaveTold){S.flags.shaveTold=1;queueModal(()=>sheet(`<h2>Quick question</h2><p class="quote">Rounding timecards down? Bold. Your crew isn’t dumb, and the Department of Labor definitely isn’t.</p><button class="btn danger wide" data-act="ok">I’ll risk it</button><button class="btn pri wide" data-act="unshave">Turn it off</button>`))}break;
+  case 'shave':S.shave=!S.shave;renderPanel(true);save();break;
   case 'unshave':S.shave=false;doneModal();break;
   case 'askEmp':queueModal(()=>askModal(+b.dataset.e));break;
   case 'confront':{const x=W.confront(S,shopSel,+b.dataset.e);if(x.caught){if(S.queue.length)eventModal();else doneModal();save();break}sheet(`<h2>${x.ok?'That was awkward':'Not again'}</h2><p class="quote">${esc(x.text||x.msg)}</p><button class="btn pri wide" data-act="ok">Okay</button>`);break}
@@ -1159,6 +1120,38 @@ document.addEventListener('click',e=>{
   case 'slotDelDo':deleteSlot(+b.dataset.n);if(S||SLOTS.some(n=>!slotEmpty(n))){if(!modalOpen)queueModal(()=>savesModal());else savesModal()}else showSetup();break;
   case 'seeBooks':doneModal();offTab='pl';openPanel('office');break;
   case 'ok':doneModal();break;
+  case 'cheerOk':cheerNow=null;lastTip=performance.now();hideBubble();break;
+  case 'fix':{const r=W.fixIt(S,s,b.dataset.how);if(!r.ok){fail(r);break}save();hud();queueModal(()=>sheet(`<h2>${b.dataset.how==='diy'?(r.good?'You did that!':'Oh no'):'He’s on it'}</h2><p class="quote">${esc(r.text)}</p>${chips(r.c,b.dataset.how==='diy'?[[r.good?'Fixed':'It got worse',!!r.good]]:[[`Done in ${s.fix.days} day${s.fix.days>1?'s':''}`,!!r.good]])}<button class="btn pri wide" data-act="ok">${r.good?'Iconic':'Great. Perfect.'}</button>`));break}
+  case 'payT':s.payT=b.dataset.k;save();renderPanel(true);break;
+  case 'ptPay':{const r=W.ptPay(S,s);fail(r);if(r.ok)toast(`Paid ${$m(r.a)}. You’re at $0.`,'ok');save();hud();renderPanel(true);break}
+  case 'ptAhead':{const r=W.ptAhead(S,s);fail(r);if(r.ok)toast(`Paid through December. ${$m(r.a)}.`,'ok');save();hud();renderPanel(true);break}
+  case 'popAsk':queueModal(()=>popModal(id));GAMES.preload('crowd');break;
+  case 'popSz':POPSZ=+b.dataset.i;popModal(id);break;
+  case 'popGo':{const sh=s;if(S.cash<W.POPUP.fee[S.diff]+(sh.type==='pizza'?W.popUnits(S,sh,POPSZ)*W.qualOf(sh).cogs:0)){toast('You can’t cover it today.','err');break}doneModal();playMG('crowd',sh.type,q=>popDone(id,.25+.75*q));break}
+  case 'popSkip':doneModal();popDone(id,.2,1);break;
+  case 'onStart':{const r=W.startOnline(S,s);fail(r);if(r.ok)toast('You’re online. Orders start slow.','ok');save();hud();renderPanel(true);break}
+  case 'onTgl':s.on.on=!s.on.on;save();renderPanel(true);break;
+  case 'backAsk':{const bs=s;queueModal(()=>sheet(`<h2>Ship from the back?</h2><p>${$m(W.buildout(S,'ecom','back'))} for shelves, a printer and a lot of tape. What are you selling?</p><div class="seg wrap">${Object.entries(W.PRODUCTS).map(([k,p])=>`<button data-act="backGo" data-k="${k}" data-id="${bs.id}">${p.name}</button>`).join('')}</div><button class="btn wide" data-act="ok">Not yet</button>`));break}
+  case 'backGo':{const r=W.openShop(S,s.x,s.y,s.name+' Online','ecom',{place:'back',prod:b.dataset.k});fail(r);if(r.ok){shopSel=r.shop.id;toast('You’re shipping out of the back. Watch your step.','ok')}save();doneModal();break}
+  case 'stock':{const r=W.buyStock(S,s,+b.dataset.n);fail(r);if(r.ok)toast(`${num(r.n)} on the way. ${$m(r.c)} gone.`,'ok');save();hud();renderPanel(true);break}
+  case 'adB':s.adB=Math.max(0,Math.min(1000,(s.adB||0)+ +b.dataset.d));renderPanel(true);break;
+  case 'prod':{if(s.prod===b.dataset.k)break;const r=W.setProduct(S,s,b.dataset.k);fail(r);save();renderPanel(true);break}
+  case 'office':{const r=W.moveOffice(S);fail(r);save();hud();renderPanel(true);break}
+  case 'look2':{const r=W.lookInto(S,b.dataset.k);fail(r);save();hud();renderPanel(true);break}
+  case 'prepPick':S.tax.prep=b.dataset.k;save();if(b.dataset.k==='rick'&&!S.tips.rick){S.tips.rick=1;const bi=id;sheet(`<h2>Refund Rick</h2>${tmSay('phew chyyy GOOD LUCK you’re gonna need it. And tell him I said hiii',M_('','If he gets it wrong, you’re the one who pays.','No signature and no PTIN means a ghost preparer.'))}<p class="quote">“I see eleven thousand dollars. I haven’t opened the folder yet.”</p><button class="btn pri wide" data-act="${bi?'taxBill':'county'}" data-id="${bi}">Okay, Rick</button>`);break}if(id){const y=$('sheet').scrollTop;fileModal(id);$('sheet').scrollTop=y}else countyModal();break;
+  case 'boxGo':{const bi=id;GAMES.preload('shoebox');doneModal();playMG('shoebox',(S.shops[0]||{}).type||'pizza',(q,x)=>{S.box={q,f:br_()?0:x.fudged||0};save();queueModal(()=>{if(!S.tips.box){S.tips.box=1;return sheet(`${tmSay(q<.7?'What in the - girl buttermilk is clearer than this box':'I KNOW THATS RIGHT',q<.7?M_('','Sort it or pay somebody to.','No receipt, no deduction.'):'Your box is clean. Your bill just went down.')}<button class="btn pri wide" data-act="taxBill" data-id="${bi}">Back to taxes</button>`)}fileModal(bi)})});break}
+  case 'taxSkip':{const bl=S.bills.find(x=>x.id===id);sheet(`<h2>Just… don’t pay it?</h2><p>${fbro()?'5% a month for not filing, up to 25%, plus half a percent for paying late. After a few months they stop writing and start taking.':'It gets bigger every month. After a few months they stop writing and start taking.'}</p><button class="btn danger wide" data-act="taxSkipDo" data-id="${bl.id}">Don’t pay it</button><button class="btn pri wide" data-act="taxBill" data-id="${bl.id}">Never mind</button>`);break}
+  case 'taxSkipDo':W.skipBill(S,id);save();fileModal(id);break;
+  case 'fqA':if(b.dataset.i==='1'){W.remember(S,'fudge');S.box=S.box||{q:.4,f:0};S.box.f=(S.box.f||0)+2}doFile();break;
+  case 'mgReal':{const f=MGNEXT;MGNEXT=null;doneModal();if(f)f();break}
+  case 'room':roomPlay(b.dataset.k);break;
+  case 'doorGo':{const sh=MO.ds;doneModal();playMG('door','bar',(q,x)=>doorEnd(sh,q,x));break}
+  case 'doorNo':{const sh=MO.ds;doneModal();doorEnd(sh,0,{skip:1});break}
+  case 'carGo':{const sh=MO.ds;doneModal();playMG('car','ecom',q=>carEnd(sh,q));break}
+  case 'carNo':{const sh=MO.ds;doneModal();carEnd(sh,0,1);break}
+  case 'openPl':OPENPL=b.dataset.k;openAskModal(W.tile(S,+b.dataset.x,+b.dataset.y));break;
+  case 'openPr':OPENPR=b.dataset.k;openAskModal(W.tile(S,+b.dataset.x,+b.dataset.y));break;
+  case 'findLease2':{doneModal();const t=bestSpot();if(t){centerOn(t.x,t.y);sel=t;renderCard()}break}
  }
 });
 $('coBtn').onclick=()=>queueModal(()=>nameModal('co'));
@@ -1176,7 +1169,9 @@ const KIT={
   x_hot:['The Regret','saus jal chili'],x_ex:['The Ex','olive onion chili'],x_brunch:['The Brunch','bacon spin mozz'],x_earl:['The Earl','pep onion jal'],
   knots:['Garlic knots','knots'],wings:['Wings','wings'],salad:['Caesar salad','salad'],tira:['Tiramisu','tira']},grab:['knots','wings','salad','tira'],easy:['p_pep','p_haw','p_mush','p_cheese','p_marg','knots','wings']},
  boutique:{board:'rack',verb:'Bag it',ing:{slip:'Satin slip',gown:'Sequin gown',sun:'Sundress',blouse:'Silk blouse',pblaz:'Pink blazer',trench:'Trench coat',moto:'Moto jacket',bjean:'Jeans',skirt:'Pleated skirt',rheel:'Red heels',boots:'Tall boots',kicks:'Sneakers',cbag:'Chain bag',tote:'Big tote',clutch:'Red clutch',hat:'Sun hat',bshade:'Shades',scarf:'Silk scarf',ghoop:'Gold hoops',pearl:'Pearls',watch:'Gold watch',dring:'The ring',belt:'Belt',perf:'Perfume'},items:{
-  l_date:['First date','slip rheel ghoop'],l_gala:['Gala','gown rheel clutch dring'],l_brunch:['Brunch','sun hat tote'],l_job:['Job interview','pblaz bjean watch'],l_air:['Airport look','trench kicks bshade'],l_girls:['Girls’ night','moto skirt boots'],l_ex:['Seeing my ex','gown bshade perf'],l_hill:['Hill internship','blouse skirt watch'],l_wed:['Wedding guest','sun rheel pearl'],l_err:['Errands','bjean blouse kicks'],l_mom:['Meeting his mom','blouse skirt pearl'],l_show:['Concert','moto bjean boots'],l_boss:['Quitting my job','pblaz skirt rheel'],l_rain:['Rainy day','trench boots scarf']},grab:[],easy:['l_date','l_brunch','l_air','l_err','l_girls','l_wed']}};
+  l_date:['First date','slip rheel ghoop'],l_gala:['Gala','gown rheel clutch dring'],l_brunch:['Brunch','sun hat tote'],l_job:['Job interview','pblaz bjean watch'],l_air:['Airport look','trench kicks bshade'],l_girls:['Girls’ night','moto skirt boots'],l_ex:['Seeing my ex','gown bshade perf'],l_hill:['Hill internship','blouse skirt watch'],l_wed:['Wedding guest','sun rheel pearl'],l_err:['Errands','bjean blouse kicks'],l_mom:['Meeting his mom','blouse skirt pearl'],l_show:['Concert','moto bjean boots'],l_boss:['Quitting my job','pblaz skirt rheel'],l_rain:['Rainy day','trench boots scarf']},grab:[],easy:['l_date','l_brunch','l_air','l_err','l_girls','l_wed']},
+ ecom:{board:'box',verb:'Tape it',ing:{candle:'Candle',cream:'Lotion',case:'Phone case',tee:'T-shirt',capx:'Hat',sock:'Socks',lip:'Lip balm',stick:'Stickers',tissue:'Tissue paper',card:'Thank-you card'},items:{
+  e_care:['The Self Care','candle cream lip'],e_ex:['For my ex','case card'],e_mom:['Mom’s birthday','candle tissue card'],e_gym:['Gym starter kit','tee sock capx'],e_me:['A treat for me','candle tee sock'],e_teen:['For my niece','case stick lip'],e_sorry:['The Apology','candle card tissue lip'],e_cozy:['Cozy night','sock candle cream'],e_trip:['Weekend trip','capx tee lip'],e_plain:['Just the hat','capx'],e_bulk:['The whole team','tee capx stick'],e_gift:['Secret Santa','sock stick tissue']},grab:[],easy:['e_ex','e_plain','e_me','e_cozy','e_gym','e_teen']}};
 // for "style me" customers: any piece from each group works
 const KIND={dress:['a dress','slip gown sun'],top:['a top','blouse pblaz moto trench'],bottom:['a bottom','bjean skirt'],shoe:['shoes','rheel boots kicks'],extra:['an accessory','hat bshade scarf ghoop pearl watch dring belt cbag tote clutch perf']};
 const STYLE=[['Surprise me','dress shoe extra'],['Something cute','top bottom shoe'],['I trust you','top bottom extra'],['Make me hot','dress shoe']];
@@ -1184,9 +1179,9 @@ const kindOf=k=>Object.keys(KIND).find(g=>KIND[g][1].split(' ').includes(k));
 const ONMENU='beer wine champ knots wings salad tira slip gown sun blouse pblaz trench moto bjean skirt rheel boots kicks cbag tote clutch hat bshade scarf ghoop pearl watch dring belt perf'.split(' ');
 const mart=k=>`art/menu/${k}.webp`,rart=k=>ONMENU.includes(k)?mart(k):`art/rush/${k}.webp`,icon=(k,sz)=>`<img src="${rart(k)}" data-k="${k}" alt="" draggable="false" style="width:${sz}px;height:${sz}px">`;
 const DONEART=k=>k.startsWith('x_')?'p_meat':k;
-function preloadRush(){const go=u=>{const i=new Image();i.src=u};for(const [t,m] of Object.entries(KIT)){for(const k in m.ing)go(rart(k));if(t!=='boutique')for(const k in m.items)if(!k.startsWith('x_'))go(mart(k))}for(const k of ['pizza','tray','shaker','rack'])go(`art/rush/${k}.webp`)}
+function preloadRush(){const go=u=>{const i=new Image();i.src=u};for(const [t,m] of Object.entries(KIT)){for(const k in m.ing)go(rart(k));if(t!=='boutique'&&t!=='ecom')for(const k in m.items)if(!k.startsWith('x_'))go(mart(k))}for(const k of ['pizza','tray','shaker','rack'])go(`art/rush/${k}.webp`)}
 const WHO=['Earl','Priya','A Hill staffer','Two nurses','A soccer mom','Somebody’s intern','A lobbyist','The mail carrier','A tourist','A first date','Your old boss'];
-const HOW={bar:['Tap a ticket. That’s who you’re serving','Tap what goes in the drink. The recipe is right there','Shake it, then charge them'],pizza:['Tap a ticket. That’s who you’re feeding','Put on the toppings. The recipe is right there','Bake it, then charge them'],boutique:['Tap a ticket. That’s who you’re dressing','Pull the pieces and hang the look','Bag it, then charge them']};
+const HOW={ecom:['Tap a ticket. That’s whose box it is','Tap what goes in the box. The list is right there','Tape it shut, then send it'],bar:['Tap a ticket. That’s who you’re serving','Tap what goes in the drink. The recipe is right there','Shake it, then charge them'],pizza:['Tap a ticket. That’s who you’re feeding','Put on the toppings. The recipe is right there','Bake it, then charge them'],boutique:['Tap a ticket. That’s who you’re dressing','Pull the pieces and hang the look','Bag it, then charge them']};
 let R=null;
 const any=a=>a[Math.floor(Math.random()*a.length)],shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
 const GROUPS=['A bachelorette party','Some lawyers','The softball team','A birthday party','An entire office','A film crew','Somebody’s family reunion','A Hill staffer’s whole team'];
@@ -1194,14 +1189,16 @@ const customer=big=>{if(big)return any(GROUPS);const mine=S.shops.flatMap(s=>s.e
 function tonight(M,br,fb){const cap=br?8:12,want=br?5:fb?8:6,L=[],ing=new Set();let grabs=0;
  for(const k of shuffle(br?M.easy:Object.keys(M.items))){if(L.length>=want)break;const g=M.grab.includes(k);if(g&&grabs>=(br?1:2))continue;const n=M.items[k][1].split(' ').filter(x=>!ing.has(x));if(ing.size+n.length>cap)continue;n.forEach(x=>ing.add(x));L.push(k);if(g)grabs++}
  return{menu:L,shelf:Object.keys(M.ing).filter(k=>ing.has(k))}}
-function startRush(id){
- const s=S.shops.find(x=>x.id===id),w=rushWin(s);if(!s||!w||!rushOpen(s))return;s.rushKey=rushDay(s)*2+w.k;const type=s.type||'pizza';
- const T=W.T_(s),M=KIT[type],br=S.diff==='br',fb=S.diff==='fb',h=S.t%24<T.open?S.t%24+24:S.t%24,win=T.rush[w.k],left=Math.max(1,win[1]-h),sec=Math.max(15,Math.min(27,84/left)),d={br:{gap:8.5,pat:70,max:1},n:{gap:10.5,pat:58,max:2},fb:{gap:8.5,pat:44,max:3}}[S.diff];
- R={s,type,T,M,win,h0:h,left,sec,len:left*sec,t:0,next:.3,d,tk:[],id:0,cur:[],sel:null,units:0,sales:0,tips:0,orders:0,missed:0,wrong:0,made:0,peek:false,flash:null,wait:true,size:W.rushSize(S,s,left*sec/d.gap*.85),last:performance.now(),...tonight(M,br,fb)};
+function startRush(id,o){
+ o=o||{};const s=S.shops.find(x=>x.id===id),T0=s&&W.T_(s),w=o.fun||o.practice?{k:0,label:o.practice?'Practice':T0.rush[0][2]}:rushWin(s);if(!s||!w)return;const type=s.type||'pizza';S.played=S.played||{};
+ // the first rush of each kind is a no-money practice round
+ if(!o.fun&&!o.practice){if(!rushOpen(s))return;if(!S.played['rush_'+type]&&!(S.stats.rushes>0)){S.played['rush_'+type]=1;return queueModal(()=>{MGNEXT=()=>startRush(id,{practice:1});sheet(`<h2>Your first rush</h2>${tmSay(type==='ecom'?'Right stuff, right box. If they ordered a candle, don’t send them a hat.':'Read the ticket, make it, charge them. You know what they say, the customer is always watching.','This one’s practice. No money. Embarrass yourself for free.')}<button class="btn pri wide" data-act="mgReal">Practice round</button>`)})}s.rushKey=rushDay(s)*2+w.k}
+ const T=W.T_(s),M=KIT[type],br=S.diff==='br',fb=S.diff==='fb',h=S.t%24<T.open?S.t%24+24:S.t%24,win=T.rush[w.k],fake=o.fun||o.practice,left=o.practice?1:fake?2:Math.max(1,win[1]-h),sec=o.practice?34:Math.max(15,Math.min(27,84/left)),d={br:{gap:8.5,pat:70,max:1},n:{gap:10.5,pat:58,max:2},fb:{gap:8.5,pat:44,max:3}}[S.diff];
+ R={s,type,T,M,win,fake:fake?(o.practice?'p':'f'):'',h0:fake?win[0]:h,left,sec,len:left*sec,t:0,next:.3,d,tk:[],id:0,cur:[],sel:null,units:0,sales:0,tips:0,orders:0,missed:0,wrong:0,made:0,peek:false,flash:null,wait:true,size:W.rushSize(S,s,left*sec/d.gap*.85),last:performance.now(),...tonight(M,br,fb)};
  $('rush').className='on rz-'+type;$('rT').textContent=w.label;rushOn=true;closePanel();sel=null;$('card').classList.remove('on');hideTapme();$('ping').classList.remove('on');
  msg('');drawShelf();drawTickets();drawBoard();$('rS').textContent='$0';
  S.tips=S.tips||{};const first=!S.tips['how_'+type];S.tips['how_'+type]=1;
- $('rCard').innerHTML=`<div><h3>${type==='boutique'?'Today’s looks':type==='bar'?'Tonight’s drinks':'Today’s menu'}</h3>${first?`<ol>${HOW[type].map(x=>`<li>${x}</li>`).join('')}</ol>`:''}<div class="rl">${R.menu.map(k=>`<div><b>${M.items[k][0]}</b><span>${M.items[k][1].split(' ').map(x=>icon(x,30)).join('')}</span></div>`).join('')}</div>${fb?'<p>Make something twice and the recipe disappears. You can peek, but they notice.</p>':''}<button id="rGo">Open the doors</button></div>`;$('rCard').className='on';$('rCard').scrollTop=0;
+ $('rCard').innerHTML=`<div><h3>${type==='ecom'?'Today’s orders':type==='boutique'?'Today’s looks':type==='bar'?'Tonight’s drinks':'Today’s menu'}</h3>${first?`<ol>${HOW[type].map(x=>`<li>${x}</li>`).join('')}</ol>`:''}<div class="rl">${R.menu.map(k=>`<div><b>${M.items[k][0]}</b><span>${M.items[k][1].split(' ').map(x=>icon(x,30)).join('')}</span></div>`).join('')}</div>${fb?'<p>Make something twice and the recipe disappears. You can peek, but they notice.</p>':''}<button id="rGo">Open the doors</button></div>`;$('rCard').className='on';$('rCard').scrollTop=0;
  requestAnimationFrame(rushLoop);
 }
 $('rCard').addEventListener('click',e=>{if(e.target.id==='rGo'&&R){R.wait=false;$('rCard').className='';msg(S.diff==='br'?'Tap what’s glowing. You got this.':'Here they come.')}});
@@ -1235,6 +1232,7 @@ const SPOTS=Array.from({length:48},(_,i)=>{const a=i*2.39996,r=14+60*Math.sqrt((
 const TOPSIZE={pep:15,shroom:15,pepper:16,onion:15,pine:13,olive:11,mozz:17,basil:14,tom:16,ham:17,saus:13,bacon:17,spin:15,ric:14,garlic:10,jal:12,cheese:19,chili:14};
 const HANGS='slip gown sun blouse pblaz trench moto bjean skirt'.split(' ');
 function onBoard(cur){const b=R.M.board,n=cur.length;
+ if(b==='box')return '<img class="bxb" src="art/rush/box.webp" alt="">'+cur.map((k,j)=>`<img src="${rart(k)}" alt="" style="left:${50+(j-(n-1)/2)*Math.min(24,66/Math.max(1,n))}%;width:24%">`).join('');
  if(b==='pie'&&cur.some(k=>R.M.grab.includes(k)))return cur.map((k,j)=>`<img src="${rart(k)}" alt="" style="left:${50+(j-(n-1)/2)*30}%;top:50%;width:52%">`).join('');
  if(b==='pie')return cur.map((k,j)=>Array.from({length:7},(_,i)=>{const p=SPOTS[(i*6+j)%48];return `<img src="${rart(k)}" alt="" style="left:${(50+p[0]*.4).toFixed(1)}%;top:${(50+p[1]*.4).toFixed(1)}%;width:${TOPSIZE[k]||14}%;rotate:${p[2]}deg">`}).join('')).join('');
  if(b==='traybar'){const w=Math.min(23,72/Math.max(1,n));return '<img class="shk" src="art/rush/shaker.webp" alt="">'+cur.map((k,j)=>`<img src="${rart(k)}" alt="" style="left:${50+(j-(n-1)/2)*w}%;width:${w+3}%">`).join('')}
@@ -1242,7 +1240,7 @@ function onBoard(cur){const b=R.M.board,n=cur.length;
 const known=l=>S.diff==='fb'&&l.k&&((S.known||{})[l.k]||0)>=2&&!R.peek;
 function drawBoard(){
  const t=tkt(),l=line(),br=S.diff==='br',f=R.flash;$('rPie').className=R.M.board+(f?' done':'')+(R.M.board==='pie'&&(l&&R.M.grab.includes(l.k))?' plate':'');
- $('rPie').innerHTML=f?(R.type==='boutique'?onBoard(f.cur):`<img class="fin" src="${mart(DONEART(f.k))}" alt="">`):onBoard(R.cur);
+ $('rPie').innerHTML=f?(R.type==='ecom'?'<img class="fin" src="art/rush/boxed.webp" alt="">':R.type==='boutique'?onBoard(f.cur):`<img class="fin" src="${mart(DONEART(f.k))}" alt="">`):onBoard(R.cur);
  let chips='';if(l){if(l.style){const left=R.cur.map(kindOf);chips=l.style.map(g=>{const i=left.indexOf(g);if(i>=0)left.splice(i,1);return `<span class="${i>=0?'in':''}">${KIND[g][0]}</span>`}).join('')}
   else if(known(l))chips=`<span>You know this one.</span>`;else chips=l.need.map(k=>`<span class="${R.cur.includes(k)?'in':''}">${icon(k,20)}${R.M.ing[k]}</span>`).join('')}
  $('rChk').innerHTML=!t?'<div class="ck1"><b>No ticket yet</b></div>':l?`<div class="ck1"><b>${l.q>1?l.q+'× ':''}${esc(l.label)}${l.mod?` <u>${esc(l.mod)}</u>`:''}</b>${known(l)?'<button id="rPeek">Peek</button>':''}</div><div class="rcp">${chips}</div>`:`<div class="ck1"><b>${esc(t.who)}’s order is ready</b><span>${$m(t.total)}</span></div>`;
@@ -1265,18 +1263,18 @@ $('rToss').addEventListener('click',()=>{if(!R)return;R.cur=[];drawBoard()});
 $('rBake').addEventListener('click',()=>{if(!R||R.wait)return;const t=tkt(),l=line();if(!t)return msg('Pick a ticket first.');if(!l)return serve(t);if(!R.cur.length)return msg('You have to put something IN it.');if(rightOne(l))makeIt();else oops(t)});
 $('rQuit').addEventListener('click',()=>{if(R)endRush()});
 function endRush(){
- const r=R;R=null;rushOn=false;$('rush').classList.remove('on');$('rCard').className='';const hrs=Math.max(1,Math.min(r.left,Math.round(r.t/r.sec)));
+ const r=R;R=null;rushOn=false;if(r.fake){$('rush').classList.remove('on');$('rCard').className='';if(r.fake==='p'){const id=r.s.id;MGNEXT=()=>startRush(id);queueModal(()=>sheet(`${tmSay('Okay. That was practice.',`You got ${r.orders} out. That one didn’t count. This one does.`)}<button class="btn pri wide" data-act="mgReal">For real</button><button class="btn wide" data-act="ok">Maybe later</button>`))}else queueModal(()=>sheet(`<h2>${r.orders} tickets</h2><p class="quote">${r.wrong||r.missed?`${r.wrong} mistake${r.wrong===1?'':'s'}, ${r.missed} walked out.`:'Not one mistake.'} No money in here. Just your pride.</p><button class="btn pri wide" data-act="ok">Back</button>`));return}$('rush').classList.remove('on');$('rCard').className='';const hrs=Math.max(1,Math.min(r.left,Math.round(r.t/r.sec)));
  W.rushServe(S,r.s.id,r.units,r.orders,r.missed,r.wrong,r.tips);
  const T=r.T,ln=(a,v,c)=>`<div><span>${a}</span><b class="${c||''}">${v}</b></div>`;
- const t0=S.t;queueModal(()=>sheet(`<h2>${r.orders&&!r.missed&&!r.wrong?'Perfect rush!':r.orders?'Rush over!':'You just watched?'}</h2><div class="big pos" style="font-size:40px;text-align:center">+${$m(r.sales+r.tips)}</div><div class="lines">${ln('Tickets',r.orders)}${ln(T.units==='sales'?'Pieces sold':T.units[0].toUpperCase()+T.units.slice(1)+' sold',num(r.units))}${ln('Sales',$m(r.sales))}${ln('Tips',$m(r.tips),'pos')}${S.diff==='br'?'':ln('Mistakes',r.wrong)+ln('Walked out',r.missed,r.missed?'neg':'')}</div><p class="note">${r.missed?'Every walkout costs you a little of your stars.':r.orders?'Nobody walked out. NOBODY.':'Next time, tap a ticket and make what’s on it.'} It’s ${hourStr((t0+hrs)%24)} now.</p><button class="btn pri wide" data-act="ok">Count it again</button>`));
- r.s.busyCut=.5;for(let i=0;i<hrs;i++)oneHour();delete r.s.busyCut;hud();save();storyCheck();
+ const t0=S.t;queueModal(()=>sheet(`<h2>${r.orders&&!r.missed&&!r.wrong?'Perfect rush!':r.orders?'Rush over!':'You just watched?'}</h2><div class="big pos" style="font-size:40px;text-align:center">+${$m(r.sales+r.tips)}</div><div class="lines">${ln('Tickets',r.orders)}${ln(T.units==='sales'?'Pieces sold':T.units==='orders'?'Orders packed':T.units[0].toUpperCase()+T.units.slice(1)+' sold',num(r.units))}${ln('Sales',$m(r.sales))}${ln('Tips',$m(r.tips),'pos')}${S.diff==='br'?'':ln('Mistakes',r.wrong)+ln('Walked out',r.missed,r.missed?'neg':'')}</div><p class="note">${r.missed?'Every walkout costs you a little of your stars.':r.orders?'Nobody walked out. NOBODY.':'Next time, tap a ticket and make what’s on it.'} It’s ${hourStr((t0+hrs)%24)} now.</p><button class="btn pri wide" data-act="ok">Count it again</button>`));
+ r.s.busyCut=.5;for(let i=0;i<hrs;i++)oneHour();delete r.s.busyCut;hud();save();storyCheck();if(r.type==='ecom'&&r.orders>1)carAsk(r.s,r.units);
 }
 
-/* ---------------- Tax Mamí Chris: opening, tour, tips, help ---------------- */
+/* ---------------- Tax Papí Chris: opening, tour, tips, help ---------------- */
 const FEED=[
  {bg:'linear-gradient(160deg,#5b2be0,#120636)',f:'BB',n:'@bandswithbenj',t:'“I made 40K before breakfast. Comment Kitty coin for the course”',c:'2.1M likes · filmed in his mom’s car'},
  {bg:'linear-gradient(160deg,#e0562b,#360f06)',f:'TT',n:'@TARAble',t:'“How I lost my liquor money to Bands with Benj”',c:'Story time, part 1 of 47 · 3.8M likes'},
- {bg:'linear-gradient(160deg,#ff4f8b,#4a0d2c)',f:'TM',tm:1,n:'@taxmamichris · Finance for Clicks Chris',t:'“Put the phone DOWN. They’re selling courses. You could sell something REAL.”',c:'Hey! Welcome to FinanceTok with Tax Mamí Chris!'},
+ {bg:'linear-gradient(160deg,#ff4f8b,#4a0d2c)',f:'TP',tm:1,n:'@taxpapichris · Finance for Clicks Chris',t:'“Put the phone DOWN. They’re selling courses. You could sell something REAL.”',c:'Hey! Welcome to FinanceTok with Tax Papí Chris!'},
  {bg:'linear-gradient(160deg,#2b3a55,#0b111d)',f:'',me:1,n:'You, 1:47 AM',t:'Honestly? Your business idea beats posting content.',c:'You put the phone down. You write the resignation email. You hit send.'}];
 let feedAt=0;
 function startFeed(){feedAt=0;rushOn=true;$('feed').innerHTML=FEED.map((c,i)=>`<div class="fc" style="background:${c.bg};transform:translateY(${i*100}%)"><span class="face ${c.tm?'tmx':''}">${c.me?esc((S.founder||'You')[0].toUpperCase()):c.f}</span><h3>${esc(c.n)}</h3><p>${esc(c.t)}</p><small>${esc(c.c)}</small></div>`).join('')+'<button class="btn" id="feedSkip" data-act="feedSkip">Skip</button><button class="btn pri" id="feedGo" data-act="feedNext">Keep scrolling</button>';$('feed').classList.add('on')}
@@ -1288,13 +1286,13 @@ const his=(line,add)=>{const o={};for(const m of ['br','n','fb'])o[m]=line+(add&
 const byMode=x=>typeof x==='string'?x:(x[S.diff]||x.n);
 // One pointer at a time, one tap per step, skippable. S.tour is the step number, or gone once finished.
 const TOUR=[
- {at:()=>'#card .go',pos:'top',say:{br:'Hi, I’m Tax Mamí Chris! Tap <i>Open here</i>. That’s it. That’s the step.',n:'Hi, I’m Tax Mamí Chris! Every empire needs a storefront. Tap <i>Open here</i>, or pick another red FOR LEASE pin.',fb:'I’m Tax Mamí Chris. Rent is a fixed cost: you owe it even on a slow day. Busy corners cost more. Tap <i>Open here</i> or compare other FOR LEASE pins.'},done:()=>S.shops.length>0},
+ {at:()=>'#card .go',pos:'top',say:{br:'Hi, I’m Tax Papí Chris! Tap <i>Open here</i>. That’s it. That’s the step.',n:'Hi, I’m Tax Papí Chris! Every empire needs a storefront. Tap <i>Open here</i>, or pick another red FOR LEASE pin.',fb:'I’m Tax Papí Chris. Rent is a fixed cost: you owe it even on a slow day. Busy corners cost more. Tap <i>Open here</i> or compare other FOR LEASE pins.'},done:()=>S.shops.length>0},
  {at:()=>panelTab==='shop'?'[data-act=price][data-d="1"]':'[data-tab=shop]',pos:()=>panelTab==='shop'?'bot':'top',say:()=>panelTab==='shop'?byMode(his('Babe… you’re fueling the economy. Know your worth.',{br:'This is your price. It’s fine where it is.',n:'This is your price. Too high and people walk, too low and you work for free.',fb:'Price minus cost is your contribution margin. It pays the rent.'})):'You’re OPEN! Now tap <i>Shop</i> so we can talk about money.',next:()=>panelTab==='shop'},
  {at:()=>panelTab==='office'?null:'[data-tab=office]',pos:'top',enter:()=>{closePanel();offMain='team'},say:()=>panelTab==='office'?byMode({br:'It’s just you right now, and that’s FINE. When it gets busy, the auto-manager hires somebody.',n:'It’s just you right now, and that’s normal. Do NOT hire anybody yet. When the line keeps getting too long, this is where you interview people.',fb:'It’s just you right now, and that’s correct. A wage is a fixed bet on traffic you don’t have yet. Hire when the walkouts cost more than the paycheck.'}):'You’re the whole staff. The owner, the janitor, all of it. Tap <i>Office</i> to see where a team would go.',next:()=>panelTab==='office'},
  {at:()=>null,pos:'top',enter:()=>closePanel(),say:his('If money’s tight, play the rush! You get extra tips. If not, that’s okay, the work continues.',{br:'Look for the 🔥 on your shop. Always optional.',n:'Look for the 🔥 on your shop. Rushes are always optional.',fb:'Look for the 🔥 on your shop. Always optional, but it’s real sales plus tips.'}),next:()=>true},
  {at:()=>panelTab==='office'?null:'[data-tab=office]',enter:()=>{offMain='money'},pos:'top',say:()=>panelTab==='office'?byMode(his('Being a CEO starts with: what do we do next, and where does the money go?',{br:'Your money lives here. Line go up, good.',n:'This is where you find out. Your team lives here too.',fb:'The P&L says if you’re profitable. Cash flow says if you’re alive.'})):'Last stop. Tap <i>Office</i>.',next:()=>panelTab==='office'} ];
 const WIN={br:['Open a shop. The auto-manager runs it.','Tap a 🔥 rush when you feel like it.','Watch the number go up. Open another one.'],n:['Keep people from walking out: hire when the line gets long.','Charge what you’re worth, and keep the stars up.','Save cash for taxes and rent. Then open shop number two.'],fb:['Protect your cash. Profit on paper doesn’t make payroll.','Watch wages against sales. Your team is your biggest cost.','Lock a budget, beat it, and use good books to raise or borrow for growth.']};
-const winCard=()=>sheet(`<div class="said"><span class="tm">TM</span><span><b>How to win</b></span></div><ul class="steps">${WIN[S.diff].map((t,i)=>`<li><span class="ck">${i+1}</span><div>${esc(t)}</div></li>`).join('')}</ul><p class="note">Lost? The <b style="color:#fff">?</b> next to your cash is always there.</p><button class="btn pri wide" data-act="ok">Let’s get this hustle on</button>`);
+const winCard=()=>sheet(`<div class="said"><span class="tm">TP</span><span><b>How to win</b></span></div><ul class="steps">${WIN[S.diff].map((t,i)=>`<li><span class="ck">${i+1}</span><div>${esc(t)}</div></li>`).join('')}</ul><p class="note">Lost? The <b style="color:#fff">?</b> next to your cash is always there.</p><button class="btn pri wide" data-act="ok">Let’s get this hustle on</button>`);
 
 const inv0=()=>S.months[S.months.length-1];
 // Each tip shows once per save, the first time it matters.
@@ -1309,6 +1307,9 @@ const TIPS={
  skim:{when:()=>S.diff==='br'?S.log.some(l=>/Cat cam/.test(l.text)):S.diff==='n'?S.log.some(l=>/Register’s short again/.test(l.text)):S.shops.some(s=>s.emps.some(e=>(e.os||0)<-60)),say:his('The register’s short again 👀 Money doesn’t just walk out the door… unless somebody’s walking it out.',{br:'The cat cam handled it.',n:'Look in Office, Team.',fb:'Check over/short by closer in Office, Team. One person should never both count and deposit.'})},
  tax:{when:()=>S.bills.length>0||(S.diff==='br'&&S.log.some(l=>/Auto-filer paid/.test(l.text))),say:his('Uncle Sam got me! I owe him 10K in taxes and they don’t take Pay in 4! I’m letting you know TODAY, you gotta start thinking about your taxes.',{br:'Your auto-filer has you covered.',n:'File at the county building.',fb:'Sales tax was never your money. File at the county building.'})},
  year:{when:()=>S.diff==='fb'&&S.tax.ask&&S.months.length>=9,say:his('New year, new tax strategy! Cheap preparer or fancy CPA? Pay quarterly or one big bill at year end? Choose wisely.',{fb:'Set it at the county building.'})},
+ papi:{when:()=>S.t>24*4&&S.flags.old2,say:{br:'It’s Tax Papí now. Same me, new name. Keep up!',n:'It’s Tax Papí now. Same me, new name. Keep up!',fb:'It’s Tax Papí now. Same me, new name. Keep up!'}},
+ ret:{when:()=>!!S.flags.sentBack,say:his('not them returning to sender... uh huh!!',{n:'You pay the shipping back too.',fb:'Refund, return shipping, and some of it can’t be resold.'})},
+ frozen:{when:()=>S.flags.frozen>S.t,say:'Your account is frozen. No loans, no upgrades, no new shops until they’re done with you.'},
  nest:{when:()=>S.bills.some(b=>b.kind==='nest')||(S.months.length>=9&&S.L.nest>.5),say:his('Uncle Sam acts like im big daddy!',{br:'That’s the tax for cashing out your 401(k). Your auto-filer pays it after December.',n:'He wants his cut of the 401(k) you cashed out. It’s due after December, so keep that cash aside.',fb:'Early withdrawal: income tax plus a 10% penalty. It’s been sitting in your liabilities since day one.'})},
  lockin:{when:()=>S.shops.length&&S.t>24*10&&S.cash>=0&&S.cash<4000,say:his('We have to lock IN',{br:'Tap a 🔥 rush for quick cash.',n:'Cash is getting low. Play a rush or two before rent.',fb:'Under $4,000 and rent is still coming. Rushes pay today.'})},
  yasss:{when:()=>S.days.length>12&&S.days[S.days.length-1].rev>1.25*Math.max(...S.days.slice(0,-1).map(d=>d.rev)),say:his('YASSS',{br:'Best day EVER.',n:'Your best day ever! Keep some of it for a slow week.',fb:'Record day. One day isn’t a run rate, but enjoy it.'})},
@@ -1325,7 +1326,7 @@ const TIPS={
  pInv:{say:{br:'Rich people who want a piece. You don’t need them.',n:'Investors give you cash for a slice of the company. You never pay it back, but you never get the slice back either.',fb:'Equity vs. debt: a loan costs interest, an investor costs ownership forever. Sell shares when the money grows the pie faster than it shrinks your slice.'}} };
 let bub=null,lastTip=0,hlEl=null;
 // he always sits under the top bar; an open menu slides down to make room, so he never covers a button
-function bubble(html,pos,btns){pos='top';const el=$('mami'),key=html+!!panelTab;if(bub===key)return;bub=key;el.className=(pos||'top')+' on';el.innerHTML=`<span class="tm">TM</span><div class="tx"><b>Tax Mamí Chris</b>${html}<div class="bt">${btns}</div></div>`;makeRoom(panelTab?el.offsetHeight+8:0)}
+function bubble(html,pos,btns){pos='top';const el=$('mami'),key=html+!!panelTab;if(bub===key)return;bub=key;el.className=(pos||'top')+' on';el.innerHTML=`<span class="tm">TP</span><div class="tx"><b>Tax Papí Chris</b>${html}<div class="bt">${btns}</div></div>`;makeRoom(panelTab?el.offsetHeight+8:0)}
 const makeRoom=h=>document.documentElement.style.setProperty('--mh',h+'px');
 function hideBubble(){if(bub!==null){bub=null;$('mami').className='';makeRoom(0)}if(hlEl){hlEl.classList.remove('hl');hlEl=null}}
 let tipNow=null;
@@ -1342,8 +1343,9 @@ function mamiTick(){
  }
  if(hlEl){hlEl.classList.remove('hl');hlEl=null}
  if(!tipNow&&performance.now()-lastTip>20000){const k=Object.keys(TIPS).find(k=>TIPS[k].when&&!(S.tips=S.tips||{})[k]&&TIPS[k].when());if(k==='home'){S.tips.home=1;lastTip=performance.now();queueModal(homeModal)}else if(k)tip(k)}
+ if(!tipNow&&!cheerNow&&S.cheer&&S.cheer.length&&S.tour==null){cheerNow=S.cheer.shift();lastTip=performance.now()}if(cheerNow){if(performance.now()-lastTip>12000){cheerNow=null;lastTip=performance.now()}else{bubble(byMode(CHEER[cheerNow]||''),panelTab?'bot':'top','<button class="pri" data-act="cheerOk">Period</button>');return}}
  if(tipNow&&performance.now()-lastTip>14000){tipNow=null;lastTip=performance.now()} // tips see themselves out
- if(tipNow){const say=TIPS[tipNow].say;bubble(typeof say==='function'?say():byMode(say),panelTab?'bot':'top','<button class="pri" data-act="tipOk">Got it, Mamí</button>')}else hideBubble();
+ if(tipNow){const say=TIPS[tipNow].say;bubble(typeof say==='function'?say():byMode(say),panelTab?'bot':'top','<button class="pri" data-act="tipOk">Got it, Papí</button>')}else hideBubble();
 }
 function tourNext(){S.tour++;const st=TOUR[S.tour];if(!st)return tourEnd();if(st.enter)st.enter();save();mamiTick()}
 function tourEnd(){S.tour=null;lastTip=performance.now();hideBubble();closePanel();save();queueModal(winCard)}
@@ -1351,7 +1353,7 @@ setInterval(mamiTick,250);
 const SHARE='<svg viewBox="0 0 24 24" width="26" height="26" style="vertical-align:-7px"><path d="M12 15V3M8 6.500 12 2.500l4 4M7 10H5v11h14V10h-2" fill="none" stroke="#4aa3ff" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function homeModal(){const ip=/iPhone|iPad/.test(navigator.userAgent),an=/Android/.test(navigator.userAgent),st=a=>`<ul class="steps">${a.map((t,i)=>`<li><span class="ck">${i+1}</span><div>${t}</div></li>`).join('')}</ul>`;
  const I=[`Find this button: ${SHARE} It’s at the bottom of Safari. Don’t see it? Tap <b>•••</b> first`,'Scroll down and tap <b>Add to Home Screen</b>','Tap <b>Add</b>. Then open me from the new icon, tap <b>Already playing?</b> and paste your save code'],A=['Tap the <b>⋮</b> in the top corner of Chrome','Tap <b>Add to Home screen</b>','Tap <b>Install</b> or <b>Add</b>'];
- sheet(`<div class="said"><span class="tm">TM</span><span>Add me to your Home Screen, babe, or Safari might delete your empire.</span></div>${an?'':'<p style="color:#ffd9a0"><b>Do this first:</b> on iPhone the new icon starts empty, so copy your game before you go.</p><button class="btn pri wide" data-act="codeQuick">Copy my save code</button>'}${an?st(A):st(I)}${ip||an?'':'<p class="note">On Android: tap ⋮ in Chrome, then Add to Home screen.</p>'}<button class="btn wide" data-act="shareGame">Or share it with your ex. They need to learn how to win</button><button class="btn pri wide" data-act="ok">Done</button>`)}
+ sheet(`<div class="said"><span class="tm">TP</span><span>Add me to your Home Screen, babe, or Safari might delete your empire.</span></div>${an?'':'<p style="color:#ffd9a0"><b>Do this first:</b> on iPhone the new icon starts empty, so copy your game before you go.</p><button class="btn pri wide" data-act="codeQuick">Copy my save code</button>'}${an?st(A):st(I)}${ip||an?'':'<p class="note">On Android: tap ⋮ in Chrome, then Add to Home screen.</p>'}<button class="btn wide" data-act="shareGame">Or share it with your ex. They need to learn how to win</button><button class="btn pri wide" data-act="ok">Done</button>`)}
 async function shareGame(){const url='https://wall-street-mogul.vercel.app',text='I’m building an empire. You should learn how to win.';try{if(navigator.share){await navigator.share({title:'Wall Street Mogul',text,url});return}}catch(e){if(e.name==='AbortError')return}toast(await copy(text+' '+url)?'Link copied. Send it to your ex.':'Couldn’t copy the link on this phone.','good')}
 const HELP={
  city:['The city','Tap a red FOR LEASE pin to open a shop. Tap your shop to manage it, a rival to scheme, or the county building for taxes and votes. Drag to move, pinch to zoom. Open land fills in over time, fastest near your shops.'],
@@ -1359,7 +1361,7 @@ const HELP={
  office:['The office','Money shows where every dollar went. Team is hiring, moods and the register. Plan is next month’s forecast. Investors trade cash for a share of your company.'],
  goals:['Goals','Your chapter goals and today’s challenge. Nothing here is timed, so go at your own pace.'],
  news:['Your phone','Texts, posts and gossip on top. Clap back if you want: it can bring people in. Below that is everything that happened, newest first.']};
-function helpModal(){const h=HELP[panelTab||'city'];sheet(`<div class="said"><span class="tm">TM</span><span><b>${h[0]}</b><br>${h[1]}</span></div><button class="btn wide" data-act="tourAgain">Show me around again</button><button class="btn wide" data-act="howWin">How do I win?</button><button class="btn pri wide" data-act="ok">Got it</button>`)}
+function helpModal(){const h=HELP[panelTab||'city'];sheet(`<div class="said"><span class="tm">TP</span><span><b>${h[0]}</b><br>${h[1]}</span></div><button class="btn wide" data-act="tourAgain">Show me around again</button><button class="btn wide" data-act="howWin">How do I win?</button><button class="btn pri wide" data-act="ok">Got it</button>`)}
 
 /* ---------------- your mini ---------------- */
 let MK=null,ME={};
@@ -1367,7 +1369,7 @@ const GEN=[['m','Male'],['f','Female'],['x','Non-binary']],START={m:{hair:'fade'
 const they=()=>({m:['he','him','his'],f:['she','her','her']})[S&&S.mini&&S.mini.g]||['they','them','their'];
 const MKT=[['body','Body'],['hair','Hair'],['fit','Outfit'],['acc','Extras']];
 function openMaker(m,say,done){MK={m:JSON.parse(JSON.stringify(m)),tab:'body',say,done,n:0};rushOn=true;
- $('maker').innerHTML=`<div id="mkS"><div class="said say"><span class="tm">TM</span><span>${say}</span></div><button id="mkR" data-act="mkRand" aria-label="Surprise me">🎲</button></div>
+ $('maker').innerHTML=`<div id="mkS"><div class="said say"><span class="tm">TP</span><span>${say}</span></div><button id="mkR" data-act="mkRand" aria-label="Surprise me">🎲</button></div>
  <div id="mkP"><div class="seg gseg" id="mkG"></div><div class="seg" id="mkT"></div><div class="sws" id="mkC"></div><div id="mkO"></div><button class="btn pri wide" id="mkDone" data-act="mkDone" style="font-size:17px;padding:13px;flex:none">That’s me</button></div>`;
  $('maker').classList.add('on');makerTab('body');setTimeout(()=>{const y=$('mkS')&&$('mkS').querySelector('.say');if(y)y.classList.add('off')},4000)}
 async function makerShow(){const k=++MK.n,mk=MK;try{const c=await MINI.draw(MK.m,{scale:2});if(MK!==mk||k!==MK.n)return;const o=$('mkS').querySelector('canvas');if(o)o.remove();$('mkS').appendChild(c)}catch(e){toast('The art is still loading. Check your connection.','err')}}
@@ -1390,9 +1392,9 @@ async function refreshMe(){const s=S;if(!s||!MINI.ok(s.mini)){ME={};return}const
 const youRow=()=>ME.url?`<div class="you"><img src="${ME.url}" alt=""><span>${esc(S.founder)}, what’s the move?</span></div>`:'';
 /* friends coming back after the update */
 function updateHello(){S.flags.told1=1;S.mini=MINI.messy();refreshMe();
- modalQ.unshift(()=>sheet(`<div class="said"><span class="tm">TM</span><span><b>Now that you got your lace laid down, here’s the tea you missed ☕</b></span></div><p style="color:#fff;font-weight:700">Hey girl hey! Here’s the tea on Update 1</p>
+ modalQ.unshift(()=>sheet(`<div class="said"><span class="tm">TP</span><span><b>Now that you got your lace laid down, here’s the tea you missed ☕</b></span></div><p style="color:#fff;font-weight:700">Hey girl hey! Here’s the tea on Update 1</p>
   <ul class="steps">${[['Taxes','Uncle Sam got me! They start today, and nobody owes for the past. File at the county building.'],['Rivals','Every business type has one now. Tap their building to scheme.'],['Fraud and skimming','Some new hires have sticky fingers. Watch the register in Office, Team.'],['Upgrades and seasons','Better signs, patios, busy weeks and slow ones. All in the Shop tab.'],['Daily challenges','One small goal a day for a little cash, in Goals.'],['Chapter 2','New goals, and you can buy your building.'],['The ? button','Next to your cash. I’m always there.']].map(([a,b])=>`<li><div><b>${a}</b><small>${b}</small></div></li>`).join('')}</ul><button class="btn pri wide" data-act="ok">Let’s get back to it</button>`));
- sheet(`<div class="said"><span class="tm" style="width:64px;height:64px;font-size:24px">TM</span><span style="font-size:18px"><b>Girl! You look a mess… let’s get you fixed up.</b></span></div><button class="btn pri wide" data-act="upFix">Fix me up</button><button class="btn wide" data-act="ok">Later</button>`)}
+ sheet(`<div class="said"><span class="tm" style="width:64px;height:64px;font-size:24px">TP</span><span style="font-size:18px"><b>Girl! You look a mess… let’s get you fixed up.</b></span></div><button class="btn pri wide" data-act="upFix">Fix me up</button><button class="btn wide" data-act="ok">Later</button>`)}
 
 /* ---------------- backup codes and feedback ---------------- */
 const b64=u=>{let o='';for(let i=0;i<u.length;i+=8192)o+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(o)},unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
@@ -1404,7 +1406,7 @@ async function readCode(t){t=t.replace(/\s+/g,'');const m=/^WSM([01])\.(.+)$/.ex
 function codeModal(){sheet('<h2>Your save code</h2><p>This is your whole game. Paste it anywhere you open me, like your Home Screen icon or a new phone, and you’re right back where you left off.</p><textarea class="code" id="codeT" readonly>One second…</textarea><button class="btn pri wide" data-act="codeCopy">Copy the code</button><button class="btn wide" data-act="ok">Done</button>');makeCode().then(c=>{if($('codeT'))$('codeT').value=c})}
 // phones give Safari, the Home Screen icon and links inside other apps their own separate saves, so a missing game is usually just somewhere else
 const isApp=()=>matchMedia('(display-mode: standalone)').matches||!!navigator.standalone;
-function findModal(){const app=isApp();sheet(`<div class="said"><span class="tm">TM</span><span><b>Don’t panic! Your game isn’t here, but that doesn’t mean it’s gone.</b></span></div>
+function findModal(){const app=isApp();sheet(`<div class="said"><span class="tm">TP</span><span><b>Don’t panic! Your game isn’t here, but that doesn’t mean it’s gone.</b></span></div>
  <p>Your phone keeps a separate save in each place you open me: Safari, Chrome, the Home Screen icon, and links tapped inside other apps.</p>
  <ul class="steps">${(app?['Open the browser where you were playing, like Safari','Go to <b>wall-street-mogul.vercel.app</b>. Your game should be there','In Office, tap ⚙︎, then <b>Move or back up my game</b>, and copy the code','Come back here and paste it']:['Used the <b>Home Screen icon</b>? Open that instead of this page','Used <b>Safari or Chrome</b>? Open it yourself and type <b>wall-street-mogul.vercel.app</b>','Don’t delete the icon or clear your browser data until you find it']).map((t,i)=>`<li><span class="ck">${i+1}</span><div>${t}</div></li>`).join('')}</ul>
  <button class="btn pri wide" data-act="codeIn">I have a save code</button><button class="btn wide" data-act="ok">Start a new game</button>`)}
@@ -1413,7 +1415,7 @@ async function restoreCode(){const t=$('codeIn').value;const n=SLOTS.find(slotEm
  let raw;try{raw=await readCode(t)}catch(e){restoreModal(e.message);$('codeIn').value=t;return}
  if(!store.set(keyOf(n),raw))return restoreModal('This phone is out of space for saves.');$('setup').classList.remove('on');if(!playSlot(n))return savesModal('It’s in there, but it won’t open right now.');toast('Welcome back. Everything’s here.','good')}
 const copy=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();return ok}};
-async function feedback(){const t=($('fbT').value||'').trim();if(!t)return $('fbT').focus();const msg=`Wall Street Mogul feedback: ${t}\n(${W.DIFF[S.diff].label}, ${S.style}, day ${Math.floor(S.t/24)+1}, ${$m(S.cash)}, ${S.shops.length} shop${S.shops.length===1?'':'s'}, Update 1)`;
+async function feedback(){const t=($('fbT').value||'').trim();if(!t)return $('fbT').focus();const msg=`Wall Street Mogul feedback: ${t}\n(${W.DIFF[S.diff].label}, ${S.style}, day ${Math.floor(S.t/24)+1}, ${$m(S.cash)}, ${S.shops.length} shop${S.shops.length===1?'':'s'}, Update 2)`;
  try{if(navigator.share){await navigator.share({text:msg});return doneModal()}}catch(e){if(e.name==='AbortError')return}
  const ok=await copy(msg);sheet(`<h2>${ok?'Copied!':'Almost'}</h2><p>${ok?'Paste it in a text to Chris. He reads all of it, and he will have opinions.':'Your phone blocked copying. Take a screenshot and send it to Chris.'}</p><button class="btn pri wide" data-act="ok">Done</button>`)}
 
@@ -1465,9 +1467,9 @@ const SU={founder:'',name:'Slice of Me',diff:'n',style:'story'};
 function showSetup(at){
  if(at!=null)SU.at=at;SU.at=SU.at||0;const any=SLOTS.some(n=>!slotEmpty(n));
  const opt=(k,v,e,t,d)=>`<button class="${SU[k]===v?'on':''}" data-su="${k}" data-v="${v}"><span class="e">${e}</span><span><b>${t}</b><small>${d}</small></span></button>`;
- const said=t=>`<div class="said"><span class="tm">TM</span><span>${t}</span></div>`,next='<button class="btn pri wide" id="suNext" style="font-size:18px;padding:15px;margin-top:6px">Next</button>';
+ const said=t=>`<div class="said"><span class="tm">TP</span><span>${t}</span></div>`,next='<button class="btn pri wide" id="suNext" style="font-size:18px;padding:15px;margin-top:6px">Next</button>';
  const step=[()=>`<div><p class="tag">A business tycoon game</p><h1>Wall Street<br>Mogul</h1></div>
-  ${said(any?'Another empire? I love a serial entrepreneur. How do you want to play this one?':'Hey! Welcome to FinanceTok with Tax Mamí Chris! First question: do you want a story, or do you want to be left alone with a city and a bank account?')}
+  ${said(any?'Another empire? I love a serial entrepreneur. How do you want to play this one?':'Hey! Welcome to FinanceTok with Tax Papí Chris! First question: do you want a story, or do you want to be left alone with a city and a bank account?')}
   <div class="pick">${opt('style','story','📖','Story','Chapters, goals, rivals and rewards. Best for your first game.')}
   ${opt('style','sandbox','🏙️','Sandbox','No script. Just you, the city and your bank account.')}</div>${next}<button class="btn wide" id="suCode">${any?"I have a save code":"Already playing? Find my game"}</button>`,
  ()=>`<h1 style="font-size:27px">Pick your mode</h1>${said('Never played these? Brain Rot. Want a challenge? Finance Bro. Can’t decide? Normal, like the rest of us. It’s locked in for this save, so choose with your chest.')}
@@ -1506,14 +1508,14 @@ function startGame(mini){
 /* ---------------- boot ---------------- */
 // Clears everything on screen that belongs to one game, so nothing leaks into the next save.
 function resetUI(){
- tipNow=null;hideTapme();MO.t=0;MO.next=24;$('ping').classList.remove('on');hideBubble();$('feed').classList.remove('on');MK=null;$('maker').classList.remove('on');
- modalQ.length=0;modalOpen=false;$('modal').classList.remove('on');R=null;rushOn=false;$('rush').classList.remove('on');CHASE.stop();
+ tipNow=null;cheerNow=null;hideTapme();MO.t=0;MO.next=24;$('ping').classList.remove('on');hideBubble();$('feed').classList.remove('on');MK=null;$('maker').classList.remove('on');
+ modalQ.length=0;modalOpen=false;$('modal').classList.remove('on');R=null;rushOn=false;$('rush').classList.remove('on');CHASE.stop();GAMES.stop();
  PLAN={};PITCH=null;OFFER=null;shopSel=null;sel=null;floats=[];acc=0;offMain='money';offTab='pl';OPENTYPE='pizza';$('sheet').innerHTML='';
  panelTab=null;$('panel').classList.remove('on');$('card').classList.remove('on');$('toasts').innerHTML='';$('dotNews').classList.remove('on');
  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab==='city'));
 }
 function boot(){
- GW=S.city.W;GH=S.city.H;buildGround();makeCars();resize();
+ GW=S.city.W;GH=S.city.H;seasonLook();buildGround();makeCars();resize();
  const z=Math.min(1.5,Math.max(1.0,innerWidth/400));
  if(S.shops.length)centerOn(S.shops[0].x,S.shops[0].y,z);else centerOn(4.5,4.5,z);
  hud();
@@ -1529,6 +1531,141 @@ function catchUp(sec){
 
 
 
+/* ================= Update 2 screens ================= */
+const TEST=()=>false,br_=()=>S.diff==='br',M_=(b,n,f)=>S.diff==='br'?b:S.diff==='n'?n:f;
+const tmSay=(t,add)=>`<div class="said"><span class="tm">TP</span><span><b>${t}</b>${add?`<br><small style="color:#7a5f78;font-weight:600">${add}</small>`:''}</span></div>`;
+// what's new, once, the first time an older game opens in this update. Chris's words
+function newsModal(){const own=S.shops.filter(s=>s.own).length,inv=W.backers(S).length;sheet(`${tmSay('welcome back! While you were away new legislation got passed:')}<p class="quote">E-commerce business just got approved!</p><p class="quote">But with good comes the bad, we now have property taxes so if you already own some buildings...good luck</p>
+ <ul class="steps">${[['New business',`Open an <b>online store</b>. Buy the stock, run the ads, pack the boxes.`],['New money','Online orders, pop-ups in the park, private parties and brands who want space in your store.'],own?['Your building'+(own>1?'s':''),`Still yours. Property tax starts this month, nothing for the months before. And when something breaks, that’s YOU now.`]:['Buying a building','You need a full year open and a real down payment.'],inv?['Your investors','They keep the deal you signed. New ones want more.']:['Investors','They take a real piece now.'],['Tax time','Sort your receipts and pick who files. Choose carefully.'],['The city','Snow, fall leaves and blossoms.']].map(([a,b])=>`<li><span class="ck">✓</span><div><b>${a}</b><small>${b}</small></div></li>`).join('')}</ul><button class="btn pri wide" data-act="ok">Let’s see it</button>`)}
+// small wins get a line from Tax Papí
+const CHEER={S1:'Look at this place! I almost didn’t come in. I thought it was expensive.',S2:'You can LEAVE now. Go outside. Tell me what it’s like.',S3:'Money from two places? Mmhmmm.',S3b:'There’s a kombucha tap and a man on a call. He’s always on a call.',S4:'looks like you’re moving on up! To the east side!!',S5:{br:'Three good months in a row. Somebody’s getting their nails done.',n:'You kept money three months in a row. That’s a business.',fb:'First profitable quarter. Frame the P&L.'},S6:'You owe them NOTHING. Block the number.',S7:'Two of them! Which one’s your favorite? You have to say it.'};
+let cheerNow=null;
+
+/* owning the building */
+function wearBox(s){const f=s.fix;if(!f)return '';const B=W.BREAKS[f.k],c=W.fixCost(S,s),left=f.until?Math.max(1,Math.ceil((f.until-S.t)/24)):0;
+ return `<div class="sec warnbox"><h4>${esc(B[0])}</h4><div class="row"><img src="art/mg/tools.webp" alt="" style="width:54px"><div class="lab"><b>${f.until?`Getting fixed · ${left} day${left>1?'s':''} left`:f.worse?'It got worse':'Needs fixing'}</b><small>${f.worse?'Half':'About a third'} of your customers stay away, and no rushes until it’s done</small></div></div>${f.until?'':`<div class="btns two">${f.worse?'':`<button class="btn" data-act="fix" data-how="diy" data-id="${s.id}">Do it yourself<br><small>${$m(M_(20,250,450))} in parts. ${M_('Probably fine','Works about half the time','Works 4 in 10 times')}, or it gets worse</small></button>`}<button class="btn pri" data-act="fix" data-how="pro" data-id="${s.id}">Call the repair guy<br><small>${$m(c)}. Could take a day, could take weeks</small></button></div>`}</div>`}
+function buildingBox(s){
+ if(s.type==='ecom')return '';
+ if(s.own){const l=S.loans.find(l=>l.mort===s.id),mo=W.ptMonth(S,s),pt=s.pt||0,pre=s.pre||0,ways=[['m','Monthly','comes out by itself'],...(l?[['esc','With the mortgage','the bank pays it']]:[]),['q','Every 3 months','you pay it'],['y','All at once','you pay it']];
+  return `<div class="sec"><h4>Your building</h4><div class="row"><div class="lab"><b>You own it</b><small>Worth ${$m(s.val||s.own)} now. You paid ${$m(s.own)}. ${l?`Mortgage ${$m(l.pmt)}/mo, ${$m(l.bal)} left`:'Paid off'}</small></div></div>
+  <div class="lines" style="margin-top:8px"><div><span>Property tax</span><b>${$m(mo)}/mo</b></div>${pt>.5?`<div><span>You owe right now</span><b class="neg">${$m(pt)}</b></div>`:''}${pre>.5?`<div><span>Paid ahead</span><b class="pos">${$m(pre)}</b></div>`:''}</div>
+  ${br_()?'<p class="note">It pays itself.</p>':`<p class="note">It has to be at $0 by the end of December${fbro()?', or it’s a penalty, interest and then a lien':', or there’s a penalty'}. The city looks at your building every January, and the number changes with what it’s worth.</p><div class="seg wrap">${ways.map(([k,a,b])=>`<button class="${s.payT===k?'on':''}" data-act="payT" data-k="${k}" data-id="${s.id}">${a}<small>${b}</small></button>`).join('')}</div><div class="btns two" style="margin-top:8px">${pt>.5?`<button class="btn pri" data-act="ptPay" data-id="${s.id}">Pay ${$m(pt)}</button>`:''}<button class="btn" data-act="ptAhead" data-id="${s.id}">Pay the rest of the year · ${$m(mo*(12-(W.clock(S).month+1)%12))}</button></div>`}</div>`}
+ const q=W.buildingTerms(S,s),yr=S.months.length>=12;
+ return `<div class="sec"><h4>Own the building</h4>${!yr?`<p class="note" style="margin:0">You want to BUY it? You just learned where the light switch is. Come back after a full year. (${12-S.months.length} month${12-S.months.length===1?'':'s'} to go)</p>`:!W.canBuy(S)?'<p class="note" style="margin:0">Finish Chapter 1 first. The bank wants to see you last a month.</p>':`<div class="lines"><div><span>Price</span><b>${$m(q.price)}</b></div><div><span>Down payment (${Math.round(100*q.down/q.price)}%)${q.closing?' and closing costs':''}</span><b>${$m(q.down+q.closing)}</b></div><div><span>Mortgage</span><b>${$m(q.pmt)}/mo for 25 years</b></div><div><span>Property tax</span><b>${$m(q.tax)}/mo</b></div>${fbro()?`<div><span>Coverage (bank wants ${q.needs}x)</span><b class="${q.cover>=q.needs?'pos':'neg'}">${q.cover.toFixed(2)}x</b></div>`:''}</div><p class="note">No more ${$m(s.rent)} rent. But repairs are yours, and so is the tax bill.</p><button class="btn pri wide" style="margin-top:8px" data-act="buyBldg" data-id="${s.id}">Ask the bank</button>`}</div>`}
+
+/* side money */
+function sideBox(s){
+ if(s.type==='ecom')return '';const T=W.T_(s),o=s.on,O=W.ONLINE,out=[];
+ if(s.type!=='bar'){const w=W.popWait(S,s);out.push(`<div class="row"><img src="art/mg/clip.webp" alt="" style="width:44px"><div class="lab"><b>Pop-up in the park</b><small>${$m(W.POPUP.fee[S.diff])} for the spot. ${s.away?'You’re out there today':s.emps.length?'Your crew runs the shop while you’re out':'Nobody else works here, so the shop stays closed that day'}</small></div><button class="btn sm" data-act="popAsk" data-id="${s.id}" ${w>0||s.away||s.fix?'disabled':''}>${w>0?`${w} day${w>1?'s':''}`:'Go'}</button></div>`);
+  out.push(o?`<div class="toggle"><div class="lab"><b>Online orders</b><small>${o.on?'Taking orders':'Off'} · ${o.last?`last month ${num(o.last.n)} orders, ${o.last.rev-o.last.cost>=0?'made':'lost'} ${$m(Math.abs(o.last.rev-o.last.cost))}`:'first month, still finding you'}${o.rank<.7?' · the app forgot about you':''}</small></div><button class="sw ${o.on?'on':''}" data-act="onTgl" data-id="${s.id}" aria-label="Online orders"></button></div><p class="note" style="margin-top:0">${s.type==='boutique'?'Shopifly':'DoorDish'} keeps ${Math.round(O.cut[S.diff]*100)}% and charges ${$m(O.fee[S.diff])} a month. ${s.type==='boutique'?'Some of it comes back, and you pay the shipping.':'If you’re too busy, orders run late and your stars drop.'}${br_()?'':` So far: ${o.tot>=0?'up':'down'} ${$m(Math.abs(o.tot))}.`}</p>`
+   :`<div class="row"><img src="art/mg/phone.webp" alt="" style="width:30px;margin:0 7px"><div class="lab"><b>Online orders</b><small>${M_('Orders come to your phone. So do problems','It costs a lot now and pays you back later. Later is about three months','Setup, a monthly fee and a cut of every order. Expect to lose money first')}</small></div><button class="btn sm" data-act="onStart" data-id="${s.id}">${$m(O.setup[S.diff])}</button></div>`)}
+ else out.push(`<div class="row"><img src="art/mg/clip.webp" alt="" style="width:44px"><div class="lab"><b>Private parties</b><small>${W.stars(s)>=2?'People will ask to book the bar. The money’s guaranteed, but your regulars can’t get in that night':'Get to 2★ and people start asking to book the whole bar'}${s.booked?'. Booked tonight':''}</small></div></div>`);
+ if(s.brand)out.push(`<div class="row"><img src="art/mg/boxt.webp" alt="" style="width:44px"><div class="lab"><b>${s.brand.k==='corner'?'A brand rents your corner':'You sell a brand’s stuff for a cut'}</b><small>About ${$m(s.brand.pay)} a month · ${Math.max(1,Math.ceil((s.brand.until-S.t)/720))} months left</small></div></div>`);
+ if(s.type==='boutique'&&!S.shops.some(x=>x.host===s.id))out.push(`<div class="row"><img src="art/rush/boxed.webp" alt="" style="width:44px"><div class="lab"><b>Ship from the back room</b><small>Start an online store out of here. No rent, no extra manager, not much room</small></div><button class="btn sm" data-act="backAsk" data-id="${s.id}">${$m(W.buildout(S,'ecom','back'))}</button></div>`);
+ return `<div class="sec"><h4>Other ways to make money</h4>${out.join('')}</div>`}
+let POPSZ=1;
+function popModal(id){const s=S.shops.find(x=>x.id===id),q=W.qualOf(s).cogs,food=s.type==='pizza';sheet(`<h2>Pop-up in the park</h2><p>How much are you bringing?</p><div class="seg wrap">${W.POPUP.size.map((z,i)=>`<button class="${i===POPSZ?'on':''}" data-act="popSz" data-i="${i}" data-id="${id}">${z[0]}<small>${num(W.popUnits(S,s,i))} ${food?'pizzas':'pieces'}</small></button>`).join('')}</div>
+ <div class="lines"><div><span>The spot</span><b>${$m(W.POPUP.fee[S.diff])}</b></div>${food?`<div><span>Making the food</span><b>${$m(W.popUnits(S,s,POPSZ)*q)}</b></div>`:''}</div><p class="note">${food?'Whatever you don’t sell goes in the trash.':'Whatever you don’t sell comes back. Some of it comes back with a footprint on it.'}${s.emps.length?'':' Nobody’s at the shop, so it stays closed all day.'}</p>
+ <button class="btn pri wide" data-act="popGo" data-id="${id}">Call out to the crowd</button><button class="btn wide" data-act="popSkip" data-id="${id}">Just stand there<small style="display:block;font-weight:500;color:var(--dim)">You’ll sell some. Not a lot</small></button><button class="btn wide" data-act="ok">Not today</button>`)}
+function popDone(id,score,skip){const s=S.shops.find(x=>x.id===id);if(!s)return;const r=W.doPopup(S,s,POPSZ,score);save();hud();queueModal(()=>sheet(r.ok?`<h2>${r.c>=0?'+':'−'}${$m(Math.abs(r.c))}</h2>${skip?tmSay('I thought you liked to get to the bag but that’s okay luv!','You stood there. You sold some, but you STOOD there.'):''}<p class="quote">${esc(r.text)}</p><div class="lines"><div><span>${esc(r.wx)}</span><span></span></div><div><span>Sold</span><b>${num(r.sold)} of ${num(r.n)}</b></div></div>${r.empty?`<p class="note">You left with nobody there. ${esc(s.name)} was locked all day.</p>`:''}<button class="btn pri wide" data-act="ok">Pack it up</button>`:`<h2>Not today</h2><p>${esc(r.msg)}</p><button class="btn pri wide" data-act="ok">OK</button>`))}
+
+/* the online store */
+function ecomPanel(s,chips){
+ const T=W.T_(s),P=W.PRODUCTS[s.prod],q=W.qualOf(s),L=W.PLACES[s.place],coming=(s.coming||[]).reduce((a,c)=>a+c.n,0),room=W.roomLeft(s),avg=W.avgUnits(S,s),days=avg?Math.floor((s.stock||0)/avg):99,w=rushWin(s),rs=[50,200,500].filter(n=>n<=Math.max(50,room)),hr=h=>hourStr(h%24);
+ const rush=rushOpen(s)&&(s.stock||0)>5?`<button class="btn pri wide" style="margin-top:10px" data-act="rush" data-id="${s.id}">🔥 ${w.label}! Pack the boxes</button>`:`<p class="note">Pack the boxes yourself at ${T.rush.map(r=>`${r[2].toLowerCase()} (${hr(r[0])}–${hr(r[1])})`).join(' or ')}.</p>`;
+ return `${chips}<div class="sec"><div class="row"><div class="lab"><b style="font-size:18px">${esc(s.name)}</b><small>${T.label} · ${L.name}${s.rent?` · rent ${$m(s.rent)}/mo`:''}</small></div><div class="big" style="font-size:22px">${W.stars(s)}★</div></div>
+  <div class="kpis" style="margin-top:8px"><div class="kpi"><small>Orders today</small><b>${num(s._d||0)}</b></div><div class="kpi"><small>In stock</small><b class="${(s.stock||0)<avg*3?'neg':''}">${num(s.stock||0)}</b></div><div class="kpi"><small>On the way</small><b>${num(coming)}</b></div><div class="kpi"><small>Sent back so far</small><b>${num(s.back||0)}</b></div></div>
+  <p class="note">${!(s.stock||coming)?'You have nothing to sell yet. Buy stock below.':(s.stock||0)<=0&&coming?'The boxes are on the way.':days<4?`About ${days} day${days===1?'':'s'} of stock left. Order more.`:starNote(s)}</p>${rush}</div>
+ <div class="sec"><h4>What you sell</h4><div class="seg wrap">${Object.entries(W.PRODUCTS).map(([k,p])=>`<button class="${s.prod===k?'on':''}" data-act="prod" data-k="${k}" data-id="${s.id}">${p.name}<small>${Math.round(p.ret*100)}% come back</small></button>`).join('')}</div><p class="note">${P.note}</p>
+  <div class="row"><div class="lab">Price<small>Most people pay about ${$m(T.ref)}</small></div><div class="step"><button data-act="price" data-d="-1" aria-label="Lower price">−</button><b>${$m(s.price)}</b><button data-act="price" data-d="1" aria-label="Raise price">+</button></div></div>
+  <div class="seg" style="margin-top:6px">${T.qual.map((x,i)=>`<button class="${i===s.q?'on':''}" data-act="qual" data-q="${i}">${x.name}<small>${$m(x.cogs)} each</small></button>`).join('')}</div></div>
+ <div class="sec"><h4>Buy stock</h4><p class="note" style="margin-top:0">${M_('Boxes! It reorders by itself too.','You pay now and sell it later. Hopefully.','Cash turns into inventory. It isn’t cash again until it sells.')} Room for ${num(room)} more.</p><div class="btns">${rs.map(n=>`<button class="btn" data-act="stock" data-n="${n}" data-id="${s.id}">${n}<br><small>${$m(n*q.cogs*(n>=500?.9:1))}</small></button>`).join('')||'<p class="note">Full.</p>'}</div></div>
+ <div class="sec"><h4>Ads</h4><div class="row"><div class="lab">${$m(s.adB||0)} a day<small>${br_()?'On autopilot':'This is how people find you. Billed at the end of the month'}</small></div><div class="step"><button data-act="adB" data-d="-20" data-id="${s.id}" aria-label="Less">−</button><b>${$m(s.adB||0)}</b><button data-act="adB" data-d="20" data-id="${s.id}" aria-label="More">+</button></div></div>${fbro()?`<div class="lines" style="margin-top:8px"><div><span>Ad cost per order</span><b>${avg?$m((s.adB||0)/avg):'—'}</b></div><div><span>Sales per ad dollar</span><b>${s.adB&&avg?(avg*s.price/s.adB).toFixed(1)+'x':'—'}</b></div><div><span>Profit per order before ads</span><b>${$m(s.price-q.cogs-5.5)}</b></div><div><span>Inventory turns a year</span><b>${s.stock&&avg?(avg*365/s.stock).toFixed(1):'—'}</b></div></div>`:''}</div>
+ <div class="sec"><h4>Team and equipment</h4><div class="row"><div class="lab">${s.emps.length} ${s.emps.length===1?'person':'people'}${s.founder?' + you':''}<small>${s.emps.map(e=>esc(e.name)).join(', ')||'Just you and the tape gun'}</small></div><button class="btn" data-act="toTeam">Manage</button></div><div class="row"><div class="lab">${T.gear} level ${s.oven+1} of 3<small>Each upgrade: 35% ${T.gearNote}</small></div>${s.oven<2?`<button class="btn" data-act="oven">Upgrade ${$m(W.gearCost(s))}</button>`:'<b>Max</b>'}</div></div>
+ ${seasonBox(s)}${upgradeBox(s)}<div class="sec"><h4>This store</h4><button class="btn wide" data-act="renameShop">Rename it</button><button class="btn danger wide" style="margin-top:8px" data-act="closeAsk">Close it</button></div>`}
+
+/* office */
+function officeBox(){if(!S.shops.length)return '';const n=S.office||0,O=W.OFFICE,x=O[n+1];return `<div class="sec"><h4>Your office</h4><div class="row"><div class="lab"><b>${O[n].name}</b><small>${n===0?'You’re on a milk crate':n===1?`${$m(O[1].mo[S.diff])} a month. Interviews cost half`:`${$m(O[2].mo[S.diff])} a month. It has a door. It’s YOUR door`}</small></div></div>${x?`<button class="btn wide" style="margin-top:8px" data-act="office">Move into ${n?'your own office':'a coworking space'} · ${$m(x.up[S.diff])}<br><small style="font-weight:500;color:var(--dim)">Then ${$m(x.mo[S.diff])} a month. Managers work faster, and investors take you more seriously</small></button>`:''}</div>`}
+
+/* investors */
+function invPanel2(){
+ const cap=S.cap||[{who:S.founder,pct:1}],D=W.DEAL[S.diff],val=W.worth(S),fb=fbro();
+ const cards=S.inv.met.map(k=>{const I=W.INVESTORS[k],cool=S.inv.cool[k]>S.t,d=Math.ceil((S.inv.cool[k]-S.t)/24),p=W.canPitch(S,k),ini=I.name.split(' ').map(w=>w[0]).join('').slice(0,2),looked=(S.inv.look||{})[k],inn=cap.find(c=>c.k===k||c.who===I.name),m=W.invMood(S,k);
+  return `<div class="sec"><div class="inv"><span class="av" style="background:${I.color}">${esc(ini)}</span><div style="flex:1"><b>${esc(I.name)}</b><small style="display:block;color:var(--dim)">${esc(I.role)}</small><p class="note" style="margin-top:4px">${esc(I.bio)}</p>${inn?`<p class="note" style="color:var(--gold)">Owns ${(inn.pct*100).toFixed(1)}%. ${m>=75?'Happy with you':m>=45?'Fine with you':'NOT happy with you'}${inn.got?`. You’ve paid them ${$m(inn.got)}`:''}</p>`:''}${looked?`<p class="note" style="color:${looked===2?'var(--bad)':'var(--money)'}">${looked===2?'Last three owners they funded don’t own anything now.':'Pays people back, and their ex still likes them. Rare.'}</p>`:''}</div></div>
+  <div class="btns two" style="margin-top:8px"><button class="btn ${cool||!p.ok?'':'pri'}" data-act="pitch" data-k="${k}" ${cool||!p.ok?'disabled':''}>${!p.ok?esc(p.msg):cool?`Follow up in ${d} day${d===1?'':'s'}`:'Pitch'}</button>${looked||br_()?'':`<button class="btn" data-act="look2" data-k="${k}">Look into them · ${$m(D.look)}</button>`}</div></div>`}).join('');
+ return `<div class="sec"><h4>${fb?'Cap table':'Who owns your business'}</h4><table class="fs">${cap.map(c=>`<tr><td>${esc(c.who)}</td><td>${(c.pct*100).toFixed(1)}%</td></tr>`).join('')}</table><p class="note">${W.mine(S)<.5?'<b style="color:var(--bad)">Uh huh. It’s their shop and you work there.</b> You sold more than half, so they get the last word.':fb?`Worth about ${$m(val)} on trailing earnings. Nobody takes less than ${Math.round(D.min*100)}%, and they get that share of every profitable month.`:`Your business is worth about <b>${$m(val)}</b>. Nobody takes less than ${Math.round(D.min*100)}% of it, and they get that share of every good month.`}</p></div>
+ ${cards}<div class="sec"><p style="margin:0">Meet more investors at a networking dinner in Clarendon.</p><button class="btn wide" style="margin-top:8px" data-act="network">Go to a networking dinner · $250</button></div>`}
+function termModal(note){const o=OFFER,I=W.INVESTORS[o.k],me=W.mine(S)*(1-o.pct);sheet(`<h2>${fbro()?'Term sheet from':'An offer from'} ${esc(I.name)}</h2>${note?`<p class="quote">${esc(note)}</p>`:''}${o.smell?'<p class="note" style="color:var(--bad)">“Your numbers have a smell. Same money, bigger slice.”</p>':''}
+ <div class="lines"><div><span>They give you</span><b>${$m(o.amt)}</b></div><div class="t"><span>They get</span><span>${(o.pct*100).toFixed(1)}%</span></div>${fbro()?`<div><span>Pre-money valuation</span><span>${$m(o.pre)}</span></div><div><span>Post-money valuation</span><span>${$m(o.pre+o.amt)}</span></div>`:''}<div><span>You’d own after</span><span class="${me<.5?'neg':''}">${(me*100).toFixed(1)}%</span></div></div>
+ <p class="note">${br_()?`They give you ${$m(o.amt)} and get ${Math.round(o.pct*100)}% of your shop. Like roommates, with money.`:`They also get ${Math.round(o.pct*100)}% of what you keep, every good month, and they’ll want meetings.`}${me<.5?' <b style="color:var(--bad)">You’d own less than half. They’d get the last word.</b>':''}</p>
+ <button class="btn pri wide" data-act="termAccept">Accept and sign</button>${o.counters<2?'<button class="btn wide" data-act="termCounter" data-k="val">Ask for a smaller slice</button><button class="btn wide" data-act="termCounter" data-k="amt">Ask for more money</button>':''}<button class="btn wide" data-act="termWalk">Walk away</button>`)}
+
+/* tax time */
+const PREPS=['diy','hood','papi','rick'];
+function prepCards(b){const cur=S.tax.prep;return PREPS.map(k=>{const p=W.PREP[k],on=cur===k,fee=k==='rick'?`$50 + 15% of what he saves you`:$m(p.fee[S.diff]);return `<button class="opt prep ${on?'on':''}" data-act="prepPick" data-k="${k}" data-id="${b?b.id:''}"><b>${esc(p.name)}</b> <small>${esc(p.role)}</small><em>${fee}</em><small class="q">${esc(p.say)}</small><small>${esc(p.note[S.diff])}</small></button>`}).join('')}
+function countyModal(){
+ const fb=fbro(),lien=S.L.lien||0,intro=S.flags.county?'':'<p class="quote">Welcome to the county. We collect the taxes, handle the permits and build out for new residents.</p>';S.flags.county=1;
+ if(br_()){const auto=S.tax.prep==='auto';return sheet(`<h2>County building</h2>${intro}<p>Your auto-filer handles every tax bill. You’ve got better things to do, like watching your show.</p><div class="toggle"><div class="lab">Let the auto-filer get creative<small>Pays 30% less. Sometimes somebody notices</small></div><button class="sw ${S.tax.fudge?'on':''}" data-act="taxFudge" aria-label="Creative filing"></button></div><h4 style="margin:6px 0 0">Or pay somebody better</h4><button class="opt prep ${auto?'on':''}" data-act="prepPick" data-k="auto"><b>The auto-filer</b><em>Free</em><small>It’s fine.</small></button>${prepCards()}<button class="btn pri wide" data-act="ok">Done</button>`)}
+ sheet(`<h2>County building</h2>${intro}${lien>.5?`<div class="sec" style="margin:0"><b style="color:var(--bad)">Lien: ${$m(lien)}</b><p class="note">No loans and no new locations until it’s paid. It grows 1% a month.${S.flags.frozen>S.t?` Your account is frozen for ${Math.ceil((S.flags.frozen-S.t)/24)} more days.`:''}</p><button class="btn danger wide" style="margin-top:8px" data-act="lienPay" ${S.cash<lien?'disabled':''}>Pay ${$m(lien)}</button></div>`:''}
+ ${S.bills.map(b=>`<button class="opt" data-act="taxBill" data-id="${b.id}">${esc(b.label)} · ${$m(W.taxDue(S,b))}<small style="display:block;color:${b.skip?'var(--bad)':'var(--dim)'};font-weight:500">${b.skip?`You didn’t pay this. It’s growing. ${b.mo} month${b.mo===1?'':'s'} so far`:`Due in ${daysLeft(b)} days. Tap to file`}</small></button>`).join('')||(lien>.5?'':'<p>Nothing due right now. Look at you, functioning adult.</p>')}
+ <div class="lines">${W.DIFF[S.diff].salesTax?`<div><span>Sales tax you’re holding</span><span>${$m(S.L.stp)}</span></div>`:''}<div><span>Income tax building up</span><span>${$m(S.L.itp)}</span></div>${S.L.nest>.5?`<div><span>Your 401(k) and Grandma’s money, due after December</span><span>${$m(S.L.nest)}</span></div>`:''}</div>
+ <p class="note">${fb?'Sales tax was collected from customers. It was never your money. It’s due every quarter.':'Sales tax is due every three months. Income tax is one bill at the end of the year. Keep some cash aside.'}</p>
+ ${fb?`<h4 style="margin:4px 0 0">Pay income tax</h4><div class="seg">${[['q','Quarterly','Smaller bills, four fees'],['y','Yearly','Keep the cash, 4% penalty']].map(([k,a,c])=>`<button class="${S.tax.plan===k?'on':''}" data-act="taxWhen" data-k="${k}" ${S.tax.ask||S.tax.plan===k?'':'disabled'}>${a}<small>${c}</small></button>`).join('')}</div>`:''}<button class="btn ${S.bills.length?'':'pri'} wide" data-act="ok">${S.bills.length?'Later':'Done'}</button>`)}
+const QS={q1:[()=>'“Did you use the car for anything personal?”','I moved my cousin. Twice.','Never. Not once.'],q2:[()=>`“Was all of ${{pizza:'that food',bar:'those bottles',boutique:'that inventory',ecom:'that stock'}[(S.shops[0]||{}).type||'pizza']} for the business?”`,'Some of it was for my birthday.','Every bit of it.'],q3:[()=>'“Any cash sales that didn’t make it into the register?”','They’re in there now.','What cash?']};
+let FQ=null,FILE=null;
+function fileModal(id){
+ const b=S.bills.find(x=>x.id===id);if(!b)return countyModal();const inc=b.kind==='income'&&!b.skip,due=W.taxDue(S,b),fee=W.prepFee(S,b),rick=inc&&S.tax.prep==='rick',slide=!inc||S.tax.prep==='diy',late=inc&&W.lateFor(S,b);FILE={id,pct:100};
+ sheet(`<h2>${esc(b.label)}</h2>${b.skip&&!S.tips.dodge?(S.tips.dodge=1,tmSay('you’re really giving it to Uncle Sam! Better hope he doesn’t come back for you',fbro()?'Not filing costs 5% a month, up to 25%.':'It grows every month.')):''}
+ ${inc?`<div class="sec boxsec" style="margin:0"><div class="row"><img src="art/mg/shoebox.webp" alt="" style="width:62px"><div class="lab"><b>${S.box?`Your shoebox: ${Math.round(S.box.q*100)}% sorted right`:'A year of receipts in a shoebox'}</b><small>${S.box?(S.box.f?`${S.box.f} personal thing${S.box.f>1?'s':''} in there as business`:'Clean'):'Sort it and your bill goes down. Skip it and you miss things'}</small></div>${S.box?'':`<button class="btn sm pri" data-act="boxGo" data-id="${id}">Sort it</button>`}</div></div><h4 style="margin:4px 0 0">Who’s doing your taxes?</h4>${prepCards(b)}${late?'<p class="note" style="color:var(--gold)">“It’s the last week and you’re calling me NOW? I have a chair. It’s in the hallway.” You’re paying for an extension.</p>':''}`:''}
+ <div class="lines"><div><span>${inc?'You owe, after what they found':'The correct amount'}</span><b>${$m(due)}</b></div>${fee&&!rick?`<div><span>${esc(W.PREP[S.tax.prep].name)}${inc&&!S.box&&S.tax.prep!=='diy'?', plus sorting your box':''}</span><span>${$m(fee)}</span></div>`:''}<div class="t"><span>You’re paying</span><span id="taxPay">${rick?'Rick says “way less”':$m(due+fee)}</span></div></div>
+ ${slide?`<input type="range" id="taxR" min="50" max="110" step="5" value="100" aria-label="How much to pay"><p class="note" id="taxNote" style="margin:0;min-height:34px"></p>`:''}
+ <button class="btn pri wide" data-act="taxFile" id="taxGo">${rick?'Let Rick handle it':'File and pay'}</button>${b.kind!=='sales'?`<button class="btn wide" data-act="taxPlan">Pay in 12 pieces at ${fbro()?9:8}%</button>`:''}${b.skip?'':`<button class="btn wide" data-act="taxSkip" data-id="${id}">Don’t pay it</button>`}<button class="btn wide" data-act="county">Back</button>`);
+ const R=$('taxR');if(!R)return;const upd=()=>{const pct=+R.value,pay=due*pct/100,risk=W.auditRisk(S,b,pay),col=pct<100?'var(--bad)':'var(--money)';FILE.pct=pct;R.style.accentColor=col;$('taxPay').textContent=$m(pay+fee);$('taxPay').style.color=col;$('taxNote').textContent=pct===100?'The whole amount. Sleep like a baby.':pct>100?'More than you owe. Generous. Weird, but generous.':`You’re keeping ${$m(due-pay)} that isn’t yours. ${fbro()?'Rare to get caught. Brutal when you do.':'About a 1 in 4 chance they notice.'}`;$('taxGo').textContent=pct<100?`File it for ${$m(pay)} 🤫`:`File and pay ${$m(pay+fee)}`};R.oninput=upd;upd()}
+function doFile(){
+ const b=S.bills.find(x=>x.id===FILE.id);if(!b)return doneModal();const due=W.taxDue(S,b);
+ // on Finance Bro they ask questions first
+ if(fbro()&&b.kind==='income'&&!b.skip&&!FQ&&['hood','papi'].includes(S.tax.prep)){const k=['q1','q2','q3'][Math.floor(Math.random()*3)];FQ={k};const q=QS[k];return sheet(`<div class="who"><span class="av" style="background:#2f855a">${S.tax.prep==='papi'?'TP':'LO'}</span><div><b>${esc(W.PREP[S.tax.prep].name)}</b><small>One question before you sign</small></div></div><p class="quote">${q[0]()}</p><button class="opt" data-act="fqA" data-i="0">${q[1]}</button><button class="opt" data-act="fqA" data-i="1">${q[2]}</button>`)}
+ const pay=due*FILE.pct/100,first=!(S.w&&(S.w.fudge||S.w.skim)),r=W.fileTax(S,b.id,pay);FQ=null;save();hud();
+ if(!r.ok)return sheet(`<h2>Not yet</h2><p class="quote">${esc(r.msg)}</p><button class="btn pri wide" data-act="taxBill" data-id="${b.id}">Back</button>`);
+ if(r.rick)return sheet(`<h2>${r.rick==='gone'?'Where’s Rick?':'Rick did it'}</h2><p class="quote">${r.rick==='good'?'“What did I say! Tell your friends. Don’t tell them my last name.”':r.rick==='mess'?'“So a 6 and a 9 look the same if you’re holding it how I was holding it.”':'The store is a mattress outlet now. They’ve never heard of him.'}</p>${chips(-(r.paid+r.fee),[[`He “found” ${$m(r.saved)}`,true],[r.rick==='good'?'He didn’t sign it':'Your name is on it, not his',null]])}<button class="btn pri wide" data-act="ok">Okay…</button>`);
+ sheet(`<h2>${r.saved>1?'Filed. Ish.':'Filed'}</h2>${r.saved>1&&first?tmSay('Stashing for a rainy day. Refund Rick would love to talk.'):''}<p class="quote">${r.saved>1?`You kept ${$m(r.saved)} that isn’t yours.`:'Paid. Done. Nobody’s mad at you.'}</p>${chips(-(r.paid+(r.fee||0)),r.saved>1?[['Your books are a little off now',false]]:[])}<button class="btn pri wide" data-act="ok">Next</button>`)}
+
+/* going broke */
+function brokeModal(){sheet(`${tmSay('well girl... business has highs and lows but it’s okay getting back on the horse and trying again')}<p>You ran out of money and couldn’t borrow any more. The shop’s closed. What you owed is gone too.</p>${tmSay('wow! When you’re a good small business the community surrounds you')}<p class="quote">Earl started it. He put in $40 and a coupon.</p><div class="big pos" style="text-align:center;font-size:38px">${$m(S.cash)}</div><p class="note">Your regulars want you back. They also found you a space: it’s small, the lights buzz and the rent’s cheap. It’s YOURS. Banks won’t lend to you for 6 months.</p><button class="btn pri wide" data-act="findLease2">Find my new spot</button>`)}
+
+/* ---- small games: practice first, then for real. Skipping always costs a little ---- */
+const MG={door:{n:'Check IDs',i:'id',p:'Check the birthday, check the face, check if they can stand up.',t:['bar']},crowd:{n:'Call out to the crowd',i:'heart',p:'Hearts want to buy. Everybody else wants a free sample and your time.',t:['pizza','boutique']},shoebox:{n:'The Shoebox',i:'shoebox',p:'Business goes right, personal goes left. Your brunch goes LEFT.'},car:{n:'Load the car',i:'boxt',p:'Everything has to fit and the trunk has to close.',t:['ecom']}};
+function playMG(k,type,done,fun){closePanel();sel=null;$('card').classList.remove('on');hideTapme();hideBubble();$('ping').classList.remove('on');rushOn=true;S.played=S.played||{};
+ const go=pr=>GAMES.play(k,{mode:S.diff,type,practice:pr,title:pr?'Practice · '+MG[k].n:MG[k].n,done:(q,x)=>{if(pr){S.played[k]=1;save();queueModal(()=>{rushOn=false;MGNEXT=()=>{rushOn=true;go(false)};sheet(`${tmSay('Okay. That was practice.','That one didn’t count. This one does.')}<button class="btn pri wide" data-act="mgReal">For real</button>`)});return}S.played[k]=(S.played[k]||0)+1;rushOn=false;done(q,x)}});
+ if(!S.played[k]&&!fun){rushOn=false;MGNEXT=()=>{rushOn=true;go(true)};queueModal(()=>sheet(`<h2>${MG[k].n}</h2>${tmSay(MG[k].p,'This one’s practice. No money. Embarrass yourself for free.')}<button class="btn pri wide" data-act="mgReal">Practice round</button>`))}else go(false)}
+let MGNEXT=null;
+// a bonus that fades if you grind it
+const fade=k=>{S.mgLog=(S.mgLog||[]).filter(x=>S.t-x[1]<24*14);const n=S.mgLog.filter(x=>x[0]===k).length;S.mgLog.push([k,S.t]);return 1/(1+.35*Math.max(0,n-1))};
+function doorDue(s){const h=S.t%24;return s.type==='bar'&&(h>=20||h<2)&&S.t-(S.doorAt==null?-999:S.doorAt)>=24*6&&S.t>24*5&&Math.random()<.4}
+function doorNew(s){S.doorAt=S.t;GAMES.preload('door');MO.ds=s;queueModal(()=>sheet(`<h2>There’s a line at the door</h2><p class="quote">It’s long, it’s loud and at least one of them is in high school.</p><button class="opt" data-act="doorGo"><b>Check IDs</b><small style="display:block;color:var(--dim);font-weight:500">Let the right people in and they spend money</small></button><button class="opt" data-act="doorNo">Let the door handle itself<small style="display:block;color:var(--dim);font-weight:500">The door is a door</small></button>`))}
+function doorEnd(s,q,x){const kid=x.skip?Math.random()<M_(.15,.35,.4):x.kids>0,f=fade('door'),r=W.impact(S,s,x.skip?{c:-.05,r:kid?-3:-1}:kid?{r:-3}:{c:.22*q*f,r:q>.8?2:.5});let c=r.c;if(kid){const fine=M_(60,1500,5000);W.fine(S,fine);c-=fine}
+ const t=x.skip?(kid?'You let the door handle itself. A child ordered a chardonnay.':'You let the door handle itself. The door is a door.'):kid?M_('His mom came to get him. She’s fining you.','The Booze Board fined you.','The Booze Board fined you and wrote it in your file.'):q>.8?'Not one kid got in. The bouncer from next door came over to WATCH you.':'You got most of them.';
+ W.note(S,`At the door: ${t}`,kid?'bad':'good');save();hud();queueModal(()=>sheet(`<h2>${kid?'Somebody got in':'Door’s handled'}</h2>${x.skip?tmSay('I thought you liked to get to the bag but that’s okay luv!'):!kid&&q>.6?tmSay('girl I think you meant to bring this to an R rated movie not this adult playground'):''}<p class="quote">${t}</p>${chips(c,r.n)}<button class="btn pri wide" data-act="ok">Next</button>`))}
+function carAsk(s,units){GAMES.preload('car');MO.ds=s;MO.cu=units;queueModal(()=>sheet(`<h2>Pickup’s in ten minutes</h2><p>Everything’s packed. Now it all has to fit in one car.</p><button class="opt" data-act="carGo"><b>Load the car</b><small style="display:block;color:var(--dim);font-weight:500">Fit it all in one trip and save the shipping</small></button><button class="opt" data-act="carNo">Make two trips<small style="display:block;color:var(--dim);font-weight:500">You’ll pay for two trips</small></button>`))}
+function carEnd(s,q,skip){const f=fade('car'),r=W.impact(S,s,skip?{c:-.06}:q>=.99?{c:.16*f,r:1}:q>.75?{c:.05*f}:{c:-.03});save();hud();queueModal(()=>sheet(`<h2>${skip?'Two trips':q>=.99?'One trip. ONE':'Most of it fit'}</h2>${skip?tmSay('I thought you liked to get to the bag but that’s okay luv!'):''}<p class="quote">${skip?'Two trips. You paid for two trips.':q>=.99?'It closed. You leaned on it, but it closed.':'You held a box on your lap the whole way.'}</p>${chips(r.c,r.n)}<button class="btn pri wide" data-act="ok">Next</button>`))}
+/* the Game Room: everything you've unlocked, no money, no boosts */
+function gameRoom(){const T=new Set(S.shops.map(s=>s.type)),P=S.played||{},L=[];for(const s of S.shops)if(!L.some(x=>x[0]==='rush:'+s.type))L.push(['rush:'+s.type,{pizza:'Pizza rush',bar:'Bar rush',boutique:'Styling rush',ecom:'Pack the boxes'}[s.type],{pizza:'art/menu/p_pep.webp',bar:'art/rush/shaker.webp',boutique:'art/menu/gown.webp',ecom:'art/rush/boxed.webp'}[s.type]]);if(S.stats.dash||P.chase)L.push(['chase','The chase','art/chase/me.webp']);for(const k in MG)if(P[k])L.push([k,MG[k].n,`art/mg/${MG[k].i}.webp`]);
+ return `<div class="sec"><h4>Game Room</h4><p class="note" style="margin-top:0">No money in here. Just your pride.</p><div class="room">${L.map(([k,n,i])=>`<button data-act="room" data-k="${k}"><img src="${i}" alt=""><span>${n}</span></button>`).join('')||'<p class="note">Play a game out in the city and it shows up here.</p>'}</div></div>`}
+function roomPlay(k){const back=q=>{rushOn=false;queueModal(()=>sheet(`<h2>${q==null?'That was cute':q>=.99?'Perfect':q>.6?'Not bad':'We don’t have to talk about it'}</h2>${q==null?'':`<div class="big" style="text-align:center;font-size:40px">${Math.round(q*100)}%</div>`}<button class="btn pri wide" data-act="ok">Back</button>`))};closePanel();
+ if(k.startsWith('rush:')){const s=S.shops.find(s=>s.type===k.slice(5));if(s)startRush(s.id,{fun:1});return}
+ if(k==='chase'){rushOn=true;return CHASE.start({look:(S.shops[0]||{}).type||'pizza',mode:S.diff,title:'',done:w=>back(w?1:.3)})}
+ playMG(k,k==='crowd'?(S.shops.find(s=>MG.crowd.t.includes(s.type))||{}).type||'pizza':(S.shops[0]||{}).type||'pizza',back,true)}
+/* how the city looks right now: the pictures swap with the season */
+const LOOKS2=[[11,1,'winter'],[2,3,'bloom'],[4,7,''],[8,10,'fall']];let LOOKNOW='',LOOKIMG={};
+const lookFor=()=>{const m=(2+Math.floor(S.t/720))%12;return m>=11||m<=1?'winter':m<=3?'bloom':m>=8&&m<=10?'fall':''};
+function seasonLook(){if(!S)return;const k=lookFor();if(k===LOOKNOW)return;LOOKNOW=k;const base=LOOKIMG['']||(LOOKIMG['']={b:{...IMG},d:{...DIMG}});if(!k){Object.assign(IMG,base.b);Object.assign(DIMG,base.d);buildGround();return}
+ const L=LOOKIMG[k]||(LOOKIMG[k]={b:{},d:{}}),put=()=>{if(LOOKNOW===k){Object.assign(IMG,base.b,L.b);Object.assign(DIMG,base.d,L.d)}};Object.assign(IMG,base.b);Object.assign(DIMG,base.d);buildGround();
+ for(const n of ART)if(!L.b[n]){const i=new Image();i.onload=()=>{i.mips=[i];try{i.mips=halves(i)}catch(e){}L.b[n]=i;put()};i.src=`art/${k}/${n}.webp`}for(const n of ['tree','cherry'])if(!L.d[n]){const i=new Image();i.onload=()=>{i.mips=[i];try{i.mips=halves(i)}catch(e){}L.d[n]=i;put()};i.src=`art/${k}/dc_${n}.webp`}put()}
+
+
+$('mgQ').onclick=()=>{const g=GAMES.now();if(!g||g.over)return;const o=g.o;GAMES.stop();o.done(g.kind==='shoebox'?.3:.2,{quit:1})};
+function fellNow(){S.fell=0;closePanel();modalQ.length=0;queueModal(brokeModal);save()}
+
 if('serviceWorker' in navigator&&/vercel\.app$|^mogul/.test(location.hostname)){try{navigator.serviceWorker.register('sw.js')}catch(e){}}
 
 // Private dev tools: only on a computer running the game itself, or on a branch preview (…-git-<branch>-…, never main). The live game can't load them: there is no code, tap or link that turns them on.
@@ -1537,7 +1674,7 @@ if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||/^wall-street-mogul-git
 loadArt(()=>{
  $('load').style.display='none';
  const n=activeSlot(),any=SLOTS.some(x=>!slotEmpty(x));
- if(!W.UP||!window.MINI||!window.MOMENTS){$('load').style.display='grid';$('load').textContent='The update is still downloading. Close the game and open it again.';return}
+ if(!(W.UP>=2)||!window.MINI||!window.MOMENTS||!window.GAMES||!window.CHASE||!CHASE.HELP){$('load').style.display='grid';$('load').textContent='The update is still downloading. Close the game and open it again.';return}
  if(!any){showSetup();if(isApp()){modalQ.unshift(()=>findModal());$('modal').style.zIndex=34;nextModal()}}
  else if(slotEmpty(n))queueModal(()=>savesModal('Pick a save to play.'));
  else if(!playSlot(n,true))queueModal(()=>savesModal('Your last game wouldn’t open. Nothing was erased, it’s kept safe below. You can start a new game in an empty slot while we fix it.'));

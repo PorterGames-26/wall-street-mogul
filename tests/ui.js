@@ -17,7 +17,7 @@ test('new player starts in save 1', async p => {
 });
 test('old save upgrades in place with an untouched backup', async p => {
   const raw = fixture('live-1-n-pizza'); await p.start({ [K1]: raw });
-  const s = JSON.parse(await p.get(K1)); assert.strictEqual(s.up, 1); assert.strictEqual(s.name, 'Old pizza');
+  const s = JSON.parse(await p.get(K1)); assert.strictEqual(s.up, 2); assert.strictEqual(s.name, 'Old pizza');
   assert.strictEqual(await p.get('wsm-backup-1-u0'), raw);
 });
 test('unreadable saves are kept, never overwritten', async p => {
