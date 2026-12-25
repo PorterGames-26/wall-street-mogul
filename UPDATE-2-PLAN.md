@@ -480,3 +480,25 @@ Also DRAFT and unconfirmed: the progression ladder (section 3), private-booking 
 3. The progression ladder: keep, add or cut steps?
 4. Finance Bro second-location pacing: keep the Normal rule (1–2 game years) as the guide and make Finance Bro "tight" through money rules only, or set a separate target?
 5. Any DRAFT number above he wants changed.
+
+---
+
+## 15. Chris's answers (Dec 25). These win over anything above.
+
+- **Linda Okafor** is the neighborhood preparer, **Skip's** is Refund Rick's storefront, and investor Linda Park gets renamed (proposed: Vivian Park).
+- **ID check photos** use the existing characters. Chris: "it's just faces on IDs I think it's okay."
+- **Many shops are fine, with real cost.** Chris: "it shouldn't be as easy for players to OWN the buildings without even being one game year in minimum." So nobody can buy a building before one full game year, mortgage or not. No separate second-shop target for Finance Bro.
+- **Investors** can come early, but with "REAL equity takage and not a lot but a reasonable amount of cash especially for new businesses."
+- **Chase:** jump and slide can stay or go. "Whatever makes it less laggy."
+- **County votes are paused** along with Red Tape. "I don't think that whole part of the game is even ready."
+- **Brain Rot** keeps the auto-filer. The preparers are an optional paid upgrade.
+
+**Proposed because of those answers, NOT approved yet**
+- Down payment: Brain Rot 10%, Normal 20%, Finance Bro 30%, plus an income check on Normal and Finance Bro.
+- Most an investor gives a business under one year old: Brain Rot $75K, Normal $40K, Finance Bro $50K. The minimum equity in section 13 still applies.
+- The Chapter 2 investor can make that small early offer. Everyone else waits for the months in section 13.
+- Property tax: 1.65% a year.
+- Crowdfund stays at 60%, with a cheap comeback space, because 60% can't open any normal shop.
+
+**Still open:** the steps to the second shop, the numbers in section 13, and the script (`SCRIPT-U2.md`).
+
