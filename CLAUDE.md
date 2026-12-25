@@ -17,6 +17,13 @@ The current build plan is in `UPDATE-2-PLAN.md`. Read it before starting work. `
 7. **No drawing art in code.** Every picture is an image (Vercel AI Gateway or another image tool). No canvas or CSS shapes standing in for art, no emojis as art, and no falling particles (rain, snow, blowing leaves): Chris says they risk lag.
 8. **Never push half an update to `main`.** Build on a branch, let Chris play the private preview, merge only with his OK.
 
+## How to work with Chris: decide, don't quiz
+
+Chris: "you should be able to make certain decisions and keep the context of certain things with the game." So:
+- **Numbers are Claude's job.** Never send him a table to approve. Finance Bro = look up the real number. Normal = the real number rounded to something fair, with board-game odds. Brain Rot = cheap, automatic, never needs attention. Write the choice and the source in the plan, and tell him the result in a sentence.
+- Before asking anything, check the plan, the voice bank and past answers. If the modes, his rules or common sense answer it, decide and move on.
+- Only ask about: his words (the script), his taste (new art looks), spending money, how saves are stored, and shipping to `main`.
+
 ## The three modes (difficulty)
 
 **The mode decides everything: wording, mini-game difficulty, how much is on screen.** Check every feature against these, in Chris's words:
@@ -75,6 +82,7 @@ Update 2 additions (Chris approved):
 - Business types live in `TYPES` (pizza, bar, boutique), each with its own hours, prices, costs, rush windows and crime factor. Employees are named (`s.emps`) with skill, wage, mood and a quirk.
 - Character style (Chris is picky about this, and right): same look as the city, 2D painted cartoon with bold dark brown outlines, never a 3D/CGI render. Head about one fifth of the height, a natural neck, head and body drawn as one piece by the same hand, all body types. Show Chris a proof before building on it. In `mini.js` + `art/mini/` each person is painted whole (`p_<outfit>_<body>`, bald), and only hair (`h_`) and accessories (`x_`) go on top. Never glue separate heads onto bodies.
 - Tests: `node tests/sim.js` (books), `node tests/saves.js` (old saves in `tests/saves/` upgrade cleanly), `node tests/voice.js` (Chris's lines are word for word), `node tests/ui.js [screenshot folder]` (phone-size UI; `SHARD=0/3`, `1/3`, `2/3` run it in parts side by side).
+- `node tests/robots.js` (robot players, `MODE=br|n|fb` runs one mode; raise `BUILT` when a phase is done so its rules start to count). `dev.js` = private dev tools, loaded only on localhost and branch previews (`tests/ui-dev.js` proves it). `tests/make-fixtures.js` made the `live-2-*` saves once from the live engine; never rerun it on newer code.
 - Testing: write Node scripts that load `engine.js` and simulate months per mode and business type, checking balance-sheet and cash-flow ties. For the UI, drive the page with Playwright at a phone-sized viewport (about 420×860) and look at screenshots.
 - Art: cartoon isometric blocks generated with Vercel AI Gateway (`bfl/flux-3.1-image`, about $0.02 per image) on a white background, then cut into sprites (`art/*.webp`: buildings 512px wide, cropped to the sidewalk slab, centers in `A` in `index.html`; mini-game art in `art/rush/`). The city is modeled after DC, not an exact copy: mostly low blocks with a few tall towers downtown (`_tall` art, picked by location), brick rowhouses, green yards, the Mall and Potomac around the grid (`buildScenery`, `drawLand`), light traffic. Keep blocks simple and calm so shops stand out. New games start with about 36 open lots and fill in over years, fastest near the player's shops (`growCity`). No emojis as mini-game art, and quality comes first. Keep new art in the same cozy cartoon style. Tell Chris before spending money.
 

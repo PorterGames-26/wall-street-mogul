@@ -9,12 +9,13 @@ const cases = fs.readdirSync(dir).filter(f => f.endsWith('.json')).map(f => [f, 
 // the oldest shape migrate() has always supported: pizza only, no named employees, no investors
 { const S = JSON.parse(JSON.stringify(cases.find(c => c[0].includes('n-pizza'))[1])); S.shops.forEach(s => { delete s.type; delete s.emps; delete s.founder; }); delete S.board; delete S.inv; S.cash -= S.L.ap; S.m.cf.op -= S.L.ap; delete S.L.ap; delete S.L.inv; cases.push(['pre-team shape', S]); }
 for (const [name, S] of cases) {
-  const old = name === 'pre-team shape', before = old ? null : keep(S), cash = S.cash, closed = S.months.length;
+  const topped = S.econ === 2, old = name === 'pre-team shape', before = old ? null : keep(S), cash = S.cash, closed = S.months.length;
   W.migrate(S);
-  assert.strictEqual(S.v, 1); assert.strictEqual(S.up, W.UP); const gift = { br: 110000, n: 80000, fb: 83000 }[S.diff]; // the realistic-prices update tops up old savings by exactly this, once
+  assert.strictEqual(S.v, 1); assert.strictEqual(S.up, W.UP); const gift = topped ? 0 : { br: 110000, n: 80000, fb: 83000 }[S.diff]; // the realistic-prices update tops up old savings by exactly this, once
   assert(Math.abs(S.cash - cash - gift) < .01, name + ' cash changed by ' + (S.cash - cash));
   const plain = JSON.parse(JSON.stringify(S)); plain.cash = cash; plain.L.cap -= gift; // everything else must be exactly as it was
   if (before) assert.strictEqual(keep(plain), before, name + ' lost something in the upgrade');
+  if (/owner/.test(name)) assert(S.shops[0].own && S.loans.some(l => l.mort), name + ' lost its building'); if (/investor/.test(name)) assert(S.cap.length === 2 && S.L.inv > 0, name + ' lost its investor'); if (/lien/.test(name)) assert(S.L.lien > 0); if (/fudge/.test(name)) assert(S.hush.length && S.L.hid > 0);
   const once = JSON.stringify(S); W.migrate(S); assert.strictEqual(JSON.stringify(S), once, name + ' upgrade is not repeatable');
   W.testDrive(S); assert.strictEqual(JSON.stringify(S), once, name + ' testDrive touched the save');
   W.simulate(S, 24 * 30 * 4, { autoEvents: true });

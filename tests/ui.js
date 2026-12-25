@@ -62,7 +62,7 @@ if (require.main === module) (async () => {
   const [sh, of] = (process.env.SHARD || '0/1').split('/').map(Number); // SHARD=0/3, 1/3, 2/3 split the suite so parts can run side by side
   const todo = tests.filter(t => !process.env.ONLY || t[0].includes(process.env.ONLY)).filter((t, i) => i % of === sh);
   const one = async ([name, fn]) => {
-    const cx = await br.newContext({ viewport: { width: 420, height: 860 } }), page = await cx.newPage(), errs = []; await page.clock.install();
+    const cx = await br.newContext({ viewport: { width: 420, height: 860 } }), page = await cx.newPage(), errs = []; await page.clock.install(); if (!name.startsWith('dev tools')) await page.route(/\/dev\.js$/, r => r.fulfill({ contentType: 'text/javascript', body: '' })); // tests see what players see
     page.setDefaultTimeout(8000); page.on('pageerror', e => errs.push(e.message));
     const p = { page, url, skip: ms => page.clock.runFor(ms), // jump ahead without waiting in real time
       ready: () => page.waitForFunction(() => document.getElementById('load').style.display === 'none'),

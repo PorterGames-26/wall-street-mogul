@@ -23,7 +23,7 @@
 | V8 | ⭐ wow! When you're a good small business the community surrounds you | The crowdfund | none |
 | V9 | ⭐ looks like you're moving on up! To the east side!! | First real office | none |
 | V10 | ⭐ HEAVY is the head that holds the crown pookie | First property tax bill | N: Own the building, own the bill. FB: It's assessed every year. |
-| V11 | ⭐ got that neckkk boiiiii | **You pick:** an investor asks for too much, or an employee gets caught | none |
+| V11 | ⭐ got that neckkk boiiiii | An employee gets caught | none |
 | V12 | ⭐ not them returning to sender... uh huh!! | First online return | N: You pay the shipping back too. |
 | V13 | ⭐ girl I think you meant to bring this to an R rated movie not this adult playground | ID check: you catch a kid's fake | none |
 | V14 | ⭐ I thought you liked to get to the bag but that's okay luv! | They skip a mini-game | says what skipping cost |
@@ -170,7 +170,7 @@ V9 echoes a famous TV theme song. It's fine for friends. Before you ever sell th
 | Code | Step | Line |
 |---|---|---|
 | S1 | First big upgrade | Look at this place! I almost didn't come in. I thought it was expensive. |
-| S2 | First manager | You can LEAVE now. Go outside. Tell me what it's like. |
+| S2 | First manager (every new shop needs its own) | You can LEAVE now. Go outside. Tell me what it's like. |
 | S3 | First side money | Money from two places? Mmhmmm. |
 | S4 | First office | V9 |
 | S5 | First good three months | BR: Three good months in a row. Somebody's getting their nails done. N: You kept money three months in a row. That's a business. FB: First profitable quarter. Frame the P&L. |
@@ -191,15 +191,15 @@ V9 echoes a famous TV theme song. It's fine for friends. Before you ever sell th
 | T4 | Refund Rick, in the back of Skip's Taxes & Vapes | see below | N: Big promises, tiny print. FB: Paid on the size of the refund. Won't sign. |
 | T5 | Tax Papí is booked | "It's the last week and you're calling me NOW? I have a chair. It's in the hallway." | You pay for an extension or pick somebody else. |
 
-### Refund Rick: pick his voice
+### Refund Rick's voice: Chris picked R-A
 
 | Code | Type | Sounds like |
 |---|---|---|
-| **R-A** | Everybody's favorite uncle, way too friendly (my pick) | "There she is! Sit down, you want a water? How many kids you got? None? How many you WANT?" |
+| **R-A** | Everybody's favorite uncle, way too friendly (**Chris's pick**) | "There she is! Sit down, you want a water? How many kids you got? None? How many you WANT?" |
 | R-B | Whispers everything | "Close the door. Did you drive here? Don't tell me what you drive." |
 | R-C | Thinks he's a life coach | "A refund is a mindset. How big are you willing to receive?" |
 
-His lines, written as R-A. If you pick another type I'll rewrite them.
+His lines:
 
 | Code | Moment | Line |
 |---|---|---|

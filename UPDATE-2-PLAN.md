@@ -493,12 +493,35 @@ Also DRAFT and unconfirmed: the progression ladder (section 3), private-booking 
 - **County votes are paused** along with Red Tape. "I don't think that whole part of the game is even ready."
 - **Brain Rot** keeps the auto-filer. The preparers are an optional paid upgrade.
 
-**Proposed because of those answers, NOT approved yet**
-- Down payment: Brain Rot 10%, Normal 20%, Finance Bro 30%, plus an income check on Normal and Finance Bro.
-- Most an investor gives a business under one year old: Brain Rot $75K, Normal $40K, Finance Bro $50K. The minimum equity in section 13 still applies.
-- The Chapter 2 investor can make that small early offer. Everyone else waits for the months in section 13.
-- Property tax: 1.65% a year.
-- Crowdfund stays at 60%, with a cheap comeback space, because 60% can't open any normal shop.
+- **More shops:** no checklist to unlock one. Every new shop needs its own manager, plus the real buildout, rent and payroll. The "steps" in section 3 are just small wins along the way.
+- **Buildings:** fine to buy, with "REAL mortgages and loans." DC/NoVA prices and realistic down payments.
+- **Property tax goes up every year,** and how much depends on what the building is worth. There has to be a real reason to upgrade anyway.
+- **"got that neckkk boiiiii"** = an employee gets caught. **Refund Rick** = the too-friendly uncle (R-A).
+- **Claude decides the numbers** from the three modes. Don't ask him to approve them.
 
-**Still open:** the steps to the second shop, the numbers in section 13, and the script (`SCRIPT-U2.md`).
+## 16. Numbers, decided (section 13 stands except where this changes it)
 
+Finance Bro is the researched number. Normal is a fair mix. Brain Rot is easy and automatic.
+
+| Item | Brain Rot | Normal | Finance Bro | Why |
+|---|---|---|---|---|
+| Building price | 95x monthly rent | 130x | 171x (a $7K rent = about $1.2M) | A 7% cap rate is what DC retail trades at (Matthews, Q3) |
+| Down payment | 10% | 20% | 25% | Conventional commercial loans want 20-35%; SBA 504 asks 10-20% |
+| Earliest purchase | 12 months open | 12 | 12 | Chris's rule |
+| Income check | none | profit covers the payment 1.1x | 1.25x | Lenders want 1.20-1.35x |
+| Mortgage | 6%, 25 years | 8%, 25 years | 7.5%, 25 years | Conventional rates run about 6.5-8.5% |
+| Closing costs | none | 1% | 3% | Claude's estimate, not sourced |
+| Property tax | 1%, auto-paid | 1.65% | 1.65% | DC's commercial rate under $5M |
+| Yearly value increase | 2% | 3%, +1% in busy spots | 0-8% by location and how the shop does | Arlington's general commercial property rose 3.7% for 2026 |
+| Upgrades added to the building's value | 50% | 50% | 60% | So upgrading raises the tax AND what you own |
+| Second shop's manager | auto-hired | required | required | Chris's rule |
+| Most an investor gives in year 1 | $75K | $40K | $50K | "Not a lot but a reasonable amount" |
+| Crowdfund | none | 60% + cheap comeback space | same | 60% can't open a normal shop |
+
+**What a shop should keep (Finance Bro):** pizza 5-9% of sales, bar 10-15%, boutique 5-10% (no good source for boutiques, so that one is an estimate). Before Update 2 the pacing bot kept about 14% (pizza) and 23% (bar). That's the main reason money felt easy. Fix it in Phase 2.
+
+**Why upgrade if taxes go up:** every upgrade must earn back clearly more in sales than it adds in property tax, and it raises what the building is worth. The upgrade card shows both. A robot test enforces it.
+
+**Sources:** [Matthews DC retail Q3](https://www.matthews.com/insights/washington-dc-retail-q3-2026) · [SBA 504, NerdWallet](https://www.nerdwallet.com/business/loans/learn/sba-504-loans) · [Commercial loans guide, Financer](https://financer.com/us/wiki/commercial-real-estate-loans/) · [DSCR 2026](https://commercialloandirect.com/2026-dscr-requirements-commercial-real-estate-loans) · [Arlington assessments](https://www.arlingtonva.us/About-Arlington/Newsroom/Articles/2026/Arlington-Property-Values-See-Overall-1.1-Increase-for-2026) · [Restaurant margins, Toast](https://pos.toasttab.com/blog/on-the-line/average-restaurant-profit-margin) · [Bar margins, Toast](https://pos.toasttab.com/blog/on-the-line/bar-profit-margin). Read as search summaries, not full reports.
+
+**Still open:** Chris's review of `SCRIPT-U2.md`.

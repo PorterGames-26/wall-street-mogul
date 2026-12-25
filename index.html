@@ -1531,6 +1531,9 @@ function catchUp(sec){
 
 if('serviceWorker' in navigator&&/vercel\.app$|^mogul/.test(location.hostname)){try{navigator.serviceWorker.register('sw.js')}catch(e){}}
 
+// Private dev tools: only on a computer running the game itself, or on a branch preview (…-git-<branch>-…, never main). The live game can't load them: there is no code, tap or link that turns them on.
+if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||/^wall-street-mogul-git-(?!main-)[a-z0-9-]+\.vercel\.app$/.test(location.hostname)){window.__dev=c=>eval(c);const d=document.createElement('script');d.src='dev.js';document.body.appendChild(d)}
+
 loadArt(()=>{
  $('load').style.display='none';
  const n=activeSlot(),any=SLOTS.some(x=>!slotEmpty(x));
