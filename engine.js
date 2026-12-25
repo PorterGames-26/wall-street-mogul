@@ -15,12 +15,12 @@ const QUAL = [
 /* ---------- balance knobs (tune with: node tests/pace.js) ---------- */
 const BAL = { // how busy each business type is, on top of DIFF.demand
   br: { pizza: 1.35, bar: 1.9, boutique: 1.3, ecom: 1 }, n: { pizza: 1.4, bar: 2.5, boutique: 1.7, ecom: 1 }, fb: { pizza: 1.75, bar: 2.95, boutique: 2.05, ecom: 1 } };
-const EXPAND = { br: 5.2, n: 7, fb: 6.2 };        // buildout multiplier once you already run a shop: no secondhand ovens this time
+const EXPAND = { br: 5.2, n: 7, fb: 3.6 };        // buildout multiplier once you already run a shop: no secondhand ovens this time
 const RUSH_PAY = { br: 0.5, n: 0.3, fb: 0.25 }; // share of a rush that is truly extra sales (the crew would have caught the rest)
 const CREDIT = { br: { extra: 0.03, months: 6, base: 120000 }, n: { extra: 0.08, months: 18, base: 60000 }, fb: { extra: 0.10, months: 24, base: 50000 } };
 const REF_PRICE = 16;
 // power, water, insurance, trash and card fees. Grows with how busy you are.
-const BILLS = { br: .14, n: .175, fb: .2 }, bills = (S, s) => s.type === 'ecom' ? Math.round(180 + .06 * (s.dayLog || []).slice(-30).reduce((a, b) => a + b, 0) * s.price * 30 / Math.max(1, Math.min(30, (s.dayLog || []).length))) : Math.round(UTIL + (BILLS[S.diff] + (s.type === 'bar' ? .07 : 0)) /* liquor license and insurance */ * (s.dayLog || []).slice(-30).reduce((a, b) => a + b, 0) * s.price * 30 / Math.max(1, Math.min(30, (s.dayLog || []).length)));
+const BILLS = { br: .14, n: .175, fb: .27 }, BILLX = { br: { bar: .07 }, n: { bar: .11 }, fb: { bar: .155, boutique: -.05 } }, bills = (S, s) => s.type === 'ecom' ? Math.round(180 + .06 * (s.dayLog || []).slice(-30).reduce((a, b) => a + b, 0) * s.price * 30 / Math.max(1, Math.min(30, (s.dayLog || []).length))) : Math.round(UTIL + (BILLS[S.diff] + (BILLX[S.diff][s.type] || 0)) /* liquor license and insurance */ * (s.dayLog || []).slice(-30).reduce((a, b) => a + b, 0) * s.price * 30 / Math.max(1, Math.min(30, (s.dayLog || []).length)));
 const OPEN = 11, CLOSE = 23;                    // open 11:00 to 23:00
 const HOUR_W = { 11: .7, 12: 1.5, 13: 1.3, 14: .7, 15: .5, 16: .6, 17: 1.0, 18: 1.6, 19: 1.6, 20: 1.2, 21: .9, 22: .7 };
 const EQUIP_COST = 12000, DEP_MONTHS = 84, UTIL = 1400;
@@ -378,7 +378,7 @@ function sell(S, shop, n) {
 }
 
 /* ---------- shops ---------- */
-function buildout(S, type, place) { if (type === 'ecom') return Math.round(PLACES[place || 'cowork'].equip * { br: .6, n: 1, fb: 1.2 }[S.diff] / 500) * 500; if (S.flags.comeback && !S.shops.length) return Math.round(TYPES[type || 'pizza'].equip * .55 / 500) * 500; const n = S.shops.filter(s => s.type !== 'ecom').length, e = TYPES[type || 'pizza'].equip; return n ? Math.round(e * (EXPAND[S.diff] || 3) * (type === 'bar' ? 2.3 : 1) *  (1 + 0.25 * Math.min(4, n - 1)) / 500) * 500 : e; }
+function buildout(S, type, place) { if (type === 'ecom') return Math.round(PLACES[place || 'cowork'].equip * { br: .6, n: 1, fb: 1.2 }[S.diff] / 500) * 500; if (S.flags.comeback && !S.shops.length) return Math.round(TYPES[type || 'pizza'].equip * .55 / 500) * 500; const n = S.shops.filter(s => s.type !== 'ecom').length, e = TYPES[type || 'pizza'].equip; return n ? Math.round(e * (EXPAND[S.diff] || 3) * (type === 'bar' ? { br: 2.3, n: 2.6, fb: 3.2 }[S.diff] : 1) *  (1 + 0.25 * Math.min(4, n - 1)) / 500) * 500 : e; }
 const rentFor = (S, t, type, place) => type === 'ecom' ? PLACES[place || 'cowork'].rent[S.diff] : S.flags.comeback && !S.shops.length ? Math.min(t.rent, S.diff === 'fb' ? 3500 : 3000) : t.rent; // after going broke, somebody finds you a small sad room
 function openCost(S, t, type, place) { return buildout(S, type, place) + 3 * rentFor(S, t, type, place); }
 const boardMgr = S => (S.board || []).filter(c => c.role === 'manager').sort((a, b) => b.skill - a.skill)[0];
@@ -539,7 +539,7 @@ const NIGHT_CREW = 1400;
 function starsDay(S) { for (const s of S.shops) { const n = s.dayLog && s.dayLog.length ? s.dayLog[s.dayLog.length - 1] : 0; s.rep = clamp(s.rep + (starGoal(S, s) - s.rep) * .07 * Math.min(1, n / (T_(s).perStaff * 1.5)), 0, 100); if (s.age != null) s.age++; } }
 // A rush is real work for real money: every item you ring up is a full sale, plus tips.
 // tickets are sized so a great rush adds up to about half a day, and the crew has fewer people left to serve afterward.
-function rushSize(S, s, orders) { const T = T_(s), base = flow(S, s); let d = 0; for (const h in T.w) d += base * T.w[h]; return .72 * (clamp(Math.round(d * .21 / Math.max(4, orders)), 1, 26)); }
+function rushSize(S, s, orders) { const T = T_(s), base = flow(S, s); let d = 0; for (const h in T.w) d += base * T.w[h]; return { br: .72, n: .6, fb: .45 }[S.diff] * (clamp(Math.round(d * .21 / Math.max(4, orders)), 1, 26)); }
 function rushServe(S, id, items, orders, missed, wrong, tips) {
   const s = S.shops.find(x => x.id === id); if (!s) return 0; const T = T_(s), rev = sell(S, s, Math.max(0, Math.round(items))), tip = r2(Math.max(0, Math.min(tips || 0, rev * .3)));
   if (tip) { S.cash += tip; S.m.rev += tip; S.m.cf.op += tip; S.today.rev += tip; S.stats.rev += tip; }
@@ -787,7 +787,7 @@ function taxDue(S, b) { return r2(b.amt - (b.kind === 'income' && !b.skip && S.t
 function prepFee(S, b) { if (b.kind !== 'income' || b.skip || S.tax.prep === 'auto') return 0; let f = prepOf(S).fee[S.diff]; if (!S.box && (S.tax.prep === 'hood' || S.tax.prep === 'papi')) f = Math.round(f * 1.25); if (lateFor(S, b)) f += M3(S, 0, 300, 600); return f; }
 function auditRisk(S, b, pay) {
   const share = 1 - pay / taxDue(S, b); if (share < .005) return 0;
-  return S.diff === 'fb' ? clamp(AUDIT.fb + .045 * trail(S) + .4 * Math.max(0, share - .15), .03, .7) : AUDIT[S.diff];
+  return S.diff === 'fb' ? clamp(AUDIT.fb + .015 * trail(S) + .4 * Math.max(0, share - .3), .03, .7) : AUDIT[S.diff];
 }
 function taxPost(S, amt) { S.cash -= amt; S.m.tax += amt; S.m.cf.op -= amt; } // penalties, straight through the tax line
 function billTaxes(S, monthNo) {
@@ -829,7 +829,7 @@ function fileRick(S, id) {
   const i = S.bills.findIndex(b => b.id === id), b = S.bills[i]; if (!b || b.kind !== 'income') return { ok: false, msg: 'Rick only does the big one.' };
   const saved = r2(b.amt * (.25 + .15 * rng(S))), cut = r2(50 + saved * .15), pay = r2(b.amt - saved); if (S.diff !== 'br' && S.cash < pay + cut) return { ok: false, msg: `You need ${money(pay + cut)} to file this.`, short: true };
   const z = rng(S), out = z < .5 ? 'good' : z < .8 ? 'mess' : 'gone'; S.bills.splice(i, 1); expense(S, 'other', cut + (out === 'gone' ? r2(saved * .25) : 0)); S.L.itp -= b.amt; S.cash -= pay; S.m.cf.op -= pay; if (S.diff !== 'br') remember(S, 'fudge'); S.box = null; S.w = S.w || {}; S.w.rick = 1;
-  S.L.hid += saved; const caught = out === 'gone' || rng(S) < (out === 'mess' ? .6 : S.diff === 'fb' ? .06 + .045 * trail(S) : AUDIT[S.diff]); S.hush.push({ amt: saved, kind: 'income', share: saved / b.amt, caught, at: S.t + 24 * (caught ? (out === 'gone' ? 12 : 20) + Math.floor(rng(S) * 40) : 120) });
+  S.L.hid += saved; const caught = out === 'gone' || rng(S) < (out === 'mess' ? .6 : S.diff === 'fb' ? .06 + .015 * trail(S) : AUDIT[S.diff]); S.hush.push({ amt: saved, kind: 'income', share: saved / b.amt, caught, at: S.t + 24 * (caught ? (out === 'gone' ? 12 : 20) + Math.floor(rng(S) * 40) : 120) });
   log(S, `Refund Rick filed your taxes. You paid ${money(pay)} and gave him ${money(cut)}.`, 'shady'); return { ok: true, rick: out, paid: pay, saved, fee: cut };
 }
 // Not paying is a choice. A bad one, but a choice.
@@ -1285,7 +1285,7 @@ const ONLINE = { setup: { br: 500, n: 4000, fb: 9000 }, fee: { br: 50, n: 300, f
 function startOnline(S, s) { const c = ONLINE.setup[S.diff]; if (s.on || !['pizza', 'boutique'].includes(s.type)) return { ok: false }; if (S.cash < c) return { ok: false, msg: `Setting it up costs ${money(c)}.` }; expense(S, 'mkt', c); s.on = { since: S.t, on: true, rank: 1, m: { n: 0, rev: 0, cost: c, back: 0 }, last: null, tot: -c }; milestone(S, 'S3'); log(S, `${s.name} takes orders online now.`, 'good'); return { ok: true }; }
 function onlineDay(S, s) {
   const o = s.on; if (!o) return; if (!o.on) { o.rank = clamp(o.rank - ONLINE.slip[S.diff], .3, 1.2); return; }
-  const sold = s.dayLog[s.dayLog.length - 1] || 0, y = S.days[S.days.length - 1], jam = y && y.lost / Math.max(1, y.lost + y.pizzas) > .15, n = Math.round(sold * .42 * Math.min(1, .15 + (S.t - o.since) / 720 / ONLINE.ramp[S.diff]) * o.rank * (.85 + .3 * rng(S))); if (!n) return;
+  const sold = s.dayLog[s.dayLog.length - 1] || 0, y = S.days[S.days.length - 1], jam = y && y.lost / Math.max(1, y.lost + y.pizzas) > .15, n = Math.round(sold * .12 * Math.min(1, .05 + (S.t - o.since) / 720 / ONLINE.ramp[S.diff]) * o.rank * (.85 + .3 * rng(S))); if (!n) return;
   const c0 = S.cash, rev = sell(S, s, n), cut = r2(rev * ONLINE.cut[S.diff]); expense(S, 'mkt', cut); let back = 0; if (s.type === 'boutique') { back = Math.round(n * .25 * (S.diff === 'br' ? .5 : 1)); if (back) { S.flags.sentBack = 1; const v = back * s.price * .55 + back * 6; expense(S, 'other', v); } } else if (rng(S) < .12) { back = 1; expense(S, 'other', s.price); }
   if (jam && S.diff !== 'br') { o.late = (o.late || 0) + 1; o.rank = clamp(o.rank - .03, .3, 1.2); s.rep = clamp(s.rep - .5, 0, 100); if (o.late % 6 === 1) log(S, 'Eleven orders behind and it\u2019s still beeping.', 'bad'); } else o.rank = clamp(o.rank + .012, .3, 1.2);
   o.m.n += n; o.m.rev += rev; o.m.cost += rev - (S.cash - c0); o.m.back += back; o.tot += S.cash - c0; s.dayLog[s.dayLog.length - 1] = sold; s.todayUnits = 0;
@@ -1303,7 +1303,7 @@ const dirtyBooks = S => (S.L.hid || 0) > 1 || S.bills.some(b => b.skip) || S.sho
 function makeOffer(S, k, score) {
   const I = INVESTORS[k], p = pitchStats(S), D = DEAL[S.diff], ok = canPitch(S, k); S.inv = S.inv || { met: ['gail'], cool: {} }; if (!ok.ok) return { ok: false, msg: '\u201cCall me when you\u2019ve been open longer. I like you. I don\u2019t KNOW you.\u201d' };
   const cred = clamp(0.8 + 0.1 * score + (p.margin > 0 ? 0.12 : -0.2) + clamp(p.growth, -0.3, 0.2) + (p.acc != null ? (p.acc - 0.7) * 0.4 : 0) + .04 * (S.office || 0), 0.4, 1.3), interest = clamp(0.35 + 0.15 * score + (cred - 1) - I.tough * 0.2, 0.05, 0.95);
-  S.inv.cool[k] = S.t + 24 * 30; if (S.L.lien > .5) return { ok: true, pass: true, msg: '\u201cFix your books. Then call me. Then fix them again.\u201d' }; if (interest < 0.25) return { ok: true, pass: true, msg: `${I.name} passes. \u201cCome back when it makes more sense.\u201d` };
+  S.inv.cool[k] = S.t + 24 * 30; const had = backers(S).find(c => c.k === k || c.who === I.name); if (mine(S) * (1 - D.min) < .25) return { ok: true, pass: true, msg: '\u201cThere\u2019s nothing left to buy. You sold it all already.\u201d' }; if (had && (invMood(S, k) < 75 || S.t - (had.at || 0) < 24 * 180)) return { ok: true, pass: true, msg: '\u201cI\u2019m already in. Make THAT money work first.\u201d' }; if (S.L.lien > .5) return { ok: true, pass: true, msg: '\u201cFix your books. Then call me. Then fix them again.\u201d' }; if (interest < 0.25) return { ok: true, pass: true, msg: `${I.name} passes. \u201cCome back when it makes more sense.\u201d` };
   const smell = S.diff !== 'br' && dirtyBooks(S) && rng(S) < .6; if (smell && peek(S, 'investor')) return { ok: true, pass: true, msg: '\u201cFix your books. Then call me. Then fix them again.\u201d' };
   const val = Math.round(worth(S) * cred / 1000) * 1000, top = S.months.length < 12 ? D.y1 : Math.max(D.y1, Math.min(D.max, val * .6)), amt = clamp(Math.round(val * I.want / (1 - I.want) / 1000) * 1000, Math.min(I.min, top), Math.min(I.max, top)); const pct = Math.min(.6, Math.max(D.min, amt / (val + amt)) * (smell ? 1.3 : 1));
   return { ok: true, offer: { k, amt, pct, val, top, pre: Math.round(amt / pct - amt), interest, counters: 0, smell } };
@@ -1318,7 +1318,7 @@ const badInv = S => { if (!S.inv.bad) S.inv.bad = ['chad', 'kessler', 'linda'].f
 function lookInto(S, k) { const c = DEAL[S.diff].look; S.inv.look = S.inv.look || {}; if (S.inv.look[k]) return { ok: true, bad: S.inv.look[k] === 2 }; if (S.cash < c) return { ok: false, msg: `That costs ${money(c)}.` }; expense(S, 'other', c); const bad = badInv(S).includes(k); S.inv.look[k] = bad ? 2 : 1; return { ok: true, bad }; }
 function acceptOffer(S, o) {
   const I = INVESTORS[o.k], pct = o.pct != null ? o.pct : o.amt / (o.pre + o.amt), post2 = o.amt / pct; S.cap = S.cap || [{ who: S.founder || 'You', pct: 1 }]; S.cap.forEach(c => { c.pct *= 1 - pct; });
-  const ex = S.cap.find(c => c.who === I.name); if (ex) { ex.pct += pct; ex.sh = 1; } else S.cap.push({ who: I.name, pct, k: o.k, sh: 1 }); // sh: they get their share of what you keep. Deals signed before Update 2 don't have it
+  const ex = S.cap.find(c => c.who === I.name); if (ex) { ex.pct += pct; ex.sh = 1; ex.at = S.t; } else S.cap.push({ who: I.name, pct, k: o.k, sh: 1, at: S.t }); // sh: they get their share of what you keep. Deals signed before Update 2 don't have it
   S.cash += o.amt; S.L.inv = (S.L.inv || 0) + o.amt; S.m.cf.fin += o.amt; S.inv.cool[o.k] = S.t + 24 * 60; S.inv.mood = S.inv.mood || {}; S.inv.mood[o.k] = 65; S.inv.since = S.inv.since == null ? S.t : S.inv.since; if (S.flags.early === o.k) delete S.flags.early;
   if (badInv(S).includes(o.k) && S.diff !== 'br') S.inv.trap = { k: o.k, at: S.t + 24 * (40 + Math.floor(rng(S) * 60)) };
   log(S, `${I.name} invested ${money(o.amt)} for ${(pct * 100).toFixed(1)}% of the business.`, 'good'); return { pct, post: post2 };
@@ -1338,7 +1338,7 @@ function goBroke(S) {
 }
 
 /* ---- people who look at your books ---- */
-function peek(S, who) { if (S.diff === 'br' || !(S.hush && S.hush.length)) return false; if (rng(S) >= M3(S, 0, .15, .1 + .03 * trail(S))) return false; const h = S.hush[0]; S.hush = S.hush.filter(x => x !== h); bust(S, h); return true; }
+function peek(S, who) { if (S.diff === 'br' || !(S.hush && S.hush.length)) return false; if (rng(S) >= M3(S, 0, .15, .06 + .012 * trail(S))) return false; const h = S.hush[0]; S.hush = S.hush.filter(x => x !== h); bust(S, h); return true; }
 
 /* ---- what employees do when nobody's looking ---- */
 const DIRT = {
@@ -1547,7 +1547,7 @@ const CARDS = {
       { t: `Call the repair guy (${money(fixCost(S, S._s))})`, fx: S => { const r = fixIt(S, S._s, 'pro'); return { text: r.text || r.msg, c: r.c || 0, n: r.ok ? [[`Done in ${S._s.fix.days} day${S._s.fix.days > 1 ? 's' : ''}`, !!r.good]] : [] }; } },
       { t: 'Deal with it later', fx: () => ({ text: 'It\u2019s still there. You can hear it from the front. Find it in the Shop tab when you\u2019re ready.', c: 0, n: [['Fewer customers until it\u2019s fixed', false]] }) }] },
   skim: { manual: 1, safe: 0, who: 'papi', title: 'Some of tonight was cash', text: () => 'Some of tonight was cash. It could go in the register.',
-    opts: [{ t: 'Ring it up', fx: pay('It\u2019s in there. The books match. Boring. Good.', { c: .12 }) }, { t: 'Keep it off the books', shady: true, fx: S => { const a = momentCash(S, S._s, .3); post(S, a, 0); const hid = r2(a * (taxRates(S).income + taxRates(S).sales)); S.L.hid += hid; S.m.tax += hid; const first = !(S.w && (S.w.skim || S.w.fudge)); remember(S, 'skim'); S.hush.push({ amt: hid, kind: 'sales', share: .5, caught: rng(S) < (S.diff === 'fb' ? .05 + .045 * trail(S) : .25), at: S.t + 24 * (20 + Math.floor(rng(S) * 60)) }); return { text: first ? 'Stashing for a rainy day. Refund Rick would love to talk.' : 'It\u2019s in your pocket. Your pocket isn\u2019t a bank.', c: a, n: [['Your books are a little off now', false]] }; } }] },
+    opts: [{ t: 'Ring it up', fx: pay('It\u2019s in there. The books match. Boring. Good.', { c: .12 }) }, { t: 'Keep it off the books', shady: true, fx: S => { const a = momentCash(S, S._s, .3); post(S, a, 0); const hid = r2(a * (taxRates(S).income + taxRates(S).sales)); S.L.hid += hid; S.m.tax += hid; const first = !(S.w && (S.w.skim || S.w.fudge)); remember(S, 'skim'); S.hush.push({ amt: hid, kind: 'sales', share: .5, caught: rng(S) < (S.diff === 'fb' ? .05 + .015 * trail(S) : .25), at: S.t + 24 * (20 + Math.floor(rng(S) * 60)) }); return { text: first ? 'Stashing for a rainy day. Refund Rick would love to talk.' : 'It\u2019s in your pocket. Your pocket isn\u2019t a bank.', c: a, n: [['Your books are a little off now', false]] }; } }] },
   van: { manual: 1, safe: 1, who: 'stranger', why: 'skim', title: 'A man with a van', text: () => 'He says he has cheap stock. He won\u2019t say from where. The van\u2019s still running.',
     opts: [{ t: 'Buy it', shady: true, fx: S => { S.mods.cogsMul = .6; S.mods.cogsDays = 10; const x = impact(S, S._s, { c: -.15, later: [12, .4, 'The people whose name was on that box came by. They brought a detective.', { c: -.9, r: -4 }] }); return { text: 'Half price. One box has somebody else\u2019s name on it.', c: x.c, n: [['Supplies 40% cheaper for 10 days', true], ...x.n] }; } }, { t: '\u201cDrive safe\u201d', fx: () => 'He respects it. He drove off with the door open.' }] },
   favor: { manual: 1, safe: 1, who: 'gloria', why: 'vandal', title: 'An inspector with an idea', text: () => 'An inspector says she can \u201cmiss\u201d things for the right price.',

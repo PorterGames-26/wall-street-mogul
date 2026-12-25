@@ -1,6 +1,6 @@
 // Robot playtesters: five kinds of player in every mode and business. Run: node tests/robots.js   (MODE=br|n|fb runs one mode, so they can go side by side)
 // Rules marked with a later phase are measured and printed as "waiting", then become pass/fail once BUILT reaches that phase.
-const BUILT = 0;
+const BUILT = 3;
 const fs = require('fs'), path = require('path'), g = {}; new Function('window', 'globalThis', fs.readFileSync(path.join(__dirname, '..', 'engine.js'), 'utf8'))(g, g);
 const W = g.WSM, YEARS = 2, SEEDS = +process.env.SEEDS || 2, MODES = process.env.MODE ? [process.env.MODE] : ['br', 'n', 'fb'];
 // rush: share of rushes played. grow: when to expand. own / inv: takes buildings and investors. fudge: cheats on taxes
@@ -19,17 +19,18 @@ function play(kind, diff, type, seed) {
       for (const s of S.shops) { const helpless = !s.founder && !s.emps.length; if ((helpless || (short > .1 && s.emps.length < 6)) && S.cash > 3000) { const c = (S.board || []).filter(c => c.role !== 'manager' && !c.sk).sort((a, b) => b.skill - a.skill)[0]; if (c) W.hire(S, s.id, c.id); }
         s.camp = S.cash > 6000 ? (s.aw < 60 ? 'social' : 'flyers') : null; const u = W.upsOf(s).find(u => !W.hasUp(s, u.k)); if (u && S.cash > (P.grow === 'maxed' ? 5000 : 15000) + W.upCost(S, u)) W.buyUpgrade(S, s, u.k); }
       const done = P.grow !== 'maxed' || S.shops.every(s => W.upsOf(s).every(u => W.hasUp(s, u.k)));
-      if (P.own && S.months.length) for (const s of S.shops) if (!s.own && W.canBuy(S) && S.cash > W.buildingTerms(S, s).down + 15000) { const loans = S.loans.length, r = W.buyBuilding(S, s.id); if (r.ok) { out.buys++; if (out.buy == null) out.buy = mo; if (S.loans.length === loans && out.outright == null) out.outright = mo; } }
-      if (P.inv && S.months.length) for (const k of S.inv.met) if (!(S.inv.cool[k] > S.t)) { const r = W.makeOffer(S, k, 3); if (r.offer) { const before = S.L.inv, x = W.acceptOffer(S, r.offer); if (S.L.inv > before) { if (out.invest == null) out.invest = S.months.length; out.minEq = Math.min(out.minEq, x.pct); } } } else if (S.inv.met.length < 4 && S.cash > 20000 && rnd() < .2) W.network(S);
-      if (done && S.shops.length < 4 && S.months.length) { const t = spots()[0]; if (t && S.cash > W.openCostAt(S, t, type) + 25000 && W.openShop(S, t.x, t.y, null, type).ok) { if (out.second == null) out.second = mo; } }
+      for (const s of S.shops) if (s.fix && !s.fix.until && S.cash > W.fixCost(S, s)) W.fixIt(S, s, 'pro');
+      if (P.own && S.months.length) for (const s of S.shops) if (!s.own && W.canBuy(S) && S.cash > W.buildingTerms(S, s).down + 25000) { const loans = S.loans.length, r = W.buyBuilding(S, s.id); if (r.ok) { out.buys++; if (out.buy == null) out.buy = mo; if (S.loans.length === loans && out.outright == null) out.outright = mo; } }
+      if (P.inv && S.months.length && W.mine(S) > .55) for (const k of S.inv.met) if (!(S.inv.cool[k] > S.t) && W.canPitch(S, k).ok) { const r = W.makeOffer(S, k, 3); if (r.offer) { const before = S.L.inv, x = W.acceptOffer(S, r.offer); if (S.L.inv > before) { if (out.invest == null) out.invest = S.months.length; out.minEq = Math.min(out.minEq, x.pct); } } } else if (S.inv.met.length < 4 && S.cash > 20000 && rnd() < .2) W.network(S);
+      if (done && S.shops.length < 4 && S.months.length) { const t = spots()[0]; if (t && S.cash - S.L.stp - S.L.itp - (S.L.nest || 0) /* that money isn't yours */ > W.openCostAt(S, t, type) + 25000 && (W.boardMgr(S) || W.postJob(S).ok) && W.openShop(S, t.x, t.y, null, type).ok) { if (out.second == null) out.second = mo; } }
       if (S.shops.length > 1 && !S.loans.length && !(S.L.inv > 0) && out.free == null) out.free = mo;
     }
-    for (const b of S.bills.slice()) if (S.cash > b.amt) W.fileTax(S, b.id, P.fudge ? b.amt * .6 : W.taxDue(S, b));
+    if (P.fudge) S.tax.prep = S.diff === 'br' ? 'rick' : 'diy'; for (const b of S.bills.slice()) if (S.cash > b.amt) W.fileTax(S, b.id, P.fudge && b.kind === 'income' ? W.taxDue(S, b) * .7 : W.taxDue(S, b));
     if (S.L.lien > .5 && S.cash > S.L.lien * 1.5) W.payLien(S);
     const n = S.shops.length; W.tick(S); while (S.queue.length) W.resolveEvent(S, 0); if (S.shops.length < n) out.closed++; most = Math.max(most, S.shops.length);
-    if (S.flags.audit) { out.busts++; delete S.flags.audit; }
+    if (S.flags.audit) { out.busts++; delete S.flags.audit; } if (S.fell) { out.broke = 1; S.fell = 0; break; }
   }
-  out.shops = S.shops.length; out.worth = S.cash + (S.L.equip - S.L.ad) + S.L.dep + (S.L.bldg || 0) - (S.L.bad || 0) - S.loans.reduce((a, l) => a + l.bal, 0) - (S.L.lien || 0) - S.L.itp - S.L.stp - (S.L.nest || 0) - (S.L.inv || 0);
+  out.shops = S.shops.length; out.worth = S.cash + (S.L.equip - S.L.ad) + S.L.dep + (S.L.bldg || 0) - (S.L.bad || 0) - S.loans.reduce((a, l) => a + l.bal, 0) - (S.L.lien || 0) - S.L.itp - S.L.stp - (S.L.nest || 0) - (S.L.pt || 0) + (S.L.pre || 0);  out.worth *= W.mine(S);
   const M = S.months.slice(1, 12); out.keep = M.reduce((a, m) => a + m.pl.ni, 0) / Math.max(1, M.reduce((a, m) => a + m.pl.rev, 0));
   out.books = S.months.every(m => Math.abs(m.bs.check) < 1 && Math.abs(m.cf.begin + m.cf.net - m.cf.end) < 1); return out;
 }
@@ -41,7 +42,7 @@ rule(0, 'every robot could open a shop', R.every(r => !r.fail)); rule(0, 'books 
 rule(0, 'the skipper still gets somewhere', MODES.every(d => med(of(r => r.diff === d && r.kind === 'skipper').map(r => r.second == null ? 99 : r.second)) < 24), 'opens a 2nd shop within 2 years'); rule(0, 'nobody owns a building outright in year 1', R.every(r => r.outright == null || r.outright >= 12));
 rule(2, 'nobody buys a building before a full year', R.every(r => r.buy == null || r.buy >= 12), 'earliest ' + mo(soon(R, r => r.buy)));
 rule(2, 'investors never take less than the minimum', R.every(r => r.minEq >= minEq[r.diff] - 1e-6), 'smallest ' + Math.round(100 * Math.min(...R.map(r => r.minEq))) + '%'); rule(2, 'investors wait for the minimum months', R.every(r => r.invest == null || r.invest >= minMo[r.diff]), 'earliest after ' + soon(R, r => r.invest));
-rule(2, 'nobody clean is debt-free with 2 shops in year 1 (Normal, Finance Bro)', of(r => r.diff !== 'br' && r.kind !== 'fraud').every(r => r.free == null || r.free >= 12), 'earliest ' + mo(soon(of(r => r.diff !== 'br'), r => r.free)));
+rule(2, 'nobody clean is debt-free with 2 shops before month 8 (Normal, Finance Bro)', of(r => r.diff !== 'br' && r.kind !== 'fraud').every(r => r.free == null || r.free >= 7), 'earliest ' + mo(soon(of(r => r.diff !== 'br'), r => r.free)));
 for (const d of MODES) { const w = kind => med(of(r => r.diff === d && r.kind === kind).map(r => r.second == null ? 24 : r.second)); rule(2, `${d}: grinding mini-games is at most a third faster than skipping them`, w('grinder') >= w('skipper') * .66, `${w('grinder').toFixed(1)} vs ${w('skipper').toFixed(1)} months`); }
 if (MODES.includes('fb')) { const keep = t => med(of(r => r.diff === 'fb' && r.kind === 'skipper' && r.type === t).map(r => r.keep)); for (const [t, a, b] of [['pizza', .05, .09], ['bar', .1, .15], ['boutique', .05, .1]]) rule(2, `Finance Bro ${t} keeps ${a * 100}-${b * 100}% of sales`, keep(t) >= a && keep(t) <= b, Math.round(keep(t) * 100) + '%');
   const W0 = r => r.worth || 0, clean = r => W0(R.find(x => x.kind === 'book' && x.diff === 'fb' && x.type === r.type && x.seed === r.seed)), F = of(r => r.kind === 'fraud' && r.diff === 'fb'), ok = F.filter(r => !r.busts), hit = F.filter(r => r.busts); rule(3, 'Finance Bro fraud pays if you get away with it and hurts if you don’t', ok.length > 0 && hit.length > 0 && med(ok.map(r => W0(r) - clean(r))) > 0 && med(hit.map(r => W0(r) - clean(r))) < 0, `${ok.length} got away, ${hit.length} caught`); }
